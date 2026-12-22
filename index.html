@@ -213,6 +213,13 @@ details.todos summary{cursor:pointer;font-weight:600;color:var(--acento);padding
 .volver{border:0;background:transparent;color:var(--acento);font-weight:600;padding:6px 0;margin-bottom:4px}.tts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .imgm{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:22px;align-items:start}.imgm img{width:100%;height:auto;border-radius:14px;box-shadow:var(--sombra);display:block}.imgm .hueco{aspect-ratio:4/5;border-radius:14px;background:var(--sup);display:grid;place-items:center;color:var(--tinta2)}
 #sh{height:fit-content;max-height:92vh;margin:auto;width:min(520px,calc(100vw - 28px));border-radius:16px;padding:20px;background:var(--sup)}#sh .txt{width:100%;margin:14px 0;height:44px}#sh .herr{margin:0}
+/* Elegir de una lista con buscador */
+.elb{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;border:1px solid var(--eje);border-radius:10px;background:var(--sup2);color:var(--tinta);font-weight:700;padding:6px 12px;text-align:left}.elb:hover{border-color:var(--acento)}.elb>span:last-of-type{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}.elb::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.vs .lado .elb{border-bottom:4px solid var(--c)}.vs .lado .elb>span{text-align:center}.armc .elb{font-size:15px;font-weight:600;padding:4px 10px}
+#eli{height:min(660px,88dvh);margin:auto;width:min(480px,calc(100vw - 24px));border-radius:16px;background:var(--sup);overflow:hidden}#eli[open]{display:flex;flex-direction:column}
+.eli-c{padding:16px 16px 12px;border-bottom:1px solid var(--linea);position:relative}.eli-c h3{padding-right:48px;margin-bottom:12px}.eli-c .txt{width:100%;height:46px;font-size:16px}.eli-c #ex{position:absolute;right:10px;top:8px;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--tinta2);font-size:26px;line-height:1}
+.eli-l{list-style:none;margin:0;padding:6px 8px 14px;overflow:auto;flex:1;overscroll-behavior:contain}.eli-l button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:transparent;color:var(--tinta);text-align:left;padding:7px 10px;border-radius:10px}.eli-l button:hover,.eli-l button:focus-visible{background:var(--sup2)}.eli-l button[aria-pressed=true]{background:var(--barra-f)}
+.eli-l b{display:block;font-weight:600;overflow-wrap:anywhere;line-height:1.25}.eli-l small{color:var(--tinta2);font-size:13px}.eli-l .n{color:var(--tinta2);font-size:14px;white-space:nowrap}.eli-l p{padding:14px 10px;color:var(--tinta2)}
 footer{border-top:1px solid var(--linea);padding:20px 0 40px;color:var(--tinta2);font-size:14px}
 
 @media (max-width:900px){
@@ -262,6 +269,7 @@ footer{border-top:1px solid var(--linea);padding:20px 0 40px;color:var(--tinta2)
 <footer><div class="ancho" id="pie"></div></footer>
 <dialog id="det" aria-label="Detalle"></dialog>
 <dialog id="sh" aria-label="Compartir esta vista"></dialog>
+<dialog id="eli" aria-labelledby="eT"></dialog>
 
 <script>
 (function(){
@@ -709,7 +717,40 @@ function opsP(B,p,k){ // opciones de una pieza que sí salieron con las otras el
 }
 function selP(B,lado,k,rot){
   var p=S[lado],l=opsP(B,p,k);if(k==='a'&&(!p.b||l.every(function(x){return x[0]==='-'})))return'';
-  return'<label>'+rot+'<select data-pz="'+lado+'" data-k="'+k+'"><option value="">Cualquiera</option>'+l.map(function(x){return'<option value="'+esc(x[0])+'"'+(x[0]===p[k]?' selected':'')+'>'+(x[0]==='-'?(k==='r'?'Integrado':'Sin assist'):esc(x[0]))+' ('+x[1]+')</option>'}).join('')+'</select></label>';
+  return'<label>'+rot+'<button type="button" class="elb" data-eli="'+lado+'|'+k+'" aria-haspopup="dialog" aria-label="'+rot+': '+esc(nomE(k,p[k]))+'. Cambiar">'+(p[k]&&p[k]!=='-'&&k!=='a'?foto(p[k],32):'')+'<span>'+esn(nomE(k,p[k]))+'</span></button></label>';
+}
+/* Lista con fotos y buscador. eli dice qué se elige: "cmpA" o "pA|b" (combo 1, blade) */
+var eli='';
+function nomE(k,v){return v===''||v==null?'Cualquiera':v==='-'?(k==='r'?'Integrado':'Sin assist'):v}
+function opsE(){
+  var q=eli.split('|'),k=q[1];
+  if(!k)return rankT(base(),S.cmpT).map(function(o){return{v:o.x,x:o.x,n:o.n,t:o.t}});
+  return[{v:'',x:'Cualquiera'}].concat(opsP(base(),S[q[0]],k).map(function(x){return{v:x[0],x:nomE(k,x[0]),n:x[1]}}));
+}
+function listaE(){
+  var q=eli.split('|'),k=q[1],tp=k?{b:'blade',r:'ratchet',t:'bit'}[k]:S.cmpT,ac=k?S[q[0]][k]||'':S[eli],tx=sinT($('#eq').value).trim(),ws=tx.split(/\s+/).filter(Boolean);
+  var l=opsE().filter(function(o){var s=sinT(o.x);return ws.every(function(w){return s.indexOf(w)>=0})});
+  if(tx)l=l.filter(function(o){return sinT(o.x).indexOf(tx)===0}).concat(l.filter(function(o){return sinT(o.x).indexOf(tx)!==0})); // primero los que parten igual
+  $('#el').innerHTML=l.length?l.slice(0,120).map(function(o){
+    var im=!tp||o.v===''||o.v==='-'?'<span class="foto"><span class="sinf">'+(o.v===''?'?':'–')+'</span></span>':fotoC(tp,o.v,44),es_=tp&&tp!=='blader'?tipoDe(o.v):'';
+    return'<li><button type="button" data-ev="'+esc(o.v)+'" aria-pressed="'+(o.v===ac)+'">'+im+'<span><b>'+esn(o.x)+'</b>'+(es_||o.t?'<small>'+[es_,o.t?pl(o.t,'título','títulos'):''].filter(Boolean).join(' · ')+'</small>':'')+'</span>'+(o.n==null?'<span></span>':'<span class="n num">'+pl(o.n,'podio','podios')+'</span>')+'</button></li>'}).join('')+(l.length>120?'<li><p>Hay '+(l.length-120)+' más. Escribe para encontrarlos.</p></li>':''):'<li><p>Nada con ese nombre en estos podios.</p></li>';
+}
+function abreE(id){
+  eli=id;var k=id.split('|')[1],d=$('#eli'),n=k?{b:'un blade',a:'el assist',r:'un ratchet',t:'un bit'}[k]:{blade:'un blade',ratchet:'un ratchet',bit:'un bit',blader:'un blader'}[S.cmpT];
+  d.innerHTML='<div class="eli-c"><h3 id="eT">Elige '+n+'</h3><button type="button" id="ex" aria-label="Cerrar">×</button><input class="txt" id="eq" type="search" autocomplete="off" placeholder="Buscar '+n.split(' ')[1]+'" aria-label="Buscar '+n.split(' ')[1]+'"></div><ul class="eli-l" id="el"></ul>';
+  listaE();d.showModal();
+  if(matchMedia('(hover:hover)').matches)$('#eq').focus(); // en el celular no abre el teclado de golpe, para que se vea la lista
+}
+function eligeE(v){
+  var q=eli.split('|'),k=q[1],o;
+  if(k)ponPz(S[q[0]],k,v);
+  else{o=eli==='cmpA'?'cmpB':'cmpA';if(S[o]===v)S[o]=S[eli];S[eli]=v} // si ya estaba al otro lado, se cambian de lugar
+  $('#eli').close();pinta();var f=document.querySelector('[data-eli="'+eli+'"]');if(f)f.focus({preventScroll:true});
+}
+function ponPz(pz,kz,v){
+  pz[kz]=v;
+  if(kz==='b'){pz.a='';['t','r'].forEach(function(k){if(pz[k]&&!base().some(function(d){return d.b.some(calza(pz))}))pz[k]=''})} // suelta lo que no sale con el blade nuevo
+  if(pz.b)['a','r'].forEach(function(k){if(!pz[k]&&opsP(base(),pz,k).every(function(x){return x[0]==='-'}))pz[k]='-'}); // blade sin assist o con ratchet integrado
 }
 function hallaP(lado,txt){ // combos que calzan con lo escrito o, si no hay texto, con las piezas elegidas
   var w=sinT(txt||'').split(/\s+/).filter(Boolean),p=S[lado],c=calza(p);
@@ -723,7 +764,7 @@ function armaP(B,lado,n,c){
 function fotoC(tipo,x,t){return tipo==='blader'?'<span class="foto" style="--t:'+t+'px"><span class="sinf">'+esc(x.slice(0,2))+'</span></span>':img(tipo,x,t)}
 function vComp(){
   var B=base(),tp=S.cmpT,r=rankT(B,tp);cuenta(B);
-  var h='<section class="sec"><div class="tit"><div><h2>Comparar</h2><p>Dos piezas, combos o bladers lado a lado'+(ANS.length>1?', en '+AN:'')+'. '+(tp==='combo'?'Elige las piezas de cada combo o búscalo. Con “Cualquiera” sumas todos los que calzan.':'Toca un nombre y escribe para cambiarlo.')+'</p></div>'+seg('cmpT',[['blade','Blades'],['ratchet','Ratchets'],['bit','Bits'],['combo','Combos'],['blader','Bladers']],tp,'Qué comparar')+'</div>';
+  var h='<section class="sec"><div class="tit"><div><h2>Comparar</h2><p>Dos piezas, combos o bladers lado a lado'+(ANS.length>1?', en '+AN:'')+'. '+(tp==='combo'?'Elige las piezas de cada combo o búscalo. Con “Cualquiera” sumas todos los que calzan.':'Toca un nombre para elegir otro de la lista.')+'</p></div>'+seg('cmpT',[['blade','Blades'],['ratchet','Ratchets'],['bit','Bits'],['combo','Combos'],['blader','Bladers']],tp,'Qué comparar')+'</div>';
   if(r.length<2)return h+vacio('No hay datos para comparar con esos filtros.')+'</section>';
   if(!S.cmpA)S.cmpA=r.filter(function(o){return o.x!==S.cmpB})[0].x;
   if(!S.cmpB)S.cmpB=r.filter(function(o){return o.x!==S.cmpA})[0].x;
@@ -736,8 +777,7 @@ function vComp(){
     if(co){var p=S[k==='cmpA'?'pA':'pB'],fs=[p.b,p.r,p.t].filter(function(q){return q&&q!=='-'}),en=enteroP(p)&&partes(x);
       var im='<span class="trio">'+(fs.length?fs.map(function(q,i){return foto(q,i?40:fs.length>1?68:84)}).join(''):foto('?',84))+'</span>';
       return'<div class="lado" style="--c:var('+c+')">'+(en||p.b?'<button type="button" style="border:0;background:transparent;padding:0" aria-label="Ver detalle" '+(en?abre('combo',x):abre('blade',p.b))+'>'+im+'</button>':im)+'<b>'+esn(x)+'</b></div>'}
-    return'<div class="lado" style="--c:var('+c+')"><button type="button" class="lk2" style="border:0;background:transparent;padding:0" aria-label="Ver detalle de '+esc(x)+'" '+abre(tp,x)+'>'+fotoC(tp,x,96)+'</button><input class="txt" list="dlC" data-cmp="'+k+'" value="'+esc(x)+'" autocomplete="off" aria-label="'+(k==='cmpA'?'Primero':'Segundo')+'"></div>'};
-  if(!co)h+='<datalist id="dlC">'+r.slice(0,900).map(function(o){return'<option value="'+esc(o.x)+'">'+pl(o.n,'podio','podios')+'</option>'}).join('')+'</datalist>';
+    return'<div class="lado" style="--c:var('+c+')"><button type="button" class="lk2" style="border:0;background:transparent;padding:0" aria-label="Ver detalle de '+esc(x)+'" '+abre(tp,x)+'>'+fotoC(tp,x,96)+'</button><button type="button" class="elb" data-eli="'+k+'" aria-haspopup="dialog" aria-label="'+(k==='cmpA'?'Primero: ':'Segundo: ')+esc(x)+'. Cambiar"><span>'+esn(x)+'</span></button></div>'};
   var ti=function(M){return M.filter(function(d){return d.p===1}).length},f=function(t,u,v,nu,nv){return'<div><b class="num'+(nu>nv?' gana':'')+'">'+u+'</b><span>'+t+'</span><b class="num'+(nv>nu?' gana':'')+'">'+v+'</b></div>'};
   var ta=ti(A),tc=ti(C),pa=pc(ta,A.length),pb=pc(tc,C.length);
   h+='<div class="panel"><div class="vs">'+lado('cmpA',a,'--s1')+'<span class="x">vs</span>'+lado('cmpB',b,'--s2')+'</div><div class="cmp">'+f('podios',A.length,C.length,A.length,C.length);
@@ -1323,20 +1363,10 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id==='fAno'){ponAno(t.value);filtros()}else if(t.id==='fPer')S[perK()]=t.value;else if(t.id==='fZona'){S.zona=t.value;S.cta='';cuentas()}else if(t.id==='fCta'){S.cta=t.value;tiposT()}else if(t.dataset.tt||t.dataset.tk)marcaT(t);else if(t.id==='fSerie')S.ser=t.value;else if(t.id==='fPto')S.pto=+t.value;
   else if(t.dataset.campo)S[t.dataset.campo]=t.value;
-  else if(t.dataset.pz){
-    var pz=S[t.dataset.pz],kz=t.dataset.k;pz[kz]=t.value;
-    if(kz==='b'){pz.a='';['t','r'].forEach(function(k){if(pz[k]&&!base().some(function(d){return d.b.some(calza(pz))}))pz[k]=''})} // suelta lo que no sale con el blade nuevo
-    if(pz.b)['a','r'].forEach(function(k){if(!pz[k]&&opsP(base(),pz,k).every(function(x){return x[0]==='-'}))pz[k]='-'}); // blade sin assist o con ratchet integrado
-    pinta();var fz=document.querySelector('[data-pz="'+t.dataset.pz+'"][data-k="'+kz+'"]');if(fz)fz.focus({preventScroll:true});return;
-  }
   else if(t.id==='vAu'){audioV=t.files[0]||audioV;t.value='';$('#vNom').innerHTML=nomAudio();return}
   else if(t.hasAttribute('data-itop')){S.iTop=t.value;rehaz();$('[data-itop]').focus();return}
   else if(t.dataset.icaja){var ic=+t.dataset.icaja,xc=datosMes(S.mes).c,ot=xc.indexOf(t.value);if(ot>=0)xc[ot]=xc[ic];xc[ic]=t.value;S.iD=xc;rehaz();var fc=$('[data-icaja="'+ic+'"]');if(fc)fc.focus();return}
-  else if(t.dataset.bus)return;
-  else if(t.dataset.cmp){
-    var qc=sinT(t.value.trim()),rk=rankT(base(),S.cmpT),hy=qc&&(rk.filter(function(o){return sinT(o.x)===qc})[0]||rk.filter(function(o){return sinT(o.x).indexOf(qc)>=0})[0]);
-    if(hy)S[t.dataset.cmp]=hy.x;
-  }
+  else if(t.dataset.bus||t.id==='eq')return;
   else if(t.hasAttribute('data-agrega')){var tp=S.tipo==='deck'?'combo':S.tipo,l=S.sel[tp],h=l.indexOf(null);if(h>=0)l[h]=t.value;else l.push(t.value)}
   else return;
   S.pag=20;pinta();
@@ -1344,6 +1374,9 @@ document.addEventListener('change',function(e){
 document.addEventListener('click',function(e){
   var t=e.target,b;
   if(t.closest('.cerrar')||t.id==='det'){$('#det').close();return}
+  if(t.id==='ex'||t.id==='eli'){$('#eli').close();return}
+  if(b=t.closest('[data-ev]'))return eligeE(b.dataset.ev);
+  if(b=t.closest('[data-eli]'))return abreE(b.dataset.eli);
   if(t.id==='btnSh')return comparte();
   if(t.id==='bMas'){S.mas=!S.mas;menuT(false);return masF()}
   if(t.id==='bLim'){S.zona=S.cta=S.ser='';S.tt=[];S.pto=0;S.pag=20;menuT(false);filtros();pinta();$('#fPer').closest('label').hidden?$('#fZona').focus():$('#fPer').focus();return}
@@ -1381,6 +1414,7 @@ document.addEventListener('click',function(e){
 var esp;
 document.addEventListener('input',function(e){
   if(e.target.id==='q')sugiere();
+  if(e.target.id==='eq'){listaE();$('#el').scrollTop=0}
   if(e.target.dataset.bus)$('#r'+e.target.dataset.bus).innerHTML=hallaP(e.target.dataset.bus,e.target.value);
   if(e.target.id==='qP'){S.qP=e.target.value;$('#gP').innerHTML=rejilla()}
   if(e.target.id==='qF'){S.qF=e.target.value;clearTimeout(esp);esp=setTimeout(function(){var g=fuentes();if($('#lF')){$('#lF').innerHTML=listaF(g);$('#cuenta').textContent=pl(g.reduce(function(n,x){return n+x.l.length},0),'torneo','torneos')}},180)}
@@ -1388,15 +1422,17 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&!$('#mTipo').hidden){menuT(false);$('#fTipo').focus();return}
+  if($('#eli').open&&/^(ArrowDown|ArrowUp|Enter)$/.test(e.key)){ // flechas para recorrer la lista; Enter elige
+    var bs=Array.from(document.querySelectorAll('#el [data-ev]')),ix=bs.indexOf(document.activeElement);
+    if(e.key==='Enter'){if(e.target.id==='eq'&&bs[0]){e.preventDefault();eligeE(bs[0].dataset.ev)}return}
+    e.preventDefault();ix+=e.key==='ArrowDown'?1:-1;if(ix<0)$('#eq').focus();else if(bs[ix])bs[ix].focus();return;
+  }
   if(e.target.id!=='q')return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!res.length)return;sel=(sel+(e.key==='ArrowDown'?1:-1)+res.length)%res.length;document.querySelectorAll('#sug li').forEach(function(l,i){l.setAttribute('aria-selected',i===sel);if(i===sel)l.scrollIntoView({block:'nearest'})});e.target.setAttribute('aria-activedescendant','s'+sel)}
   else if(e.key==='Enter'){e.preventDefault();elige(sel<0?0:sel)}else if(e.key==='Escape')$('#sug').hidden=true;
 });
 $('#q').addEventListener('focus',sugiere);
-// En Comparar, el campo se vacía al tocarlo para ver toda la lista, y vuelve si no se escribe nada.
-document.addEventListener('focusin',function(e){if(e.target.dataset&&e.target.dataset.cmp){e.target.placeholder=e.target.value;e.target.value=''}});
-document.addEventListener('focusout',function(e){var t=e.target;if(t.dataset&&t.dataset.cmp&&!t.value)t.value=S[t.dataset.cmp]});
-var anc=innerWidth;addEventListener('resize',function(){if(D&&(S.v==='meses'||S.v==='comp'&&!(document.activeElement.dataset||{}).cmp)&&Math.abs(innerWidth-anc)>40){anc=innerWidth;pinta()}});
+var anc=innerWidth;addEventListener('resize',function(){if(D&&(S.v==='meses'||S.v==='comp')&&Math.abs(innerWidth-anc)>40){anc=innerWidth;pinta()}});
 function tema(o){document.documentElement.dataset.tema=o?'oscuro':'claro';$('#tema').title=o?'Modo claro':'Modo oscuro';$('#tema').setAttribute('aria-label',$('#tema').title);try{localStorage.setItem('tema',o?'o':'c')}catch(e){}}
 (function(){var g;try{g=localStorage.getItem('tema')}catch(e){}tema(g?g==='o':matchMedia('(prefers-color-scheme:dark)').matches)})();
 
