@@ -223,6 +223,8 @@ details.todos summary{cursor:pointer;font-weight:600;color:var(--acento);padding
 .eli-c{padding:16px 16px 12px;border-bottom:1px solid var(--linea);position:relative}.eli-c h3{padding-right:48px;margin-bottom:12px}.eli-c .txt{width:100%;height:46px;font-size:16px}.eli-c #ex{position:absolute;right:10px;top:8px;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--tinta2);font-size:26px;line-height:1}
 .eli-l{list-style:none;margin:0;padding:6px 8px 14px;overflow:auto;flex:1;overscroll-behavior:contain}.eli-l button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:transparent;color:var(--tinta);text-align:left;padding:7px 10px;border-radius:10px}.eli-l button:hover,.eli-l button:focus-visible{background:var(--sup2)}.eli-l button[aria-pressed=true]{background:var(--barra-f)}
 .eli-l b{display:block;font-weight:600;overflow-wrap:anywhere;line-height:1.25}.eli-l small{color:var(--tinta2);font-size:13px}.eli-l .n{color:var(--tinta2);font-size:14px;white-space:nowrap}.eli-l p{padding:14px 10px;color:var(--tinta2)}
+.autor{background:var(--rayas) top/100% 9px no-repeat,linear-gradient(160deg,var(--marca) 30%,var(--marca2));color:#fff;padding:35px 0 28px}.autor .ancho{display:flex;gap:18px 32px;align-items:center;justify-content:space-between;flex-wrap:wrap}.autor .ancho>div{flex:1 1 320px;max-width:70ch}.autor p{margin-top:8px;color:#ddd5e5}.autor .btn{background:var(--n3);color:#15131a}
+.cab .sub a{color:#fff;font-weight:600}
 footer{border-top:1px solid var(--linea);padding:20px 0 40px;color:var(--tinta2);font-size:14px}
 
 @media (max-width:900px){
@@ -230,7 +232,7 @@ footer{border-top:1px solid var(--linea);padding:20px 0 40px;color:var(--tinta2)
   .filtros .ancho>label>span,#mas>label>span,#mas .ft>span{display:none}
 }
 @media (max-width:640px){
-  .filtros{position:static}.filtros .ancho{position:relative}.ft{position:static;flex:1 1 45%;min-width:0}.ft>span{display:none}.fsel{width:100%;max-width:none}.menu{left:14px;right:14px;width:auto}.filtros label span{display:none}.filtros label,.filtros select{flex:1 1 45%;min-width:0}.fin{margin:0;flex:1 1 0;min-width:0;justify-content:flex-end;flex-wrap:wrap;gap:0 10px;text-align:right}.imgm{grid-template-columns:minmax(0,1fr)}.arm button{grid-template-columns:minmax(0,1fr) auto;gap:6px 9px}.arm button>span:nth-child(2){grid-column:1/3;grid-row:2}.zon{grid-template-columns:92px minmax(0,1fr)}
+  .por-la{display:none}.autor .btn{width:100%}.filtros{position:static}.filtros .ancho{position:relative}.ft{position:static;flex:1 1 45%;min-width:0}.ft>span{display:none}.fsel{width:100%;max-width:none}.menu{left:14px;right:14px;width:auto}.filtros label span{display:none}.filtros label,.filtros select{flex:1 1 45%;min-width:0}.fin{margin:0;flex:1 1 0;min-width:0;justify-content:flex-end;flex-wrap:wrap;gap:0 10px;text-align:right}.imgm{grid-template-columns:minmax(0,1fr)}.arm button{grid-template-columns:minmax(0,1fr) auto;gap:6px 9px}.arm button>span:nth-child(2){grid-column:1/3;grid-row:2}.zon{grid-template-columns:92px minmax(0,1fr)}
   .rank button{grid-template-columns:22px auto minmax(0,1fr) 50px;gap:9px}.rank.joy button{grid-template-columns:20px auto minmax(0,1fr) 58px;gap:9px}.fila2 .seg button{padding:8px 11px;font-size:14px}.subn button{padding:8px 7px;font-size:14px}.joy .trio .foto{--t:36px!important}.joy .trio .foto+.foto{--t:22px!important;margin-left:-8px}.rank .camb{grid-column:3/5;text-align:left;margin-top:-6px}
   .filtros label:has(#fCta){flex-basis:100%}.podio{gap:8px}.esc{padding:12px 5px 14px}.esc .nom{font-size:clamp(16px,4.9vw,24px);overflow-wrap:anywhere}.esc .foto{--t:min(84px,22vw)}.esc.p1 .foto{--t:min(100px,26vw)}.dk{grid-template-columns:40px minmax(0,1fr)}.dk .bys{grid-column:1/3}.by{flex:1 1 100%}
   .det-cab{padding:18px 14px;gap:12px}.det-cab>div{min-width:0}.det-cab{flex-wrap:wrap}.det-cab .trio .foto{--t:84px!important}.det-cab .trio .foto+.foto{--t:50px!important;margin-left:-6px}.det-cab .trio+div{flex:1 1 100%}.det-cab .trio+div h2{padding-right:0}.hitos p{grid-template-columns:96px minmax(0,1fr)}.hist li{grid-template-columns:78px minmax(0,1fr) 84px;gap:10px}
@@ -242,7 +244,7 @@ footer{border-top:1px solid var(--linea);padding:20px 0 40px;color:var(--tinta2)
 <header class="cab">
   <div class="ancho">
     <div class="fila">
-      <div class="tt1" style="flex:1 1 320px"><h1>Meta chileno Beyblade X</h1><p class="sub" id="sub">Cargando los podios…</p></div>
+      <div class="tt1" style="flex:1 1 320px"><h1>Meta chileno Beyblade X</h1><p class="sub"><span id="sub">Cargando los podios…</span><span class="por-la"> · Hecha por <a href="https://www.instagram.com/beybladela/" rel="noopener">@beybladela</a></span></p></div>
       <div class="busca" role="search">
         <input id="q" type="search" autocomplete="off" placeholder="Busca pieza, combo o blader" aria-label="Busca un blade, bit, combo o blader" role="combobox" aria-expanded="false" aria-controls="sug">
         <ul class="sug" id="sug" role="listbox" hidden></ul>
@@ -269,6 +271,10 @@ footer{border-top:1px solid var(--linea);padding:20px 0 40px;color:var(--tinta2)
 <main class="ancho" id="vista">
   <div class="carga"><div><svg viewBox="0 0 100 100" class="giro" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--eje)" stroke-width="6"/><path d="M50 6a44 44 0 0 1 38 22M50 94a44 44 0 0 1-38-22" stroke="var(--acento)" stroke-width="10" fill="none"/><circle cx="50" cy="50" r="14" fill="var(--acento)"/></svg><h2>3, 2, 1… Go Shoot!</h2><p class="suave">Cargando los podios</p></div></div>
 </main>
+<aside class="autor" aria-label="Quién hizo esta página"><div class="ancho">
+  <div><h2>Hecha por la comunidad Beyblade LA</h2><p>Somos de Los Ángeles, Biobío. ¿Tienes una consulta o una sugerencia? Escríbenos por Instagram. Ahí también subiremos videos interactivos sobre el meta actual.</p></div>
+  <a class="btn" href="https://www.instagram.com/beybladela/" rel="noopener">Escribir a @beybladela</a>
+</div></aside>
 <footer><div class="ancho" id="pie"></div></footer>
 <dialog id="det" aria-label="Detalle"></dialog>
 <dialog id="sh" aria-label="Compartir esta vista"></dialog>
