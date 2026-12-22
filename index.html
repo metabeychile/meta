@@ -65,6 +65,8 @@ button{cursor:pointer} :focus-visible{outline:3px solid var(--acento);outline-of
 .pest button.sec2{font-weight:500;font-size:15px;color:#a3b1dc;padding:12px}.pest button.pri2{margin-left:auto}
 .pest button[aria-selected=true]{background:var(--riel);color:#0b1330;font-weight:700}
 .subn{margin-bottom:22px}
+.rank.joy button{grid-template-columns:30px auto minmax(0,1fr) 84px}.joy .pista{position:relative}.joy .pista u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tinta)}.joy .por small{display:block;font-size:12px;font-weight:500;color:var(--tinta2);line-height:1.2}
+.firme{display:inline-block;border-radius:6px;padding:0 7px;font-size:13px;font-weight:600;background:var(--barra-f);color:var(--tinta)}.fila2{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
 .masb{height:40px;border:1px solid var(--eje);border-radius:9px;background:transparent;color:var(--tinta);font-weight:600;font-size:14px;padding:0 14px;white-space:nowrap}.masb:hover{background:var(--sup2)}.masb[data-act]{border-color:var(--acento);color:var(--acento)}
 .limp{border:0;background:transparent;color:var(--acento);font-weight:600;font-size:14px;padding:8px 4px;white-space:nowrap}
 #mas{display:flex;flex:1 1 100%;gap:10px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1px solid var(--linea)}
@@ -219,7 +221,7 @@ footer{border-top:1px solid var(--linea);padding:20px 0 40px;color:var(--tinta2)
 }
 @media (max-width:640px){
   .filtros{position:static}.filtros .ancho{position:relative}.ft{position:static;flex:1 1 45%;min-width:0}.ft>span{display:none}.fsel{width:100%;max-width:none}.menu{left:14px;right:14px;width:auto}.filtros label span{display:none}.filtros label,.filtros select{flex:1 1 45%;min-width:0}.fin{margin:0;flex:1 1 0;min-width:0;justify-content:flex-end;flex-wrap:wrap;gap:0 10px;text-align:right}.imgm{grid-template-columns:minmax(0,1fr)}.arm button{grid-template-columns:minmax(0,1fr) auto;gap:6px 9px}.arm button>span:nth-child(2){grid-column:1/3;grid-row:2}.zon{grid-template-columns:92px minmax(0,1fr)}
-  .rank button{grid-template-columns:22px auto minmax(0,1fr) 50px;gap:9px}.rank .camb{grid-column:3/5;text-align:left;margin-top:-6px}
+  .rank button{grid-template-columns:22px auto minmax(0,1fr) 50px;gap:9px}.rank.joy button{grid-template-columns:20px auto minmax(0,1fr) 58px;gap:9px}.fila2 .seg button{padding:8px 11px;font-size:14px}.subn button{padding:8px 7px;font-size:14px}.joy .trio .foto{--t:36px!important}.joy .trio .foto+.foto{--t:22px!important;margin-left:-8px}.rank .camb{grid-column:3/5;text-align:left;margin-top:-6px}
   .filtros label:has(#fCta){flex-basis:100%}.podio{gap:8px}.esc{padding:12px 5px 14px}.esc .nom{font-size:clamp(16px,4.9vw,24px);overflow-wrap:anywhere}.esc .foto{--t:min(84px,22vw)}.esc.p1 .foto{--t:min(100px,26vw)}.dk{grid-template-columns:40px minmax(0,1fr)}.dk .bys{grid-column:1/3}.by{flex:1 1 100%}
   .det-cab{padding:18px 14px;gap:12px}.det-cab>div{min-width:0}.det-cab{flex-wrap:wrap}.det-cab .trio .foto{--t:84px!important}.det-cab .trio .foto+.foto{--t:50px!important;margin-left:-6px}.det-cab .trio+div{flex:1 1 100%}.det-cab .trio+div h2{padding-right:0}.hitos p{grid-template-columns:96px minmax(0,1fr)}.hist li{grid-template-columns:78px minmax(0,1fr) 84px;gap:10px}
   .panel{padding:14px} .det{padding:14px 14px 40px}
@@ -280,16 +282,17 @@ var sinT=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
 var pl=function(n,a,b){return n+' '+(n===1?a:b)};
 
 var TIPOS=[['blade','Blades','blade'],['ratchet','Ratchets','ratchet'],['bit','Bits','bit'],['combo','Combos','combo'],['deck','Decks','deck completo']];
-// Pestañas, de más a menos importante. Las tres de Tendencias comparten una. Las dos últimas van aparte, a la derecha.
-var TEND=['cambios','meses','nuevos'],PEST=['meta','arma','comp','tend','podios','comu','imagen','fuentes'];
-var VISTAS=[['meta','Meta actual'],['arma','Arma tu deck'],['cambios','Subidas y bajadas'],['meses','Mes a mes'],['nuevos','Novedades'],['comp','Comparar'],['comu','Comunidades'],['podios','Podios'],['imagen','Imagen y video'],['fuentes','Fuentes']];
+// Pestañas, de más a menos importante. GRU junta varias secciones en una pestaña. Las dos últimas van aparte, a la derecha.
+var GRU={tend:{n:'Tendencias',v:['cambios','meses','nuevos']},arma:{n:'Arma tu deck',v:['arma','joyas','sin'],s:{arma:'Con mis piezas'}}},PEST=['meta','arma','comp','tend','podios','comu','imagen','fuentes'];
+var VISTAS=[['meta','Meta actual'],['arma','Arma tu deck'],['joyas','Joyas ocultas'],['sin','Sin los de siempre'],['cambios','Subidas y bajadas'],['meses','Mes a mes'],['nuevos','Novedades'],['comp','Comparar'],['comu','Comunidades'],['podios','Podios'],['imagen','Imagen y video'],['fuentes','Fuentes']];
 // Dirección de la página. Se saca sola de la barra del navegador.
 var ENLACE=location.origin+location.pathname.replace(/index\.html$/,'');
 var COL=['--s1','--s2','--s3','--s4','--s5','--s6'];
 var ORO=['#f2a600','#a9b4c0','#d08a4a','#8aa0bd'];
 // T: decks de todos los años. D: solo los del año elegido (AN). EV: torneos que llenan los filtros.
 var T=null,D=null,F={},ULT='',PRI='',MS=[],MST=[],ANS=[],AN='',EV=[],FU=[],CO={};
-var S={mas:false,ten:'cambios',v:'meta',tipo:'blade',per:'90',zona:'',cta:'',tt:[],ser:'',pto:0,cPer:'t',cA:'',cB:'',sel:{},mis:{blade:[],ratchet:[],bit:[]},tP:'blade',qP:'',verP:false,cmpT:'blade',cmpA:'',cmpB:'',pA:null,pB:null,mes:'',iTop:'blade',iD:['su','ba','co','ct','bn','bt'],dis:0,ord:'n',nTipo:'pieza',nMin:3,pag:20,txt:'',qF:'',tope:15};
+var SIEM=['Shark Scale','Wizard Rod'];
+var S={mas:false,ult:{tend:'cambios',arma:'arma'},perJ:'todo',f3:'3g',jT:'combo',jN:'sin',no:SIEM.slice(),v:'meta',tipo:'blade',per:'90',zona:'',cta:'',tt:[],ser:'',pto:0,cPer:'t',cA:'',cB:'',sel:{},mis:{blade:[],ratchet:[],bit:[]},tP:'blade',qP:'',verP:false,cmpT:'blade',cmpA:'',cmpB:'',pA:null,pB:null,mes:'',iTop:'blade',iD:['su','ba','co','ct','bn','bt'],dis:0,ord:'n',nTipo:'pieza',nMin:3,pag:20,txt:'',qF:'',tope:15};
 
 /* ---------- Datos ---------- */
 function cargar(txt){
@@ -325,7 +328,7 @@ function datosDe(a){ // deja en D, ULT, PRI y MS solo lo del año pedido
   ULT=D[0].e.f;PRI=D[D.length-1].e.f;MS=MST.filter(function(m){return m.slice(0,4)===a});
 }
 function ponAno(a){
-  datosDe(a);S.sel={};S.mes='';S.per=a===ANS[0]?'90':'todo';
+  datosDe(a);S.sel={};S.mes='';S.per=a===ANS[0]?'90':'todo';S.perJ='todo';
   S.cB=MS[MS.length-1];S.cA=MST[Math.max(0,MST.indexOf(S.cB)-1)];
   // En enero hay pocos torneos: los filtros también ofrecen las comunidades del semestre anterior.
   var ini=mas(ULT,-179);EV=uni(T.filter(function(d){return d.e.f<=ULT&&(d.e.f>=PRI||d.e.f>=ini)}).map(function(d){return d.e}));
@@ -346,10 +349,12 @@ function contar(ds,tipo){
 function orden(m){return Array.from(m.values()).sort(function(a,b){return b.n-a.n||b.t-a.t||(a.x<b.x?-1:1)})}
 function ordenT(m){return Array.from(m.values()).filter(function(o){return o.t}).sort(function(a,b){return b.t-a.t||b.n-a.n||(a.x<b.x?-1:1)})} // por títulos
 function campeones(ds){return ds.filter(function(d){return d.p===1})}
+function perK(){return S.v==='joyas'||S.v==='sin'?'perJ':'per'} // Joyas y Sin los de siempre parten con todo el año, porque necesitan más podios
 function periodo(){ // rango elegido y el rango anterior del mismo largo
-  if(S.per==='todo')return{a:PRI,b:ULT,n:'todo el año'+(ANS.length>1?' '+AN:'')};
-  if(/^\d+$/.test(S.per)){var k=+S.per,a=mas(ULT,-k+1);return{a:a,b:ULT,pa:mas(a,-k),pb:mas(a,-1),n:'los últimos '+k+' días'+(AN===ANS[0]?'':' de '+AN),pn:'los '+k+' días anteriores'}}
-  var i=MST.indexOf(S.per),r={a:S.per+'-01',b:S.per+'-31',n:nMesA(S.per)};
+  var per=S[perK()];
+  if(per==='todo')return{a:PRI,b:ULT,n:'todo el año'+(ANS.length>1?' '+AN:'')};
+  if(/^\d+$/.test(per)){var k=+per,a=mas(ULT,-k+1);return{a:a,b:ULT,pa:mas(a,-k),pb:mas(a,-1),n:'los últimos '+k+' días'+(AN===ANS[0]?'':' de '+AN),pn:'los '+k+' días anteriores'}}
+  var i=MST.indexOf(per),r={a:per+'-01',b:per+'-31',n:nMesA(per)};
   if(i>0){r.pa=MST[i-1]+'-01';r.pb=MST[i-1]+'-31';r.pn=nMesA(MST[i-1])}
   return r;
 }
@@ -1135,21 +1140,67 @@ function vFuentes(){
   return'<section class="sec"><div class="tit"><div><h2>Fuentes</h2><p>De aquí salen los datos: los podios que cada comunidad publica en su Instagram. Entra a la cuenta de cada una o a la publicación de cada torneo.</p></div></div><div class="cifras"><div><b class="num">'+G.length+'</b>'+(G.length===1?'cuenta':'cuentas')+' de Instagram</div><div><b class="num">'+A.length+'</b>torneos individuales</div><div><b class="num">'+k+'</b>con combos</div>'+(A.length>k?'<div><b class="num">'+(A.length-k)+'</b>sin combos</div>':'')+'</div><p class="suave chico" style="margin:12px 0 16px">'+(A.length>k?'Los torneos sin combos solo publicaron quién ganó, así que no cuentan en el meta. ':'')+'A veces una misma publicación muestra varios torneos.</p><input class="txt" id="qF" type="search" style="width:min(100%,460px);height:46px;margin-bottom:16px" value="'+esc(S.qF)+'" placeholder="Buscar comunidad o torneo" aria-label="Buscar comunidad o torneo"><div id="lF">'+listaF(G)+'</div></section>';
 }
 
+/* ---------- Vistas: joyas ocultas y sin los de siempre ---------- */
+function base3(sinPto){ // solo Estándar 3G, salvo que se elija otra cosa
+  var pt=S.pto,p=periodo();if(sinPto)S.pto=0;
+  var A=entre(base(true),p.a,p.b);S.pto=pt;
+  return S.tt.length||S.f3!=='3g'?A:A.filter(function(d){return d.e.t==='Estándar 3G'});
+}
+function segF(){return S.tt.length?'':seg('f3',[['3g','Solo 3G'],['todo','Todos los formatos']],S.f3,'Formato')}
+function nota3(){return S.tt.length?'Con los tipos de torneo que elegiste en los filtros.':S.f3==='3g'?'Solo torneos Estándar 3G. Si una publicación no menciona reglas, se cuenta como 3G.':'Suma todos los formatos, también los que tienen baneos o solo permiten ataque.'}
+function joyas(A,tipo){ // poco usadas, probadas por varios y campeonas más que el promedio
+  var N=A.length,bs=campeones(A).length/(N||1),lim=Math.max(5,Math.round(N*(tipo==='combo'?.02:.05))),w=new Map();
+  A.forEach(function(d){d.k[tipo].forEach(function(x){var o=w.get(x)||{w:new Set(),u:''};o.w.add(d.w);if(d.e.f>o.u)o.u=d.e.f;w.set(x,o)})});
+  var l=Array.from(contar(A,tipo).values()).map(function(o){var q=w.get(o.x);return{x:o.x,n:o.n,t:o.t,w:q.w.size,u:q.u,s:(o.t+4*bs)/(o.n+4)}}) // s: tasa de títulos con 4 podios promedio de ventaja, para que 2 de 2 no gane siempre
+    .filter(function(o){return o.n>=3&&o.n<=lim&&o.w>=3&&o.t>=2&&o.s>bs*1.15}).sort(function(a,b){return b.s-a.s||b.n-a.n||(a.x<b.x?-1:1)});
+  return{l:l,b:bs,lim:lim};
+}
+function vJoyas(){
+  var A=base3(true),p=periodo(),cb=S.jT==='combo';cuenta(A);
+  var h='<section class="sec"><div class="tit"><div><h2>Joyas ocultas</h2><p>'+(cb?'Combos':'Blades')+' que casi nadie usa, pero que cuando llegan al podio salen campeones más que el promedio. En '+p.n+'.</p></div>'+seg('jT',[['combo','Combos'],['blade','Blades']],S.jT,'Qué mirar')+'</div><div class="fila2">'+segF()+(cb?seg('jN',[['sin','Sin los de siempre'],['con','Con todos los blades']],S.jN,'Blades'):'')+'</div>';
+  if(!A.length)return h+vacio('No hay podios con esos filtros.')+'</section>';
+  var J=joyas(A,S.jT),m=100*J.b,sinS=cb&&S.jN==='sin';
+  if(sinS)J.l=J.l.filter(function(o){return SIEM.indexOf(partes(o.x).blade)<0});
+  if(!J.l.length)return h+vacio('Ninguna pasa el filtro con estos podios. Prueba con “Todo el año”, todo Chile o todos los formatos.')+'</section>';
+  h+='<div class="panel"><ol class="rank joy">'+J.l.slice(0,S.tope).map(function(o,i){var v=pc(o.t,o.n);
+    return'<li><button type="button" '+abre(S.jT,o.x)+'><span class="pos">'+(i+1)+'</span>'+img(S.jT,o.x)+'<span><span class="n1">'+esn(o.x)+'</span> <span class="firme">'+(o.n>=8?'Más firme':'Pocos podios')+'</span><span class="chico suave" style="display:block">'+pl(o.t,'título','títulos')+' en '+pl(o.n,'podio','podios')+' · '+o.w+' bladers · último '+fch(o.u).slice(0,5)+'</span><span class="pista" style="display:block"><i style="width:'+v+'%"></i><u style="left:'+m+'%"></u></span></span><span class="por num">'+ps(v)+'<small>campeón</small></span></button></li>'}).join('')+'</ol>'+(J.l.length>S.tope?'<button type="button" class="mas" data-mas="tope">Ver más ('+(J.l.length-S.tope)+')</button>':'')+'</div>';
+  h+='<div class="panel chico" style="margin-top:16px"><b>Cómo se eligen</b><ul style="margin:6px 0 0;padding-left:20px"><li>Están en '+J.lim+' decks o menos, de '+A.length+' en podio.</li><li>Tienen 3 podios o más, con 3 bladers distintos o más. Así no es solo la mano de una persona.</li><li>La raya en cada barra es el promedio: el '+ps(m)+' de los decks en podio salió campeón.</li><li>El orden da menos peso a las que tienen pocos podios.</li><li>El título lo gana el deck completo, no una sola pieza. Con pocos podios puede ser suerte: tómalas como pistas para probar.</li><li>'+nota3()+'</li>'+(sinS?'<li>No salen los combos de '+SIEM.join(' ni de ')+', que son los blades más usados. Para verlos, elige “Con todos los blades”.</li>':'')+'</ul></div></section>';
+  return h;
+}
+function vSin(){
+  var A=base3(),p=periodo(),C=A.filter(function(d){return d.b.length>2}),no=S.no,X=C.filter(function(d){return!d.b.some(function(b){return no.indexOf(b.blade)>=0})}),R=C.filter(function(d){return X.indexOf(d)<0});cuenta(X);
+  var top=orden(contar(C,'blade')).slice(0,6).map(function(o){return o.x}),nom=no.length>1?no.slice(0,-1).join(', ')+' ni '+no[no.length-1]:no[0]||'';
+  no.forEach(function(x){if(top.indexOf(x)<0)top.push(x)});
+  var h='<section class="sec"><div class="tit"><div><h2>Sin los de siempre</h2><p>'+(no.length?'Decks que llegaron al podio sin '+esc(nom)+', en '+p.n+'.':'Elige qué blades quieres dejar fuera.')+'</p></div>'+segF()+'</div><p style="font-weight:600;margin-bottom:8px">Dejar fuera</p><div class="piezas" style="margin-bottom:18px">'+top.map(function(x){return'<button type="button" data-no="'+esc(x)+'" aria-pressed="'+(no.indexOf(x)>=0)+'">'+foto(x,56)+esc(x)+'</button>'}).join('')+'</div>';
+  if(!no.length)return h+vacio('Marca al menos un blade de arriba.')+'</section>';
+  if(!X.length)return h+vacio('Nadie llegó al podio sin esos blades, con estos filtros. Prueba con “Todo el año” o deja fuera menos blades.')+'</section>';
+  var t=campeones(X).length,tr=pc(campeones(R).length,R.length),tx=pc(t,X.length),df=Math.round(tx)-Math.round(tr);
+  h+='<div class="cifras"><div><b class="num">'+X.length+'</b>'+(X.length===1?'deck':'decks')+' en podio</div><div><b class="num">'+ps(pc(X.length,C.length))+'</b>del total</div><div><b class="num">'+t+'</b>'+(t===1?'título':'títulos')+'</div>'+(S.pto?'':'<div><b class="num">'+ps(tx)+'</b>salió campeón</div>')+'</div>';
+  if(X.length<20)h+='<div style="margin-top:16px">'+pocos(X.length)+'</div>';
+  else if(!S.pto&&R.length>=20)h+='<p class="panel" style="margin-top:14px"><b>¿Se gana igual sin ellos?</b> '+(Math.abs(df)<4?'Cuando llegan al podio, sí: salen campeones casi tanto como los demás ('+ps(tx)+' contra '+ps(tr)+').':df>0?'Cuando llegan al podio, ganan más que los demás ('+ps(tx)+' contra '+ps(tr)+').':'Cuando llegan al podio, ganan menos que los demás ('+ps(tx)+' contra '+ps(tr)+').')+' Lo difícil es llegar: son solo '+ps(pc(X.length,C.length))+' de los decks.</p>';
+  h+='</section><section class="sec"><div class="dos">'+lista('Qué blades usan (porcentaje de estos decks)',orden(contar(X,'blade')).slice(0,6),'blade',X.length)+lista('Sus combos más vistos (podios)',orden(contar(X,'combo')).slice(0,6),'combo')+'</div></section>';
+  var L=X.slice().sort(function(a,b){return a.p-b.p||(a.e.f<b.e.f?1:a.e.f>b.e.f?-1:0)});
+  h+='<section class="sec"><div class="panel"><h3>Decks para probar</h3><p class="suave chico" style="margin:4px 0 6px">Primero los campeones, del más nuevo al más antiguo.</p>'+L.slice(0,S.tope).map(function(d){return filaDeck(d,true)}).join('')+(L.length>S.tope?'<button type="button" class="mas" data-mas="tope">Ver más ('+(L.length-S.tope)+')</button>':'')+'</div><p class="suave chico" style="margin-top:12px">Solo cuentan decks con sus 3 beys publicados. '+nota3()+(S.f3==='3g'&&!S.tt.length?' Los torneos con baneos no entran, porque ahí esos blades faltan por regla.':'')+'</p></section>';
+  return h;
+}
+
 /* ---------- Compartir ---------- */
 function enlace(){
   var p=[],q=function(k,v){if(v)p.push(k+'='+encodeURIComponent(v).replace(/[~()'!*]/g,function(c){return'%'+c.charCodeAt(0).toString(16).toUpperCase()}))};
-  q('ver',S.v);q('ano',AN);if(S.per!=='90')q('per',S.per);q('zona',S.zona);q('com',S.cta);q('tipos',S.tt.join('~'));q('liga',S.ser);if(S.pto)q('puesto',1);
+  var pk=perK();q('ver',S.v);q('ano',AN);if(S[pk]!==(pk==='per'?'90':'todo'))q('per',S[pk]);q('zona',S.zona);q('com',S.cta);q('tipos',S.tt.join('~'));q('liga',S.ser);if(S.pto)q('puesto',1);
   if(S.v==='meta'||S.v==='cambios'||S.v==='meses')if(S.tipo!=='blade')q('pieza',S.tipo);if(S.v==='meta'&&S.ord==='t')q('orden','titulos');
   if(S.v==='cambios'&&S.cPer!=='t'){q('comp',S.cPer);if(S.cPer==='x'){q('desde',S.cA);q('hasta',S.cB)}}
   if(S.v==='comp'){q('ct',S.cmpT);var pt=function(p){return p?[p.b,p.a,p.r,p.t].join('~'):''},cb=S.cmpT==='combo';q('uno',cb?pt(S.pA):S.cmpA);q('dos',cb?pt(S.pB):S.cmpB)}
   if(S.v==='imagen'){q('mes',S.mes);if(S.iTop!=='blade')q('arriba',S.iTop);if(S.iD.join()!==BASE.join())q('datos',S.iD.join('-'));if(S.dis)q('color',DIS[S.dis].n)}if(S.v==='podios')q('texto',S.txt);if(S.v==='fuentes')q('texto',S.qF);
+  if(pk==='perJ'&&S.f3!=='3g')q('formato','todos');if(S.v==='joyas'){if(S.jT!=='combo')q('joya',S.jT);if(S.jN!=='sin')q('blades','todos')}if(S.v==='sin'&&S.no.join()!==SIEM.join())q('sin',S.no.join('~')||'nada');
   return ENLACE+'?'+p.join('&');
 }
 function aplica(p){ // deja la página como venía en el enlace; ignora lo que no conoce
   var en=function(l,v){return l.indexOf(v)>=0};
   if(en(ANS,p.ano))ponAno(p.ano);
   if(VISTAS.some(function(v){return v[0]===p.ver}))S.v=p.ver;
-  if(/^(30|90|todo)$/.test(p.per)||en(MS,p.per))S.per=p.per;
+  if(/^(30|90|todo)$/.test(p.per)||en(MS,p.per))S[perK()]=p.per;
+  if(p.formato==='todos')S.f3='todo';if(p.joya==='blade')S.jT='blade';if(p.blades==='todos')S.jN='con';if(p.sin)S.no=uni(p.sin.split('~')).filter(function(x){return T.some(function(d){return d.k.blade.indexOf(x)>=0})});
   if(en(zonas(),p.zona))S.zona=p.zona;
   if(EV.some(function(e){return e.c===p.com&&(!S.zona||e.z===S.zona)}))S.cta=p.com;
   if(p.tipos)S.tt=p.tipos.split('~').filter(function(k){return EV.some(function(e){return claveT(e)===k})});
@@ -1192,17 +1243,17 @@ function elige(i){var o=res[i];if(!o)return;$('#sug').hidden=true;$('#q').setAtt
 /* ---------- Armado y eventos ---------- */
 function cuenta(ds){$('#cuenta').textContent=pl(ds.length,'deck','decks')+' en '+pl(uni(ds.map(function(d){return d.e})).length,'torneo','torneos')}
 function masF(){ // los filtros menos usados van guardados; el botón dice cuántos hay puestos
-  var n=(S.tt.length?1:0)+(S.ser?1:0)+(S.pto?1:0),b=$('#bMas');
+  var n=(S.tt.length?1:0)+(S.ser?1:0)+(S.pto&&S.v!=='joyas'?1:0),b=$('#bMas');
   b.textContent=(S.mas?'Menos filtros':'Más filtros')+(n?' ('+n+')':'');b.setAttribute('aria-expanded',S.mas);
   if(n)b.dataset.act='';else delete b.dataset.act;
   $('#mas').hidden=!S.mas;$('#bLim').hidden=!(S.zona||S.cta||n&&S.v!=='fuentes');
 }
 function pinta(sube){
-  var esT=TEND.indexOf(S.v)>=0,nomV=function(k){return VISTAS.filter(function(v){return v[0]===k})[0][1]};if(esT)S.ten=S.v;
-  $('#pest').innerHTML=PEST.map(function(k){var t=k==='tend',c=k==='imagen'?'sec2 pri2':k==='fuentes'?'sec2':'';return'<button type="button" role="tab" data-ir="'+(t?S.ten:k)+'" aria-selected="'+(t?esT:k===S.v)+'"'+(c?' class="'+c+'"':'')+'>'+(t?'Tendencias':nomV(k))+'</button>'}).join('');
+  var gr=Object.keys(GRU).filter(function(k){return GRU[k].v.indexOf(S.v)>=0})[0],G=GRU[gr],nomV=function(k){return VISTAS.filter(function(v){return v[0]===k})[0][1]};if(gr)S.ult[gr]=S.v;
+  $('#pest').innerHTML=PEST.map(function(k){var t=GRU[k],c=k==='imagen'?'sec2 pri2':k==='fuentes'?'sec2':'';return'<button type="button" role="tab" data-ir="'+(t?S.ult[k]:k)+'" aria-selected="'+(t?k===gr:k===S.v)+'"'+(c?' class="'+c+'"':'')+'>'+(t?t.n:nomV(k))+'</button>'}).join('');
   var ac=$('#pest [aria-selected=true]');$('#pest').scrollLeft=ac.offsetLeft-$('#pest').offsetLeft-40;
-  var conPer=S.v==='meta'||S.v==='podios'||S.v==='arma';$('#fPer').closest('label').hidden=!conPer;$('#filtros').classList.toggle('fu',S.v==='fuentes');masF();
-  $('#vista').innerHTML=(esT?'<div class="seg subn" role="group" aria-label="Tendencias">'+TEND.map(function(k){return'<button type="button" data-ir="'+k+'" aria-pressed="'+(k===S.v)+'">'+nomV(k)+'</button>'}).join('')+'</div>':'')+{meta:vMeta,cambios:vCambios,meses:vMeses,nuevos:vNuevos,podios:vPodios,arma:vArma,comp:vComp,comu:vComu,imagen:vImagen,fuentes:vFuentes}[S.v]();
+  var conPer=S.v==='meta'||S.v==='podios'||gr==='arma';$('#fPer').value=S[perK()];$('#fPto').closest('label').hidden=S.v==='joyas';$('#fPer').closest('label').hidden=!conPer;$('#filtros').classList.toggle('fu',S.v==='fuentes');masF();
+  $('#vista').innerHTML=(gr?'<div class="seg subn" role="group" aria-label="'+G.n+'">'+G.v.map(function(k){return'<button type="button" data-ir="'+k+'" aria-pressed="'+(k===S.v)+'">'+(G.s&&G.s[k]||nomV(k))+'</button>'}).join('')+'</div>':'')+{meta:vMeta,cambios:vCambios,meses:vMeses,nuevos:vNuevos,podios:vPodios,arma:vArma,comp:vComp,comu:vComu,imagen:vImagen,fuentes:vFuentes,joyas:vJoyas,sin:vSin}[S.v]();
   if(sube)window.scrollTo(0,0);
 }
 var ZON=['Norte','Centro','Metropolitana','Biobío','Sur']; // de norte a sur
@@ -1270,7 +1321,7 @@ function mTipoIn(){return Array.from(document.querySelectorAll('#mTipo input'))}
 function menuT(ab){$('#mTipo').hidden=!ab;$('#fTipo').setAttribute('aria-expanded',ab)}
 document.addEventListener('change',function(e){
   var t=e.target;
-  if(t.id==='fAno'){ponAno(t.value);filtros()}else if(t.id==='fPer')S.per=t.value;else if(t.id==='fZona'){S.zona=t.value;S.cta='';cuentas()}else if(t.id==='fCta'){S.cta=t.value;tiposT()}else if(t.dataset.tt||t.dataset.tk)marcaT(t);else if(t.id==='fSerie')S.ser=t.value;else if(t.id==='fPto')S.pto=+t.value;
+  if(t.id==='fAno'){ponAno(t.value);filtros()}else if(t.id==='fPer')S[perK()]=t.value;else if(t.id==='fZona'){S.zona=t.value;S.cta='';cuentas()}else if(t.id==='fCta'){S.cta=t.value;tiposT()}else if(t.dataset.tt||t.dataset.tk)marcaT(t);else if(t.id==='fSerie')S.ser=t.value;else if(t.id==='fPto')S.pto=+t.value;
   else if(t.dataset.campo)S[t.dataset.campo]=t.value;
   else if(t.dataset.pz){
     var pz=S[t.dataset.pz],kz=t.dataset.k;pz[kz]=t.value;
@@ -1307,6 +1358,7 @@ document.addEventListener('click',function(e){
   if(t.id==='shc')return copia();
   if(t.id==='shx'||t.id==='sh'){$('#sh').close();return}
   if(b=t.closest('[data-mi]')){var lm=S.mis[b.dataset.mi],im=lm.indexOf(b.dataset.x),qx=b.dataset.x;if(im<0)lm.push(qx);else lm.splice(im,1);guardaMis();pinta();Array.from(document.querySelectorAll('[data-mi]')).forEach(function(z){if(z.dataset.x===qx)z.focus({preventScroll:true})});return}
+  if(b=t.closest('[data-no]')){var bn=b.dataset.no,ib=S.no.indexOf(bn);if(ib<0)S.no.push(bn);else S.no.splice(ib,1);S.tope=15;pinta();Array.from(document.querySelectorAll('[data-no]')).forEach(function(z){if(z.dataset.no===bn)z.focus({preventScroll:true})});return}
   if(t.closest('[data-verp]')){S.verP=true;$('#gP').innerHTML=rejilla();return}
   if(t.closest('[data-borra]')){S.mis={blade:[],ratchet:[],bit:[]};guardaMis();return pinta()}
   if(b=t.closest('[data-cta]')){S.cta=b.dataset.cta;S.ser='';cuentas();return pinta(true)}
