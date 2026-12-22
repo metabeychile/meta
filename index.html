@@ -200,6 +200,9 @@ details.todos summary{cursor:pointer;font-weight:600;color:var(--acento);padding
 .cmp{margin-top:16px}.cmp div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--linea);text-align:center;align-items:center}.cmp span{color:var(--tinta2);font-size:14px}.cmp b{font-size:18px;font-weight:500}.cmp b.gana{font-weight:700;color:var(--acento)}
 .zon{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;margin-top:12px}.zon .bar{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;align-items:center;font-weight:700;font-size:14px}.zon .pista{margin:2px 0}.zon .pista i{background:var(--c)}
 .coms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:12px}.coms button{border:0;background:var(--sup);border-radius:14px;box-shadow:var(--sombra);padding:14px 16px;text-align:left;color:var(--tinta)}.coms button:hover{background:var(--sup2)}.coms h3{overflow-wrap:anywhere}
+.fue{margin-bottom:12px}.fue header{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between}.fue h3,.fue a{overflow-wrap:anywhere}.fue ul{list-style:none;margin:0;padding:0}.fue li{display:grid;grid-template-columns:84px 1fr auto;gap:4px 12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--eje)}.fue li a,.fue li>.suave:last-child{white-space:nowrap}
+@media(max-width:560px){.fue li{grid-template-columns:1fr auto}.fue li>span:nth-child(2){grid-column:1/-1;grid-row:1}}
+#filtros.fu .sfu{display:none}
 .volver{border:0;background:transparent;color:var(--acento);font-weight:600;padding:6px 0;margin-bottom:4px}.tts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .imgm{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:22px;align-items:start}.imgm img{width:100%;height:auto;border-radius:14px;box-shadow:var(--sombra);display:block}.imgm .hueco{aspect-ratio:4/5;border-radius:14px;background:var(--sup);display:grid;place-items:center;color:var(--tinta2)}
 #sh{height:fit-content;max-height:92vh;margin:auto;width:min(520px,calc(100vw - 28px));border-radius:16px;padding:20px;background:var(--sup)}#sh .txt{width:100%;margin:14px 0;height:44px}#sh .herr{margin:0}
@@ -235,9 +238,9 @@ footer{border-top:1px solid var(--linea);padding:20px 0 40px;color:var(--tinta2)
   <label><span>Período</span><select id="fPer" aria-label="Período"></select></label>
   <label><span>Zona</span><select id="fZona" aria-label="Zona"></select></label>
   <label><span>Comunidad</span><select id="fCta" aria-label="Comunidad"></select></label>
-  <div class="ft"><span>Tipo de torneo</span><button type="button" class="fsel" id="fTipo" aria-expanded="false" aria-controls="mTipo"><b>Todos los tipos</b></button><div class="menu" id="mTipo" role="group" aria-label="Tipos de torneo" hidden></div></div>
-  <label hidden><span>Liga</span><select id="fSerie" aria-label="Liga o serie"></select></label>
-  <label><span>Puesto</span><select id="fPto" aria-label="Puesto"><option value="0">Todo el podio</option><option value="1">Solo campeones</option></select></label>
+  <div class="ft sfu"><span>Tipo de torneo</span><button type="button" class="fsel" id="fTipo" aria-expanded="false" aria-controls="mTipo"><b>Todos los tipos</b></button><div class="menu" id="mTipo" role="group" aria-label="Tipos de torneo" hidden></div></div>
+  <label class="sfu" hidden><span>Liga</span><select id="fSerie" aria-label="Liga o serie"></select></label>
+  <label class="sfu"><span>Puesto</span><select id="fPto" aria-label="Puesto"><option value="0">Todo el podio</option><option value="1">Solo campeones</option></select></label>
   <div class="fin"><span class="cuenta num" id="cuenta" aria-live="polite"></span>
   <button type="button" class="comp" id="btnSh">Compartir</button></div>
 </div></div>
@@ -267,19 +270,24 @@ var sinT=function(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
 var pl=function(n,a,b){return n+' '+(n===1?a:b)};
 
 var TIPOS=[['blade','Blades','blade'],['ratchet','Ratchets','ratchet'],['bit','Bits','bit'],['combo','Combos','combo'],['deck','Decks','deck completo']];
-var VISTAS=[['meta','Meta actual'],['arma','Arma tu deck'],['cambios','Subidas y bajadas'],['meses','Mes a mes'],['nuevos','Novedades'],['comp','Comparar'],['comu','Comunidades'],['podios','Podios'],['imagen','Imagen y video']];
+var VISTAS=[['meta','Meta actual'],['arma','Arma tu deck'],['cambios','Subidas y bajadas'],['meses','Mes a mes'],['nuevos','Novedades'],['comp','Comparar'],['comu','Comunidades'],['podios','Podios'],['imagen','Imagen y video'],['fuentes','Fuentes']];
 // Dirección de la página. Se saca sola de la barra del navegador.
 var ENLACE=location.origin+location.pathname.replace(/index\.html$/,'');
 var COL=['--s1','--s2','--s3','--s4','--s5','--s6'];
 var ORO=['#f2a600','#a9b4c0','#d08a4a','#8aa0bd'];
 // T: decks de todos los años. D: solo los del año elegido (AN). EV: torneos que llenan los filtros.
-var T=null,D=null,F={},ULT='',PRI='',MS=[],MST=[],ANS=[],AN='',EV=[];
-var S={v:'meta',tipo:'blade',per:'90',zona:'',cta:'',tt:[],ser:'',pto:0,cPer:'t',cA:'',cB:'',sel:{},mis:{blade:[],ratchet:[],bit:[]},tP:'blade',qP:'',verP:false,cmpT:'blade',cmpA:'',cmpB:'',pA:null,pB:null,mes:'',iTop:'blade',iD:['su','ba','co','ct','bn','bt'],dis:0,ord:'n',nTipo:'pieza',nMin:3,pag:20,txt:'',tope:15};
+var T=null,D=null,F={},ULT='',PRI='',MS=[],MST=[],ANS=[],AN='',EV=[],FU=[],CO={};
+var S={v:'meta',tipo:'blade',per:'90',zona:'',cta:'',tt:[],ser:'',pto:0,cPer:'t',cA:'',cB:'',sel:{},mis:{blade:[],ratchet:[],bit:[]},tP:'blade',qP:'',verP:false,cmpT:'blade',cmpA:'',cmpB:'',pA:null,pB:null,mes:'',iTop:'blade',iD:['su','ba','co','ct','bn','bt'],dis:0,ord:'n',nTipo:'pieza',nMin:3,pag:20,txt:'',qF:'',tope:15};
 
 /* ---------- Datos ---------- */
 function cargar(txt){
   var r=JSON.parse(txt);F=r.fotos;
   var ev=r.eventos.map(function(e){return{f:e[0],m:e[0].slice(0,7),n:e[1],s:e[2],z:e[3],r:e[4],c:e[5],u:/^https:\/\//.test(e[6])?e[6]:'',t:e[7]||'Estándar 3G',cn:e[8]||'@'+e[5],rg:e[9]||''}});
+  // FU: todos los torneos publicados, con combos (k) o sin ellos. CO: ficha de cada comunidad.
+  FU=ev.map(function(e){return{f:e.f,n:e.n,c:e.c,u:e.u,k:1,q:sinT(e.n+' '+e.s)}}).concat((r.sinCombos||[]).map(function(e){return{f:e[0],n:e[1],c:e[2],u:/^https:\/\//.test(e[3])?e[3]:'',k:0,q:sinT(e[1])}}));
+  CO={};(r.comunidades||[]).forEach(function(c){CO[c[0]]={c:c[0],n:c[1]||'@'+c[0],z:c[2],r:c[3]}});
+  ev.forEach(function(e){if(e.c&&!CO[e.c])CO[e.c]={c:e.c,n:e.cn,z:e.z,r:e.r}});
+  FU.forEach(function(e){if(!CO[e.c])CO[e.c]={c:e.c,n:'@'+e.c,z:'',r:''}});
   T=r.decks.map(function(d,i){
     var e=ev[d[0]];
     var bs=d[3].map(function(b){
@@ -775,7 +783,7 @@ function vComu(){
     h+='<section class="sec"><div class="tit"><div><h2>En qué se diferencia del resto de Chile</h2><p>Compara el porcentaje de decks en podio que usa cada blade. Los números son puntos.</p></div></div><div class="dos">'+col(mas_,'Aquí se usa más','--sube-b','sube','+')+col(men,'Aquí se usa menos','--baja-b','baja','−')+'</div></section>';
   }
   var me=new Map();B.forEach(function(d){if(!me.has(d.e))me.set(d.e,[]);me.get(d.e).push(d)});var pg=S.pag;S.pag=1e6;
-  h+='<section class="sec"><div class="tit"><div><h2>Sus últimos torneos</h2></div><button type="button" class="btn dos-b" data-todosp>Ver todos sus podios</button></div>'+listaEv(evs.slice(0,3),me)+'</section>';S.pag=pg;
+  h+='<section class="sec"><div class="tit"><div><h2>Sus últimos torneos</h2></div><button type="button" class="btn dos-b" data-todosp>Ver todos sus podios</button><button type="button" class="btn dos-b" data-ir="fuentes">Ver sus fuentes</button></div>'+listaEv(evs.slice(0,3),me)+'</section>';S.pag=pg;
   return h;
 }
 
@@ -1091,6 +1099,30 @@ function creaVideo(){
   }).catch(function(e){fin();m(e&&e.message||'No se pudo crear el video.')});
 }
 
+/* ---------- Vista: fuentes ---------- */
+function fuentes(){ // torneos del año por comunidad, según zona, comunidad y lo que se busca
+  var ws=sinT(S.qF).split(/\s+/).filter(Boolean),m={};
+  FU.forEach(function(e){if(e.f.slice(0,4)===AN)(m[e.c]=m[e.c]||[]).push(e)});
+  return Object.keys(CO).map(function(k){
+    var c=CO[k],nom=sinT(c.n+' '+c.c+' '+c.r+' '+c.z),l=m[k]||[];
+    if(S.zona&&c.z!==S.zona||S.cta&&k!==S.cta)return null;
+    if(ws.length&&!ws.every(function(w){return nom.indexOf(w)>=0})){l=l.filter(function(e){return ws.every(function(w){return(nom+' '+e.q).indexOf(w)>=0})});if(!l.length)return null}
+    return{c:c,l:l.slice().sort(function(a,b){return a.f<b.f?1:a.f>b.f?-1:a.n<b.n?-1:1})};
+  }).filter(Boolean).sort(function(a,b){return b.l.length-a.l.length||a.c.n.localeCompare(b.c.n,'es')});
+}
+function listaF(G){
+  if(!G.length)return vacio('Ninguna fuente calza. Prueba con menos palabras u otra zona.');
+  var ab=S.cta||S.qF.trim();
+  return G.map(function(g){var c=g.c,k=g.l.filter(function(e){return e.k}).length,sc=g.l.length-k;
+    return'<article class="panel fue"><header><div><h3>'+esc(c.n)+'</h3><span class="chico suave">'+[esc(c.r),pl(g.l.length,'torneo','torneos'),k?k+' con combos':'',sc?sc+' sin combos':''].filter(Boolean).join(' · ')+'</span></div><a href="https://www.instagram.com/'+encodeURIComponent(c.c)+'/" target="_blank" rel="noopener">Instagram: @'+esc(c.c)+'</a></header>'+(g.l.length?'<details class="todos"'+(ab?' open':'')+'><summary>Ver '+(g.l.length===1?'su torneo':'sus '+g.l.length+' torneos')+'</summary><ul>'+g.l.map(function(e){
+      return'<li><span class="num suave chico">'+fch(e.f)+'</span><span>'+esc(e.n)+(e.k?'':' <span class="tt">Sin combos</span>')+'</span>'+(e.u?'<a class="chico" href="'+esc(e.u)+'" target="_blank" rel="noopener" aria-label="Ver publicación de '+esc(e.n)+'">Ver publicación</a>':'<span class="chico suave">Falta el enlace</span>')+'</li>'}).join('')+'</ul></details>':'')+'</article>'}).join('');
+}
+function vFuentes(){
+  var G=fuentes(),A=[].concat.apply([],G.map(function(g){return g.l})),k=A.filter(function(e){return e.k}).length;
+  $('#cuenta').textContent=pl(A.length,'torneo','torneos');
+  return'<section class="sec"><div class="tit"><div><h2>Fuentes</h2><p>De aquí salen los datos: los podios que cada comunidad publica en su Instagram. Entra a la cuenta de cada una o a la publicación de cada torneo.</p></div></div><div class="cifras"><div><b class="num">'+G.length+'</b>'+(G.length===1?'cuenta':'cuentas')+' de Instagram</div><div><b class="num">'+A.length+'</b>torneos individuales</div><div><b class="num">'+k+'</b>con combos</div>'+(A.length>k?'<div><b class="num">'+(A.length-k)+'</b>sin combos</div>':'')+'</div><p class="suave chico" style="margin:12px 0 16px">'+(A.length>k?'Los torneos sin combos solo publicaron quién ganó, así que no cuentan en el meta. ':'')+'A veces una misma publicación muestra varios torneos.</p><input class="txt" id="qF" type="search" style="width:min(100%,460px);height:46px;margin-bottom:16px" value="'+esc(S.qF)+'" placeholder="Buscar comunidad o torneo" aria-label="Buscar comunidad o torneo"><div id="lF">'+listaF(G)+'</div></section>';
+}
+
 /* ---------- Compartir ---------- */
 function enlace(){
   var p=[],q=function(k,v){if(v)p.push(k+'='+encodeURIComponent(v).replace(/[~()'!*]/g,function(c){return'%'+c.charCodeAt(0).toString(16).toUpperCase()}))};
@@ -1098,7 +1130,7 @@ function enlace(){
   if(S.v==='meta'||S.v==='cambios'||S.v==='meses')if(S.tipo!=='blade')q('pieza',S.tipo);if(S.v==='meta'&&S.ord==='t')q('orden','titulos');
   if(S.v==='cambios'&&S.cPer!=='t'){q('comp',S.cPer);if(S.cPer==='x'){q('desde',S.cA);q('hasta',S.cB)}}
   if(S.v==='comp'){q('ct',S.cmpT);var pt=function(p){return p?[p.b,p.a,p.r,p.t].join('~'):''},cb=S.cmpT==='combo';q('uno',cb?pt(S.pA):S.cmpA);q('dos',cb?pt(S.pB):S.cmpB)}
-  if(S.v==='imagen'){q('mes',S.mes);if(S.iTop!=='blade')q('arriba',S.iTop);if(S.iD.join()!==BASE.join())q('datos',S.iD.join('-'));if(S.dis)q('color',DIS[S.dis].n)}if(S.v==='podios')q('texto',S.txt);
+  if(S.v==='imagen'){q('mes',S.mes);if(S.iTop!=='blade')q('arriba',S.iTop);if(S.iD.join()!==BASE.join())q('datos',S.iD.join('-'));if(S.dis)q('color',DIS[S.dis].n)}if(S.v==='podios')q('texto',S.txt);if(S.v==='fuentes')q('texto',S.qF);
   return ENLACE+'?'+p.join('&');
 }
 function aplica(p){ // deja la página como venía en el enlace; ignora lo que no conoce
@@ -1115,7 +1147,7 @@ function aplica(p){ // deja la página como venía en el enlace; ignora lo que n
   if(en(['blade','ratchet','bit','combo','blader'],p.ct)){S.cmpT=p.ct;var ex=function(x){return x&&T.some(esDe(p.ct,x))?x:''};S.cmpA=S.cmpB='';S.pA=S.pB=null;
     if(p.ct==='combo'){var lp=function(x){var v=String(x||'').split('~');if(v.length!==4)return null;var z={b:v[0],a:v[1],r:v[2],t:v[3]};return T.some(function(d){return d.b.some(calza(z))})?z:null};S.pA=lp(p.uno);S.pB=lp(p.dos)}
     else{S.cmpA=ex(p.uno);S.cmpB=ex(p.dos)}}
-  if(en(MS,p.mes))S.mes=p.mes;if(p.orden==='titulos')S.ord='t';if(TOPS[p.arriba])S.iTop=p.arriba;if(p.datos){var pd=uni(p.datos.split('-').filter(function(k){return NOM[k]})).slice(0,6);if(pd.length)S.iD=pd}DIS.forEach(function(z,i){if(z.n===p.color)S.dis=i});if(p.texto)S.txt=String(p.texto).slice(0,80);
+  if(en(MS,p.mes))S.mes=p.mes;if(p.orden==='titulos')S.ord='t';if(TOPS[p.arriba])S.iTop=p.arriba;if(p.datos){var pd=uni(p.datos.split('-').filter(function(k){return NOM[k]})).slice(0,6);if(pd.length)S.iD=pd}DIS.forEach(function(z,i){if(z.n===p.color)S.dis=i});if(p.texto)S[S.v==='fuentes'?'qF':'txt']=String(p.texto).slice(0,80);
 }
 function copia(){
   var i=$('#shl'),b=$('#shc'),fin=function(ok){b.textContent=ok?'¡Copiado!':'Copiar enlace';$('#shm').textContent=ok?'El enlace ya está copiado. Pégalo donde quieras.':'Toca Copiar enlace. Si no funciona, mantén apretado el texto y cópialo.'};
@@ -1150,8 +1182,8 @@ function cuenta(ds){$('#cuenta').textContent=pl(ds.length,'deck','decks')+' en '
 function pinta(sube){
   $('#pest').innerHTML=VISTAS.map(function(v){return'<button type="button" role="tab" data-ir="'+v[0]+'" aria-selected="'+(v[0]===S.v)+'">'+v[1]+'</button>'}).join('');
   var ac=$('#pest [aria-selected=true]');$('#pest').scrollLeft=ac.offsetLeft-$('#pest').offsetLeft-40;
-  var conPer=S.v==='meta'||S.v==='podios'||S.v==='arma';$('#fPer').closest('label').hidden=!conPer;
-  $('#vista').innerHTML={meta:vMeta,cambios:vCambios,meses:vMeses,nuevos:vNuevos,podios:vPodios,arma:vArma,comp:vComp,comu:vComu,imagen:vImagen}[S.v]();
+  var conPer=S.v==='meta'||S.v==='podios'||S.v==='arma';$('#fPer').closest('label').hidden=!conPer;$('#filtros').classList.toggle('fu',S.v==='fuentes');
+  $('#vista').innerHTML={meta:vMeta,cambios:vCambios,meses:vMeses,nuevos:vNuevos,podios:vPodios,arma:vArma,comp:vComp,comu:vComu,imagen:vImagen,fuentes:vFuentes}[S.v]();
   if(sube)window.scrollTo(0,0);
 }
 var ZON=['Norte','Centro','Metropolitana','Biobío','Sur']; // de norte a sur
@@ -1278,6 +1310,7 @@ document.addEventListener('input',function(e){
   if(e.target.id==='q')sugiere();
   if(e.target.dataset.bus)$('#r'+e.target.dataset.bus).innerHTML=hallaP(e.target.dataset.bus,e.target.value);
   if(e.target.id==='qP'){S.qP=e.target.value;$('#gP').innerHTML=rejilla()}
+  if(e.target.id==='qF'){S.qF=e.target.value;clearTimeout(esp);esp=setTimeout(function(){var g=fuentes();if($('#lF')){$('#lF').innerHTML=listaF(g);$('#cuenta').textContent=pl(g.reduce(function(n,x){return n+x.l.length},0),'torneo','torneos')}},180)}
   if(e.target.id==='txt'){S.txt=e.target.value;S.pag=20;clearTimeout(esp);esp=setTimeout(function(){var d=document.createElement('div');d.innerHTML=vPodios();$('#lp').innerHTML=$('#lp',d).innerHTML},180)}
 });
 document.addEventListener('keydown',function(e){
@@ -1296,7 +1329,7 @@ function tema(o){document.documentElement.dataset.tema=o?'oscuro':'claro';$('#te
 
 function listo(txt){
   cargar(txt);indice();ponAno(ANS[0]);
-  $('#pie').innerHTML='<p>Datos de podios publicados en Instagram por las comunidades. Muestran qué usan los que llegan arriba, no cuántas batallas gana cada combo. Una pieza con pocos podios puede cambiar mucho de un período a otro.</p><p style="margin-top:6px">Fotos de las piezas: <a href="https://beyblade.phstudy.org" rel="noopener">beyblade.phstudy.org</a>. Página de fans, sin relación con Takara Tomy ni Hasbro.</p>';
+  $('#pie').innerHTML='<p>Datos de podios publicados en Instagram por las comunidades. <button type="button" class="volver" style="padding:0;margin:0;color:inherit;text-decoration:underline" data-ir="fuentes">Ver todas las fuentes</button>. Muestran qué usan los que llegan arriba, no cuántas batallas gana cada combo. Una pieza con pocos podios puede cambiar mucho de un período a otro.</p><p style="margin-top:6px">Fotos de las piezas: <a href="https://beyblade.phstudy.org" rel="noopener">beyblade.phstudy.org</a>. Página de fans, sin relación con Takara Tomy ni Hasbro.</p>';
   filtros();pinta();
   var pq={};new URLSearchParams(location.search).forEach(function(v,k){pq[k]=v}); // enlace compartido
   if(Object.keys(pq).length){aplica(pq);filtros();pinta()}
