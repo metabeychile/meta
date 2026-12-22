@@ -171,6 +171,8 @@ dialog::backdrop{background:rgba(5,9,22,.6)}
 .lista{list-style:none;margin:8px 0 0;padding:0}.lista button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:transparent;padding:6px 4px;border-radius:8px;text-align:left;font-weight:500}.lista button:hover{background:var(--sup2)}.lista span:last-child{margin-left:auto;font-weight:700;white-space:nowrap}
 .vacio{padding:34px 18px;text-align:center;color:var(--tinta2)}
 .carga{min-height:60vh;display:grid;place-items:center;text-align:center}.carga svg{width:84px;height:84px}
+.sels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.sels label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--tinta2);min-width:0}.sels select{width:100%;height:44px;min-width:0}.cols{display:flex;gap:10px}.cols button{width:44px;height:44px;border-radius:50%;border:2px solid var(--eje);padding:0}.cols button[aria-pressed=true]{outline:3px solid var(--acento);outline-offset:2px}
+.lista span.nb:last-child{margin-left:0;font-weight:inherit}
 /* Estilos de combo e historial */
 :root{--t-ata:#257de0;--t-equ:#dc3c3d;--t-def:#1d9a4b;--t-res:#e09a00}:root[data-tema="oscuro"]{--t-ata:#4d9bf0;--t-equ:#eb6263;--t-def:#35b566;--t-res:#e0a526}
 .pila{display:flex;gap:2px;height:14px;border-radius:5px;overflow:hidden;background:var(--barra-f)}.pila i{display:block;min-width:2px;background:var(--c)}
@@ -272,7 +274,7 @@ var COL=['--s1','--s2','--s3','--s4','--s5','--s6'];
 var ORO=['#f2a600','#a9b4c0','#d08a4a','#8aa0bd'];
 // T: decks de todos los años. D: solo los del año elegido (AN). EV: torneos que llenan los filtros.
 var T=null,D=null,F={},ULT='',PRI='',MS=[],MST=[],ANS=[],AN='',EV=[];
-var S={v:'meta',tipo:'blade',per:'90',zona:'',cta:'',tt:[],ser:'',pto:0,cPer:'t',cA:'',cB:'',sel:{},mis:{blade:[],ratchet:[],bit:[]},tP:'blade',qP:'',verP:false,cmpT:'blade',cmpA:'',cmpB:'',pA:null,pB:null,mes:'',nTipo:'pieza',nMin:3,pag:20,txt:'',tope:15};
+var S={v:'meta',tipo:'blade',per:'90',zona:'',cta:'',tt:[],ser:'',pto:0,cPer:'t',cA:'',cB:'',sel:{},mis:{blade:[],ratchet:[],bit:[]},tP:'blade',qP:'',verP:false,cmpT:'blade',cmpA:'',cmpB:'',pA:null,pB:null,mes:'',iTop:'blade',iD:['su','ba','co','bn'],dis:0,nTipo:'pieza',nMin:3,pag:20,txt:'',tope:15};
 
 /* ---------- Datos ---------- */
 function cargar(txt){
@@ -771,19 +773,92 @@ function vComu(){
 }
 
 /* ---------- Vista: imagen del mes ---------- */
-var turno=0;
+var turno=0,FALTA=0;
 function datosMes(m){
   var B=base(true),A=B.filter(function(d){return d.e.m===m}),i=MST.indexOf(m),P=i>0?B.filter(function(d){return d.e.m===MST[i-1]}):[];
   if(!A.length)return null;
-  var d=A.length>=20&&P.length>=20?dif(P,A,'blade',3):[],u=d[d.length-1];
-  return{A:A,ev:uni(A.map(function(x){return x.e})).length,top:orden(contar(A,'blade')).slice(0,3),su:d.length&&d[0].r>=1?d[0]:null,ba:u&&u.r<=-1?u:null,co:orden(contar(A,'combo'))[0],w:rankT(A,'blader')[0],ant:i>0?nMes(MST[i-1]):''};
+  var x={A:A,P:P,m:m,ev:uni(A.map(function(q){return q.e})).length,d:A.length>=20&&P.length>=20?dif(P,A,'blade',3):[],ant:i>0?nMes(MST[i-1]):''};
+  x.top=orden(contar(A,S.iTop)).slice(0,3);x.h=hechos(x);
+  // las 4 cajas: lo elegido y, si algo no existe ese mes, el siguiente dato disponible
+  var hay=function(k){return x.h[k]&&k!==REP[S.iTop]},l=[];S.iD.concat(ORDEN).forEach(function(k){if(l.length<4&&hay(k)&&l.indexOf(k)<0)l.push(k)});x.c=l;x.hay=ORDEN.filter(hay);
+  return x;
+}
+function rankB(A,a){ // bladers del mes por podios (n) o por títulos (t); después desempatan los segundos lugares
+  var m=new Map(),b=a==='t'?'n':'t';A.forEach(function(d){var o=m.get(d.w)||{x:d.w,n:0,t:0,s:0,l:[]};o.n++;if(d.p===1)o.t++;if(d.p===2)o.s++;o.l.push(d);m.set(d.w,o)});
+  return Array.from(m.values()).sort(function(p,q){return q[a]-p[a]||q[b]-p[b]||q.s-p.s||(p.x<q.x?-1:1)});
+}
+function iguales(l){var w=l[0];return l.slice(1).filter(function(o){return o.n===w.n&&o.t===w.t&&(o.s||0)===(w.s||0)})}
+function conEmpate(l){var e=iguales(l);return e.length?' · empata con '+(e.length===1?e[0].x:e.length+' más'):''}
+var DIS=[
+  {n:'Azul',a:'#0b1330',b:'#1b2a66',li:'#b9f53c',cl:'#b9c6ea',c:'#26357a',s:'#5fd068',j:'#ff8a8a'},
+  {n:'Fuego',a:'#210a0a',b:'#6b1d12',li:'#ffd23f',cl:'#f3cfc2',c:'#7d2c1f',s:'#8ff09a',j:'#ffb9ab'},
+  {n:'Violeta',a:'#150a2e',b:'#43207f',li:'#7df3ff',cl:'#d5c8f5',c:'#54309a',s:'#86efa0',j:'#ffa9b8'},
+  {n:'Bosque',a:'#05201a',b:'#0d5240',li:'#f6e05e',cl:'#bfe3d6',c:'#17684f',s:'#9df58d',j:'#ffb0a3'}];
+// Datos que pueden ir en las cajas de la imagen
+var ORDEN=['su','ba','co','bn','bt','ct','pa','es','bi','ra','cm','nu'],BASE=['su','ba','co','bn'],REP={combo:'co',bit:'bi',ratchet:'ra'};
+var NOM={su:'Blade que más subió',ba:'Blade que más bajó',co:'Combo más usado',ct:'Combo con más títulos',bn:'Blader con más podios',bt:'Blader con más títulos',pa:'Dupla de blades más vista',es:'Estilo más visto',bi:'Bit más usado',ra:'Ratchet más usado',cm:'Comunidad más activa',nu:'Estreno del mes'};
+var TOPS={blade:'Blades',combo:'Combos',bit:'Bits',ratchet:'Ratchets'};
+function hechos(x){ // cada dato trae lo que va en la imagen y la explicación que va en la página
+  var A=x.A,N=A.length,M=x.P.length,mes=nMes(x.m),H={},dk=function(n){return pl(n,'deck','decks')},pt=function(n){return pl(n,'punto','puntos')},po=function(o){return pl(o.n,'podio','podios')},ti=function(o){return pl(o.t,'título','títulos')},pn=function(n){return ps(pc(n,N))};
+  var fila=function(tp,o,i,v){return'<li><button type="button" '+(tp?abre(tp,o.x):'disabled style="cursor:default"')+'><span class="suave num" style="min-width:24px">'+i+'.</span>'+(!tp||tp==='blader'?'':img(tp,o.x,34))+'<span>'+(tp==='combo'?esn(o.x):esc(o.x))+'</span><span class="num">'+v+'</span></button></li>'};
+  var caj=function(t,txt,l){return'<div class="panel"><h3>'+t+'</h3><div style="margin-top:6px">'+txt+'</div>'+(l.length?'<p class="chico suave" style="margin-top:12px">Los que siguen</p><ul class="lista" style="margin-top:2px">'+l.join('')+'</ul>':'')+'</div>'};
+  var sig=function(l,tp,v,k){return l.slice(1,(k||6)+1).map(function(o,i){return fila(tp,o,i+2,v(o))})};
+  var gana=function(l,a,no){ // por qué el primero le gana al segundo
+    var w=l[0],q=l[1],e=iguales(l),b=a==='t'?'n':'t';no=no||{n:'podios',t:'títulos'};if(!q||q[a]<w[a])return'';
+    if(q[b]<w[b])return' Empata en '+no[a]+' con '+esc(q.x)+', pero tiene más '+no[b]+': '+w[b]+' contra '+q[b]+'.';
+    if(!e.length)return' Empata en podios y títulos con '+esc(q.x)+', pero tiene más segundos lugares: '+w.s+' contra '+q.s+'.';
+    return' <b>Es un empate:</b> '+esc(e.slice(0,4).map(function(o){return o.x}).join(', '))+(e.length>4?' y '+(e.length-4)+' más':'')+(e.length===1?' tiene':' tienen')+' los mismos números. Sale primero solo por orden alfabético, y la imagen avisa del empate.';
+  };
+  var rk={};['blade','combo','bit','ratchet'].forEach(function(t){rk[t]=orden(contar(A,t))});
+  var nt={blade:'blade',combo:'combo',bit:'bit',ratchet:'ratchet'}[S.iTop];
+  H.top={p:caj('Top 3 de '+TOPS[S.iTop].toLowerCase(),'Cuento en cuántos decks de podio aparece cada '+nt+'. '+x.top.map(function(o){return'<b>'+esn(o.x)+'</b> está en '+o.n+' de '+N+' ('+pn(o.n)+')'}).join(', ')+'.'+(S.iTop==='combo'?'':' Los porcentajes no suman 100% porque cada deck lleva varios beys.'),rk[S.iTop].slice(3,8).map(function(o,i){return fila(S.iTop,o,i+4,o.n+' · '+pn(o.n))}))};
+  var su=x.d[0],ba=x.d[x.d.length-1],mv=function(o,sube){return'<b>'+esc(o.x)+'</b> pasó de '+ps(o.a)+' en '+x.ant+' ('+o.na+' de '+dk(M)+') a '+ps(o.b)+' en '+mes+' ('+o.nb+' de '+dk(N)+'). '+(sube?'Subió ':'Bajó ')+pt(Math.abs(o.r))+', más que cualquier otro. Solo cuentan blades con 3 podios o más en alguno de los dos meses.'};
+  var li=function(l){return l.map(function(o,i){return fila('blade',o,i+2,(o.r>0?'+':'−')+Math.abs(o.r)+' · '+ps(o.a)+' a '+ps(o.b))})};
+  if(su&&su.r>=1)H.su={t:'Más subió',v:su.x,s:'De '+ps(su.a)+' en '+x.ant+' a '+ps(su.b),f:su.x,c:'s',p:caj(NOM.su,mv(su,true),li(x.d.filter(function(o){return o.r>=1}).slice(1,6)))};
+  if(ba&&ba.r<=-1)H.ba={t:'Más bajó',v:ba.x,s:'De '+ps(ba.a)+' en '+x.ant+' a '+ps(ba.b),f:ba.x,c:'j',p:caj(NOM.ba,mv(ba,false),li(x.d.filter(function(o){return o.r<=-1}).reverse().slice(1,6)))};
+  var c=rk.combo[0];
+  if(c)H.co={t:'Combo del mes',v:c.x,s:po(c)+' y '+ti(c)+conEmpate(rk.combo),f:partes(c.x).blade,p:caj(NOM.co,'Es el combo exacto que más se repite. <b>'+esn(c.x)+'</b> tiene '+po(c)+' y '+ti(c)+'.'+gana(rk.combo,'n'),sig(rk.combo,'combo',function(o){return o.n+' · '+ti(o)}))};
+  var rt=rk.combo.slice().sort(function(a,b){return b.t-a.t||b.n-a.n||(a.x<b.x?-1:1)}),ct=rt[0];
+  if(ct&&ct.t)H.ct={t:'Combo con más títulos',v:ct.x,s:ti(ct)+' en '+po(ct)+conEmpate(rt),f:partes(ct.x).blade,p:caj(NOM.ct,'Cuento cuántas veces estuvo en el deck campeón. <b>'+esn(ct.x)+'</b> ganó '+ti(ct)+' en '+po(ct)+'.'+gana(rt,'t'),sig(rt,'combo',function(o){return ti(o)+' · '+po(o)}))};
+  var hz=function(w){return'<ul style="margin:10px 0 0;padding-left:20px;font-size:15px">'+w.l.slice(0,12).map(function(d){return'<li>'+d.p+'.º en '+(d.e.u?'<a href="'+esc(d.e.u)+'" rel="noopener">'+esc(d.e.n)+'</a>':esc(d.e.n))+', '+esc(d.e.cn)+' ('+fch(d.e.f).slice(0,5)+')</li>'}).join('')+'</ul>'};
+  var bn=rankB(A,'n'),bt=rankB(A,'t'),w=bn[0],v=bt[0];
+  if(w)H.bn={t:NOM.bn,v:w.x,s:po(w)+' y '+ti(w)+conEmpate(bn),p:caj(NOM.bn,'Gana quien sube más veces al podio. Si empatan, cuentan los títulos y después los segundos lugares. <b>'+esc(w.x)+'</b> hizo '+po(w)+' y '+ti(w)+' en '+mes+'.'+gana(bn,'n')+hz(w),sig(bn,'blader',function(o){return po(o)+' · '+ti(o)},8))};
+  if(v&&v.t)H.bt={t:NOM.bt,v:v.x,s:ti(v)+' y '+po(v)+conEmpate(bt),p:caj(NOM.bt,'Gana quien tiene más títulos. Si empatan, cuentan los podios y después los segundos lugares. <b>'+esc(v.x)+'</b> ganó '+ti(v)+' en '+po(v)+' durante '+mes+'.'+gana(bt,'t')+hz(v),sig(bt,'blader',function(o){return ti(o)+' · '+po(o)},8))};
+  var mp=new Map();A.forEach(function(d){var l=d.k.blade.slice().sort();l.forEach(function(a,i){l.slice(i+1).forEach(function(b){var k=a+' + '+b,o=mp.get(k)||{x:k,n:0,t:0,f:a};o.n++;if(d.p===1)o.t++;mp.set(k,o)})})});
+  var rp=orden(mp),pa=rp[0];
+  if(pa&&pa.n>1)H.pa={t:'Dupla más vista',v:pa.x,s:'Juntos en '+pn(pa.n)+' de los decks'+conEmpate(rp),f:pa.f,p:caj(NOM.pa,'Cuento qué dos blades van juntos en el mismo deck. <b>'+esc(pa.x)+'</b> salió en '+pa.n+' de '+dk(N)+' ('+pn(pa.n)+'), con '+ti(pa)+'.'+gana(rp,'n'),sig(rp,'',function(o){return o.n+' · '+pn(o.n)}))};
+  var es=estilo(beysDe(A)),re=EST.map(function(e){return{x:e[0],n:es.c[e[0]]||0}}).sort(function(a,b){return b.n-a.n});
+  if(es.n)H.es={t:'Estilo del mes',v:re[0].x,s:ps(pc(re[0].n,es.n))+' de los beys en podio',p:caj(NOM.es,'El estilo lo da el bit de cada bey. <b>'+re[0].x+'</b> suma '+re[0].n+' de '+es.n+' beys ('+ps(pc(re[0].n,es.n))+').'+(es.ej[re[0].x]?' El combo de '+re[0].x.toLowerCase()+' más visto es '+esn(es.ej[re[0].x])+'.':''),sig(re,'',function(o){return o.n+' · '+ps(pc(o.n,es.n))}))};
+  [['bi','bit'],['ra','ratchet']].forEach(function(q){var l=rk[q[1]],o=l[0];if(o)H[q[0]]={t:NOM[q[0]],v:o.x,s:'En '+pn(o.n)+' de los decks'+conEmpate(l),f:o.x,p:caj(NOM[q[0]],'Cuento en cuántos decks aparece, una vez por deck. <b>'+esn(o.x)+'</b> está en '+o.n+' de '+dk(N)+' ('+pn(o.n)+'), con '+ti(o)+'.'+gana(l,'n'),sig(l,q[1],function(z){return z.n+' · '+pn(z.n)}))}});
+  if(!S.cta){
+    var mc=new Map();A.forEach(function(d){var o=mc.get(d.e.c)||{x:d.e.cn,n:0,t:0,v:new Set()};o.t++;o.v.add(d.e);o.n=o.v.size;mc.set(d.e.c,o)});var lc=orden(mc),q=lc[0];
+    if(lc.length>1)H.cm={t:NOM.cm,v:q.x,s:pl(q.n,'torneo','torneos')+' y '+dk(q.t)+conEmpate(lc),p:caj(NOM.cm,'Cuento los torneos con combos publicados. Si empatan, cuentan los decks en podio. <b>'+esc(q.x)+'</b> publicó '+pl(q.n,'torneo','torneos')+' y '+dk(q.t)+' en '+mes+'.'+gana(lc,'n',{n:'torneos',t:'decks'}),sig(lc,'',function(o){return pl(o.n,'torneo','torneos')+' · '+dk(o.t)}))};
+  }
+  if(MST.indexOf(x.m)>0){
+    var nu=[],de=x.m+'-01';['blade','ratchet','bit'].forEach(function(t){rk[t].forEach(function(o){if(o.n>1&&!yaVisto(t,o.x,de,T))nu.push({x:o.x,n:o.n,t:o.t,tp:t})})});nu.sort(function(a,b){return b.n-a.n||b.t-a.t||(a.x<b.x?-1:1)});
+    if(nu.length)H.nu={t:NOM.nu,v:nu[0].x,s:'Primera vez en podio: '+po(nu[0]),f:nu[0].x,p:caj(NOM.nu,'Busco piezas que nunca habían salido en un podio publicado antes de '+mes+', con 2 podios o más. <b>'+esn(nu[0].x)+'</b> ('+nu[0].tp+') se estrenó con '+po(nu[0])+' y '+ti(nu[0])+'.'+gana(nu,'n'),nu.slice(1,7).map(function(o,i){return fila(o.tp,o,i+2,po(o))}))};
+  }
+  return H;
+}
+function controles(x){ // qué datos y qué colores lleva la imagen
+  return'<p style="font-weight:600;margin:18px 0 4px">Qué muestra</p><div class="sels"><label>Arriba<select data-itop>'+Object.keys(TOPS).map(function(k){return'<option value="'+k+'"'+(k===S.iTop?' selected':'')+'>Top 3 de '+TOPS[k].toLowerCase()+'</option>'}).join('')+'</select></label>'+x.c.map(function(k,i){return'<label>Caja '+(i+1)+'<select data-icaja="'+i+'">'+x.hay.map(function(z){return'<option value="'+z+'"'+(z===k?' selected':'')+'>'+NOM[z]+'</option>'}).join('')+'</select></label>'}).join('')+'</div><p style="font-weight:600;margin:16px 0 6px">Colores</p><div class="cols">'+DIS.map(function(z,i){return'<button type="button" data-icol="'+i+'" aria-pressed="'+(i===S.dis)+'" aria-label="'+z.n+'" title="'+z.n+'" style="background:linear-gradient(135deg,'+z.a+' 20%,'+z.b+' 70%,'+z.li+' 71%)"></button>'}).join('')+'</div>'+(S.iD.join()!==BASE.join()||S.iTop!=='blade'?'<button type="button" class="volver" id="ibase" style="margin-top:8px">Volver a los datos de siempre</button>':'');
+}
+function porQue(x){return'<section class="sec"><div class="tit"><div><h2>Por qué sale cada uno</h2><p>De dónde viene cada dato de la imagen, y quiénes siguen. Esto no aparece en la imagen.</p></div></div><div class="dos" style="align-items:start">'+x.h.top.p+x.c.map(function(k){return x.h[k].p}).join('')+'</div></section>'}
+function mezcla(){ // otra combinación de datos, distinta de la actual
+  var x=datosMes(S.mes);if(!x)return;var a=x.c.slice().sort().join(),l,i=0;if(x.hay.length<5){S.dis=(S.dis+1)%DIS.length;return rehaz()}
+  do{l=x.hay.map(function(k){return[Math.random(),k]}).sort(function(p,q){return p[0]-q[0]}).slice(0,4).map(function(z){return z[1]})}while((l.slice().sort().join()===a||l.filter(function(k){return x.c.indexOf(k)>=0}).length>2)&&++i<60);
+  S.iD=l.sort(function(p,q){return ORDEN.indexOf(p)-ORDEN.indexOf(q)});rehaz();
+}
+function rehaz(){ // vuelve a dibujar solo la imagen, sus controles y su explicación; el video creado no se pierde
+  var x=datosMes(S.mes);if(!x)return;
+  $('#ctl').innerHTML=controles(x);$('#pqs').innerHTML=porQue(x);$('#lzm').textContent='Dibujando…';dibuja(x,S.mes,++turno);
 }
 function vImagen(){
   if(MS.indexOf(S.mes)<0)S.mes=MS[MS.length-1];
   var x=datosMes(S.mes);cuenta(x?x.A:[]);
   var h='<section class="sec"><div class="tit"><div><h2>Imagen del mes</h2><p>Un resumen listo para subir a Instagram. Respeta los filtros de arriba.</p></div><label>Mes <select data-campo="mes" aria-label="Mes de la imagen">'+opMes(S.mes)+'</select></label></div>';
   if(!x)return h+vacio('No hay podios ese mes con esos filtros.')+'</section>';
-  h+='<div class="imgm"><div id="lz"><div class="hueco" role="status">Dibujando…</div></div><div class="panel"><h3>Cómo usarla</h3><p style="margin:8px 0 14px">En el celular, mantén apretada la imagen y elige guardar. En el computador, usa el botón.</p><a class="btn" id="baja" target="_self" hidden>Descargar imagen</a>'+(x.su||x.ba?'':'<p class="chico suave" style="margin-top:14px">No muestra subidas ni bajadas: faltan decks en este mes o en el anterior, o nada cambió.</p>')+(x.A.length<20?'<p class="chico suave" style="margin-top:14px">Hay solo '+pl(x.A.length,'deck','decks')+'. Los porcentajes pueden engañar.</p>':'')+'</div></div></section>';
+  h+='<div class="imgm"><div id="lz"><div class="hueco" role="status">Dibujando…</div></div><div class="panel"><h3>Tu imagen</h3><p style="margin:8px 0 14px">Toca <b>Rehacer imagen</b> para ver otros datos del mes, o elígelos tú abajo. En el celular, mantén apretada la imagen para guardarla.</p><div class="herr" style="margin:0"><button type="button" class="btn" id="rehaz">Rehacer imagen</button><a class="btn dos-b" id="baja" target="_self" hidden>Descargar imagen</a></div><p class="chico suave" id="lzm" role="status" style="margin-top:8px"></p><div id="ctl">'+controles(x)+'</div>'+(x.A.length<20?'<p class="chico suave" style="margin-top:14px">Hay solo '+pl(x.A.length,'deck','decks')+'. Los porcentajes pueden engañar.</p>':'')+'</div></div></section><div id="pqs">'+porQue(x)+'</div>';
   h+=vVideo();
   var yo=++turno,mes=S.mes;setTimeout(function(){dibuja(x,mes,yo)},0);
   return h;
@@ -798,38 +873,36 @@ function traeFoto(n){ // pide la foto por un servicio que permite dibujarla; si 
 }
 function dibuja(x,mes,yo){
   var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
-  var bc=x.co?partes(x.co.x).blade:'',ns=uni(x.top.map(function(o){return o.x}).concat([x.su&&x.su.x,x.ba&&x.ba.x,bc].filter(Boolean)));
+  var ft=function(o){return S.iTop==='combo'?partes(o.x).blade:o.x},hs=x.c.map(function(k){return x.h[k]}),pie='de los decks en podio '+(S.iTop==='combo'?'lleva cada combo':'usa cada '+S.iTop),ns=uni(x.top.map(ft).concat(hs.map(function(z){return z.f})).filter(Boolean));
   var CO='"Barlow Condensed","Arial Narrow",sans-serif',BA='Barlow,"Segoe UI",sans-serif',fs=document.fonts;
   var le=fs?Promise.race([Promise.all([fs.load('italic 800 60px "Barlow Condensed"'),fs.load('600 30px Barlow'),fs.load('500 30px Barlow'),fs.load('700 30px Barlow')]).catch(function(){}),new Promise(function(r){setTimeout(r,4000)})]):Promise.resolve();
   Promise.all([le].concat(ns.map(traeFoto))).then(function(rs){
-    if(yo!==turno)return;
+    if(yo!==turno||!$('#lz'))return;
     var fo={};ns.forEach(function(n,i){fo[n]=rs[i+1]});
     var tx=function(s,X,Y,font,sz,col,al,max){do{g.font=font.replace('#',sz)}while(max&&g.measureText(s).width>max&&--sz>16);g.fillStyle=col;g.textAlign=al||'left';g.fillText(s,X,Y)};
-    var IT='italic 800 #px '+CO,N5='500 #px '+BA,N7='700 #px '+BA,CL='#b9c6ea',LI='#b9f53c';
-    var fot=function(n,X,Y,t){var i=fo[n];if(i){var k=Math.min(t/i.width,t/i.height),a=i.width*k,b=i.height*k;g.drawImage(i,X-a/2,Y-b/2,a,b)}else{g.fillStyle='#26357a';g.beginPath();g.arc(X,Y,t*.42,0,7);g.fill();tx(n.split(' ').map(function(q){return q[0]}).join('').slice(0,2),X,Y+t*.1,N7,Math.round(t*.28),CL,'center')}};
+    var IT='italic 800 #px '+CO,N5='500 #px '+BA,N7='700 #px '+BA,Z=DIS[S.dis]||DIS[0],CL=Z.cl,LI=Z.li;
+    var fot=function(n,X,Y,t){var i=fo[n];if(i){var k=Math.min(t/i.width,t/i.height),a=i.width*k,b=i.height*k;g.drawImage(i,X-a/2,Y-b/2,a,b)}else{g.fillStyle=Z.c;g.beginPath();g.arc(X,Y,t*.42,0,7);g.fill();tx(n.split(' ').map(function(q){return q[0]}).join('').slice(0,2),X,Y+t*.1,N7,Math.round(t*.28),CL,'center')}};
     var caja=function(X,Y,w,h,col){g.fillStyle=col;g.beginPath();if(g.roundRect)g.roundRect(X,Y,w,h,26);else g.rect(X,Y,w,h);g.fill()};
-    var gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#0b1330');gr.addColorStop(1,'#1b2a66');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle=LI;g.fillRect(0,0,W,14);
+    var gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,Z.a);gr.addColorStop(1,Z.b);g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle=LI;g.fillRect(0,0,W,14);
     tx('META CHILENO BEYBLADE X',60,92,IT,46,LI,'left',960);
     tx(nMes(mes).toUpperCase()+' '+mes.slice(0,4),60,212,IT,128,'#fff','left',960);
     var cn=S.cta?x.A[0].e.cn:S.zona?'Zona '+S.zona:'Todo Chile',ul=mes===MST[MST.length-1]?', hasta el '+fch(x.A[0].e.f).slice(0,5):'';
     tx(cn+' · '+pl(x.A.length,'deck','decks')+' en '+pl(x.ev,'torneo','torneos')+ul,60,264,N5,32,CL,'left',960);
     var ex=[S.tt.length?$('#fTipo').title||'Tipos elegidos':'',S.pto?'Solo campeones':'',S.ser].filter(Boolean).join(' · ');if(ex)tx(ex,60,304,N5,26,CL,'left',960);
     [[1,200,250,540],[0,540,330,500],[2,880,250,540]].forEach(function(q){var o=x.top[q[0]];if(!o)return;
-      fot(o.x,q[1],q[3],q[2]);tx((q[0]+1)+'. '+o.x,q[1],722,IT,q[0]?40:50,'#fff','center',q[0]?290:350);tx(ps(pc(o.n,x.A.length)),q[1],788,N7,q[0]?52:66,ORO[q[0]],'center')});
-    tx('de los decks en podio usa cada blade',540,828,N5,26,CL,'center');
-    var cj=[];
-    if(x.su)cj.push(['Más subió',x.su.x,'De '+ps(x.su.a)+' en '+x.ant+' a '+ps(x.su.b),x.su.x,'#5fd068']);
-    if(x.ba)cj.push(['Más bajó',x.ba.x,'De '+ps(x.ba.a)+' en '+x.ant+' a '+ps(x.ba.b),x.ba.x,'#ff8a8a']);
-    if(x.co)cj.push(['Combo del mes',x.co.x,pl(x.co.n,'podio','podios')+' y '+pl(x.co.t,'título','títulos'),bc,LI]);
-    if(x.w)cj.push(['Blader con más podios',x.w.x,pl(x.w.n,'podio','podios')+' y '+pl(x.w.t,'título','títulos'),'',LI]);
+      fot(ft(o),q[1],q[3],q[2]);tx((q[0]+1)+'. '+o.x,q[1],722,IT,q[0]?40:50,'#fff','center',q[0]?290:350);tx(ps(pc(o.n,x.A.length)),q[1],788,N7,q[0]?52:66,ORO[q[0]],'center')});
+    tx(pie,540,828,N5,26,CL,'center');
+    var cj=hs.map(function(z){return[z.t,z.v,z.s,z.f||'',z.c?Z[z.c]:LI]});
     var solo=cj.length%2;
     cj.forEach(function(q,i){var an=solo&&i===cj.length-1,X=60+(i%2)*490,Y=862+Math.floor(i/2)*196,w=an?960:470;
       caja(X,Y,w,176,'rgba(255,255,255,.08)');if(q[3])fot(q[3],X+88,Y+88,140);var L=q[3]?X+172:X+34,mx=w-(L-X)-24;
       tx(q[0],L,Y+50,N7,26,q[4],'left',mx);tx(q[1],L,Y+100,IT,44,'#fff','left',mx);tx(q[2],L,Y+142,N5,27,CL,'left',mx)});
     tx('Podios publicados en Instagram por las comunidades',540,1306,N5,26,CL,'center',960);
     var url;try{url=c.toDataURL('image/png')}catch(e){$('#lz').innerHTML='<div class="hueco">No se pudo crear la imagen.</div>';return}
-    var alt=may(nMes(mes))+' '+mes.slice(0,4)+': '+x.top.map(function(o){return o.x+' '+ps(pc(o.n,x.A.length))}).join(', ')+(x.su?'. Más subió '+x.su.x:'')+(x.ba?'. Más bajó '+x.ba.x:'')+(x.co?'. Combo del mes '+x.co.x:'');
+    var alt=may(nMes(mes))+' '+mes.slice(0,4)+': '+x.top.map(function(o){return o.x+' '+ps(pc(o.n,x.A.length))}).join(', ')+hs.map(function(z){return'. '+z.t+': '+z.v}).join('');
     $('#lz').innerHTML='<img src="'+url+'" width="1080" height="1350" alt="'+esc(alt)+'">';var a=$('#baja');a.href=url;a.download='meta-beyblade-'+mes+'.png';a.hidden=false;
+    var sf=ns.filter(function(n){return!fo[n]}).length,lm=$('#lzm');if(lm)lm.textContent='';if(lm&&sf)lm.innerHTML=(sf===1?'No cargó 1 foto':'No cargaron '+sf+' fotos')+'. <button type="button" class="volver" id="refoto">Intentar de nuevo</button>';
+    FALTA=sf;
   });
 }
 
@@ -1019,7 +1092,7 @@ function enlace(){
   if(S.v==='meta'||S.v==='cambios'||S.v==='meses')if(S.tipo!=='blade')q('pieza',S.tipo);
   if(S.v==='cambios'&&S.cPer!=='t'){q('comp',S.cPer);if(S.cPer==='x'){q('desde',S.cA);q('hasta',S.cB)}}
   if(S.v==='comp'){q('ct',S.cmpT);var pt=function(p){return p?[p.b,p.a,p.r,p.t].join('~'):''},cb=S.cmpT==='combo';q('uno',cb?pt(S.pA):S.cmpA);q('dos',cb?pt(S.pB):S.cmpB)}
-  if(S.v==='imagen')q('mes',S.mes);if(S.v==='podios')q('texto',S.txt);
+  if(S.v==='imagen'){q('mes',S.mes);if(S.iTop!=='blade')q('arriba',S.iTop);if(S.iD.join()!==BASE.join())q('datos',S.iD.join('-'));if(S.dis)q('color',DIS[S.dis].n)}if(S.v==='podios')q('texto',S.txt);
   return ENLACE+'?'+p.join('&');
 }
 function aplica(p){ // deja la página como venía en el enlace; ignora lo que no conoce
@@ -1036,7 +1109,7 @@ function aplica(p){ // deja la página como venía en el enlace; ignora lo que n
   if(en(['blade','ratchet','bit','combo','blader'],p.ct)){S.cmpT=p.ct;var ex=function(x){return x&&T.some(esDe(p.ct,x))?x:''};S.cmpA=S.cmpB='';S.pA=S.pB=null;
     if(p.ct==='combo'){var lp=function(x){var v=String(x||'').split('~');if(v.length!==4)return null;var z={b:v[0],a:v[1],r:v[2],t:v[3]};return T.some(function(d){return d.b.some(calza(z))})?z:null};S.pA=lp(p.uno);S.pB=lp(p.dos)}
     else{S.cmpA=ex(p.uno);S.cmpB=ex(p.dos)}}
-  if(en(MS,p.mes))S.mes=p.mes;if(p.texto)S.txt=String(p.texto).slice(0,80);
+  if(en(MS,p.mes))S.mes=p.mes;if(TOPS[p.arriba])S.iTop=p.arriba;if(p.datos){var pd=uni(p.datos.split('-').filter(function(k){return NOM[k]})).slice(0,4);if(pd.length)S.iD=pd}DIS.forEach(function(z,i){if(z.n===p.color)S.dis=i});if(p.texto)S.txt=String(p.texto).slice(0,80);
 }
 function copia(){
   var i=$('#shl'),b=$('#shc'),fin=function(ok){b.textContent=ok?'¡Copiado!':'Copiar enlace';$('#shm').textContent=ok?'El enlace ya está copiado. Pégalo donde quieras.':'Toca Copiar enlace. Si no funciona, mantén apretado el texto y cópialo.'};
@@ -1149,6 +1222,8 @@ document.addEventListener('change',function(e){
     pinta();var fz=document.querySelector('[data-pz="'+t.dataset.pz+'"][data-k="'+kz+'"]');if(fz)fz.focus({preventScroll:true});return;
   }
   else if(t.id==='vAu'){audioV=t.files[0]||audioV;t.value='';$('#vNom').innerHTML=nomAudio();return}
+  else if(t.hasAttribute('data-itop')){S.iTop=t.value;rehaz();$('[data-itop]').focus();return}
+  else if(t.dataset.icaja){var ic=+t.dataset.icaja,xc=datosMes(S.mes).c,ot=xc.indexOf(t.value);if(ot>=0)xc[ot]=xc[ic];xc[ic]=t.value;S.iD=xc;rehaz();var fc=$('[data-icaja="'+ic+'"]');if(fc)fc.focus();return}
   else if(t.dataset.bus)return;
   else if(t.dataset.cmp){
     var qc=sinT(t.value.trim()),rk=rankT(base(),S.cmpT),hy=qc&&(rk.filter(function(o){return sinT(o.x)===qc})[0]||rk.filter(function(o){return sinT(o.x).indexOf(qc)>=0})[0]);
@@ -1162,6 +1237,10 @@ document.addEventListener('click',function(e){
   var t=e.target,b;
   if(t.closest('.cerrar')||t.id==='det'){$('#det').close();return}
   if(t.id==='btnSh')return comparte();
+  if(t.id==='rehaz')return mezcla();
+  if(t.id==='refoto')return rehaz();
+  if(t.id==='ibase'){S.iTop='blade';S.iD=BASE.slice();return rehaz()}
+  if(b=t.closest('[data-icol]')){S.dis=+b.dataset.icol;return rehaz()}
   if(t.id==='vGo')return creaVideo();
   if(t.id==='vQui'){audioV=null;$('#vNom').innerHTML='';return}
   if(t.id==='vCop'){var vt=$('#vTxt'),va=function(){vt.focus();vt.select();var o=false;try{o=document.execCommand('copy')}catch(e){}t.textContent=o?'¡Copiado!':'Cópialo a mano'};try{navigator.clipboard.writeText(vt.value).then(function(){t.textContent='¡Copiado!'},va)}catch(e){va()}return}
