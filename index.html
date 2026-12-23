@@ -687,22 +687,40 @@ function datosBl(x,M){
 var LMIN={contra:3,shark:4,rod:5,fiel:5,fielP:.8,col:10,via:6,mes:8};
 function lleva(d,x){return d.k.blade.indexOf(x)>=0}
 function sharkEst(d){return d.b.some(function(b){return b.blade==='Shark Scale'&&(b.bit==='?'||tipoDe(b.bit)==='Estamina')})} // un Shark de estamina hace el trabajo de Rod
-/* Rey de la basura: campeón en 3G normal con los 3 beys fuera del top 10 nacional de ese momento (los 90 días antes del torneo).
+/* Rey de la basura: campeón en 3G normal con al menos 1 bey fuera del top 14 nacional de ese momento (los 90 días antes del torneo).
+   Un blade recién lanzado tampoco es basura: cuenta recién 30 días después de su salida.
    Como mira el top de la fecha, una victoria que ya contó no se pierde aunque después cambie el meta. Suma todos los años y sube de nivel. */
-var NIV=[{v:1,n:'bronce',c:'#d9925a'},{v:2,n:'plata',c:'#c9d2dc'},{v:3,n:'oro',c:'#f7b500'},{v:5,n:'arcoíris',c:'linear-gradient(135deg,#35e07c,#f7ea27 45%,#ff4fc3)'}],TOPF={};
-function topF(f){ // los 10 blades más usados del país en los 90 días antes de una fecha; nada si hay muy pocos decks
-  if(TOPF[f]===undefined){var l=entre(T,mas(f,-90),mas(f,-1));TOPF[f]=l.length<50?null:orden(contar(l,'blade')).slice(0,10).map(function(o){return o.x})}
-  return TOPF[f];
+// p: en qué lugar de la tarjeta va cada nivel; el bronce es común y va al final, el oro va primero
+var NIV=[{v:1,n:'bronce',p:99,c:'#d9925a'},{v:2,n:'plata',p:3.5,c:'#c9d2dc'},{v:3,n:'oro',p:-1,c:'#f7b500'},{v:5,n:'arcoíris',p:-1,c:'linear-gradient(135deg,#35e07c,#f7ea27 45%,#ff4fc3)'}],TOPF={},TOPN=14,EDAD=30;
+/* Salidas: la primera fecha oficial, de Takara Tomy o Hasbro, según beyblade.fandom.com (revisado el 23/12/2026). Solo hacen falta las de octubre de 2025 en adelante; '' es más antiguo.
+   SALCX es por main blade: Dran Rage y Wolf Rage salen con la fecha de Rage. Un blade que no esté aquí y llegue al podio después de SALREV cuenta como nuevo desde su primer podio. */
+var SALREV='2026-12-23',PRIB=null,SAL={'Clock Mirage':'2025-10-11','Hover Wyvern':'2025-10-24','Meteor Dragoon':'2025-12-27','Mummy Curse':'2025-12-27','Dragoon Storm':'2025-12-27','Orochi Cluster':'2026-01-21','Storm Spriggan':'2026-03-28','Bullet Griffon':'2026-04-25','Heavens Ring':'2026-05-12','Bison Valor':'2026-05-12','Dran Strike':'2026-05-16','Glory Valkyrie':'2026-07-11','Storm Pegasis':'2026-07-11','Hells Nether':'2026-08-08','Suppress Superion':'2026-08-11','Luster Dragoon':'2026-10-10','Vanish Lucifer':'2026-12-26'},
+  SALCX={Brave:'',Arc:'',Dark:'',Reaper:'',Brush:'',Antlers:'',Fort:'',Wriggle:'',Blast:'',Flame:'',Volt:'',Eclipse:'',Might:'2025-11-01',Hunt:'2025-11-01',Fang:'2025-11-13',Flare:'2026-01-24',Blitz:'2026-03-28',Fortress:'2026-03-28',Rage:'2026-03-28',Delta:'2026-04-25',Whip:'2026-06-13',Hurricane:'2026-07-11',Tread:'2026-09-12',Force:'2026-11-21'},
+  VIEJOS='Black Shell|Cobalt Drake|Knight Lance|Leon Claw|Shelter Drake|Sphinx Cowl|Weiss Tiger|Pearl Tiger|Wyvern Gale|Croco Crunch|Bat Gust|Tricera Spiky|Bear Scratch|Savage Bear|Samurai Steel|Goat Tackle|Ptera Swing|Mammoth Tusk|Yell Kong|Dranzer Spiral|Driger Slash|Draciel Shield|Lightning L-Drago|Rock Leone|Trypio|Victory Valkyrie|Xeno Xcalibur|Ghost Circle|Leon Crest|Shinobi Shadow|Stun Medusa|Iron Man|Thanos|Spider-Man|Venom|Luke Skywalker|Darth Vader|The Mandalorian|Moff Gideon|Optimus Primal|Starscream|Megatron|Captain America|Miles Morales|Green Goblin'.split('|');
+function salida(x){
+  if(SAL[x]!=null)return SAL[x];
+  var q=x.split(' ');if(q.length===2&&SALCX[q[1]]!=null)return SALCX[q[1]];
+  if(VIEJOS.indexOf(x)>=0)return'';
+  if(!PRIB){PRIB=new Map();T.forEach(function(d){d.k.blade.forEach(function(b){if(!PRIB.has(b)||d.e.f<PRIB.get(b))PRIB.set(b,d.e.f)})})}
+  var f=PRIB.get(x)||'';return f>SALREV?f:'';
 }
-function basura(w){return T.filter(function(d){if(d.w!==w||d.p!==1||d.e.w!==PESO.g||d.b.length<3||d.e.f.slice(0,4)>AN)return false;var t=topF(d.e.f);return!!t&&!d.k.blade.some(function(x){return t.indexOf(x)>=0})})}
+function esNuevo(x,f){var s=salida(x);return!!s&&mas(s,EDAD)>f}
+function topF(f,n){ // los 14 blades más usados del país en los n días antes de una fecha; nada si hay muy pocos decks
+  var k=f+'|'+n;
+  if(TOPF[k]===undefined){var l=entre(T,mas(f,-n),mas(f,-1));TOPF[k]=l.length<(n>30?50:30)?null:orden(contar(l,'blade')).slice(0,TOPN).map(function(o){return o.x})}
+  return TOPF[k];
+}
+// Fuera del top de 90 días y también del de 30: un blade que recién se puso de moda todavía no se nota en el de 90
+function fueraT(d){var t=topF(d.e.f,90),u=topF(d.e.f,30)||[];return t?d.k.blade.filter(function(x){return t.indexOf(x)<0&&u.indexOf(x)<0&&!esNuevo(x,d.e.f)}):[]}
+function basura(w){return T.filter(function(d){return d.w===w&&d.p===1&&d.e.w===PESO.g&&d.b.length>2&&d.e.f.slice(0,4)<=AN&&fueraT(d).length>0})}
 function rey(M){
   var l=basura(M[0].w),n=l.length;if(!n)return'';
-  var i=NIV.filter(function(q){return n>=q.v}).length-1,s=NIV[i+1],d=l[0];
-  return{t:'Nivel '+NIV[i].n+': salió campeón '+(n===1?'una vez':n+' veces')+' con sus 3 beys fuera del top 10 nacional. '+(n===1?'Fue':'La última fue')+' en '+d.e.n+' ('+fch(d.e.f)+'), con '+d.k.blade.slice(0,-1).join(', ')+' y '+d.k.blade[d.k.blade.length-1]+'.'+(s?' Con '+s.v+' victorias sube a '+s.n+'.':''),c:NIV[i].c,n:n};
+  var i=NIV.filter(function(q){return n>=q.v}).length-1,s=NIV[i+1],d=l[0],fu=fueraT(d);
+  return{t:'Nivel '+NIV[i].n+': salió campeón '+(n===1?'una vez':n+' veces')+' con al menos un bey fuera del top '+TOPN+' nacional. '+(n===1?'Fue':'La última fue')+' en '+d.e.n+' ('+fch(d.e.f)+'), con '+(fu.length>1?fu.slice(0,-1).join(', ')+' y ':'')+fu[fu.length-1]+(fu.length>2?', los tres de su deck':'')+'.'+(s?' Con '+s.v+' victorias sube a '+s.n+'.':''),c:NIV[i].c,n:n,p:NIV[i].p,v:NIV[i].n};
 }
 function mitad(A,min,fn,t){var n=A.filter(fn).length;return n>=min&&2*n>=A.length?n+' de sus '+A.length+' podios en 3G fueron '+t+'.':''}
 var LOGROS=[
-  {n:'Rey de la basura',s:['REY DE LA','BASURA'],c:NIV[0].c,i:1,r:'Salir campeón en 3G con los 3 beys fuera de los 10 blades más usados del país en los 90 días anteriores. Sube de nivel al repetirlo: '+NIV.map(function(q){return q.n+' con '+q.v}).join(', ').replace(/, ([^,]*)$/,' y $1')+'. Este no se pierde ni parte de cero cada año',f:rey},
+  {n:'Rey de la basura',s:['REY DE LA','BASURA'],c:NIV[0].c,i:1,r:'Salir campeón en 3G con al menos 1 bey que no esté entre los '+TOPN+' blades más usados del país, ni en los 90 días anteriores ni en los últimos 30. Un blade recién lanzado cuenta desde '+EDAD+' días después de su salida. Sube de nivel al repetirlo: '+NIV.map(function(q){return q.n+' con '+q.v}).join(', ').replace(/, ([^,]*)$/,' y $1')+'. Este no se pierde ni parte de cero cada año',f:rey},
   {n:'Contra el meta',s:['CONTRA','EL META'],c:'#f7ea27',r:LMIN.contra+' o más podios sin Shark Scale ni Wizard Rod, y al menos la mitad de los suyos',f:function(M,A){return mitad(A,LMIN.contra,function(d){return!lleva(d,'Shark Scale')&&!lleva(d,'Wizard Rod')},'sin Shark Scale ni Wizard Rod')}},
   {n:'Anti Shark',s:['ANTI','SHARK'],c:'#ff4fc3',r:LMIN.shark+' o más podios sin Shark Scale, y al menos la mitad de los suyos',f:function(M,A){return mitad(A,LMIN.shark,function(d){return!lleva(d,'Shark Scale')},'sin Shark Scale')}},
   {n:'Anti Rod',s:['ANTI','ROD'],c:'#ff4fc3',r:LMIN.rod+' o más podios sin Wizard Rod, y al menos la mitad de los suyos. No cuentan los decks que lo cambian por un Shark Scale de estamina',f:function(M,A){return mitad(A,LMIN.rod,function(d){return!lleva(d,'Wizard Rod')&&!sharkEst(d)},'sin Wizard Rod ni un Shark Scale de estamina en su lugar')}},
@@ -712,13 +730,13 @@ var LOGROS=[
   {n:'Siempre presente',s:['SIEMPRE','PRESENTE'],c:'#35e07c',r:'Podio en '+LMIN.mes+' meses distintos del año o más, en cualquier formato',f:function(M){var n=uni(M.map(function(d){return d.e.m})).length;return n>=LMIN.mes?'Hizo podio en '+n+' meses distintos del año.':''}}];
 function logros(M){
   var A=M.filter(function(d){return d.e.w===PESO.g&&d.b.length>2});
-  return LOGROS.map(function(g){var t=g.f(M,A);return t&&t.t?{g:g,t:t.t,c:t.c,n:t.n}:{g:g,t:t,c:g.c}}).filter(function(q){return q.t});
+  return LOGROS.map(function(g,i){var t=g.f(M,A);return t&&t.t?{g:g,t:t.t,c:t.c,n:t.n,p:t.p,v:t.v}:{g:g,t:t,c:g.c,p:i}}).filter(function(q){return q.t}).sort(function(a,b){return a.p-b.p});
 }
 var CUL={};
 function cuantosL(){ // cuántos bladers tienen cada logro en el año elegido
   if(CUL[AN])return CUL[AN];
   var m=new Map(),c={};D.forEach(function(d){if(!m.has(d.w))m.set(d.w,[]);m.get(d.w).push(d)});
-  m.forEach(function(M){logros(M).forEach(function(q){c[q.g.n]=(c[q.g.n]||0)+1})});
+  m.forEach(function(M){logros(M).forEach(function(q){c[q.g.n]=(c[q.g.n]||0)+1;if(q.v)c[q.g.n+q.v]=(c[q.g.n+q.v]||0)+1})});
   return CUL[AN]=c;
 }
 var CORONA='M-30 14L-36 -16L-17 -3L0 -26L17 -3L36 -16L30 14Z';
@@ -726,7 +744,7 @@ function filaL(g,t,q){return'<li><span class="sello" style="--c:'+(q?q.c:g.c)+'"
 function vLogros(b){
   var c=cuantosL();
   return'<div class="panel"><h3>'+(b.lo.length?'Sus logros':'Logros')+'</h3>'+(b.lo.length?'<ul class="logros">'+b.lo.map(function(q){return filaL(q.g,q.t,q)}).join('')+'</ul>':'<p class="suave" style="margin-top:4px">Todavía no tiene ninguno'+(ANS.length>1?' en '+b.a:'')+'.</p>')
-    +'<details class="todos"><summary>Cómo se gana cada logro</summary><ul class="logros">'+LOGROS.map(function(g){return filaL(g,g.r+'. '+(c[g.n]?(c[g.n]===1?'Lo tiene ':'Lo tienen ')+pl(c[g.n],'blader','bladers')+'.':'Nadie lo tiene todavía.'))}).join('')+'</ul><p class="suave chico" style="margin-top:12px">Los logros de piezas cuentan solo torneos 3G sin reglas especiales, con los 3 beys publicados. Se calculan solos con los podios del año, así que se pueden ganar o perder. Rey de la basura es el único que se guarda para siempre.</p></details></div>';
+    +'<details class="todos"><summary>Cómo se gana cada logro</summary><ul class="logros">'+LOGROS.map(function(g){return filaL(g,g.r+'. '+(c[g.n]?(c[g.n]===1?'Lo tiene ':'Lo tienen ')+pl(c[g.n],'blader','bladers')+(g.i?': '+NIV.map(function(q){return(c[g.n+q.n]||0)+' en '+q.n}).join(', ').replace(/, ([^,]*)$/,' y $1'):'')+'.':'Nadie lo tiene todavía.'))}).join('')+'</ul><p class="suave chico" style="margin-top:12px">Los logros de piezas cuentan solo torneos 3G sin reglas especiales, con los 3 beys publicados. Se calculan solos con los podios del año, así que se pueden ganar o perder. Rey de la basura es el único que se guarda para siempre; las fechas de salida de los blades vienen de la wiki de Beyblade.</p></details></div>';
 }
 function pintaSello(g,q,x,y,k,giro){ // sello dentado con estrella y una o dos líneas
   var i,r,a,s=q.g.s,f=function(t,z){do{g.font='italic 800 '+z+'px "Barlow Condensed","Arial Narrow",sans-serif'}while(g.measureText(t).width>132&&--z>16)};
