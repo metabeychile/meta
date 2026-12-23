@@ -220,7 +220,7 @@ details.todos summary{cursor:pointer;font-weight:600;color:var(--acento);padding
 #sh{height:fit-content;max-height:92vh;margin:auto;width:min(520px,calc(100vw - 28px));border-radius:16px;padding:20px;background:var(--sup)}#sh .txt{width:100%;margin:16px 0;height:44px}#sh .herr{margin:0}
 /* Tarjeta de blader */
 .tjs{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}.tjs img,.tjs .hueco{width:100%;height:auto;aspect-ratio:4/5;border-radius:16px;display:block}.tjs .hueco{background:var(--barra-f);display:grid;place-items:center;color:var(--tinta2)}
-.tjs h3{margin-bottom:8px}.tjs ul{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:8px;font-size:14px}.tjs li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}.tjs li i{height:8px;border-radius:4px;background:var(--c);margin-top:6px}.tjs .herr{margin:0}
+.tjs h3{margin-bottom:8px}.tjs ul{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:8px;font-size:14px}.tjs li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}.tjs li i{height:8px;border-radius:4px;background:var(--c);margin-top:6px}.tjs .herr{margin:0}.logro{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:var(--barra-f);border-radius:12px;padding:12px;margin:12px 0;font-size:14px}.logro .sello{width:40px;height:40px;border-radius:50%;background:var(--n2);color:#15131a;display:grid;place-items:center;font-size:20px;line-height:1}
 /* Elegir de una lista con buscador */
 .elb{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:1px solid var(--eje);border-radius:10px;background:var(--sup2);color:var(--tinta);font-weight:600;padding:6px 12px;text-align:left}.elb:hover{border-color:var(--acento)}.elb>span:last-of-type{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}.elb::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 .vs .lado .elb{border-bottom:4px solid var(--c)}.vs .lado .elb>span{text-align:center}.armc .elb{font-size:14px;font-weight:600;padding:4px 12px}
@@ -321,6 +321,7 @@ var S={mas:false,ult:{tend:'cambios',arma:'arma'},perJ:'todo',f3:'3g',jT:'combo'
 function cargar(txt){
   var r=JSON.parse(txt);F=r.fotos;
   var ev=r.eventos.map(function(e){return{f:e[0],m:e[0].slice(0,7),n:e[1],s:e[2],z:e[3],r:e[4],c:e[5],u:/^https:\/\//.test(e[6])?e[6]:'',t:e[7]||'Estándar 3G',cn:e[8]||'@'+e[5],rg:e[9]||''}});
+  ev.forEach(function(e){e.w=pesoT(e)});
   // FU: todos los torneos publicados, con combos (k) o sin ellos. CO: ficha de cada comunidad.
   FU=ev.map(function(e){return{f:e.f,n:e.n,c:e.c,u:e.u,k:1,q:sinT(e.n+' '+e.s)}}).concat((r.sinCombos||[]).map(function(e){return{f:e[0],n:e[1],c:e[2],u:/^https:\/\//.test(e[3])?e[3]:'',k:0,q:sinT(e[1])}}));
   CO={};(r.comunidades||[]).forEach(function(c){CO[c[0]]={c:c[0],n:c[1]||'@'+c[0],z:c[2],r:c[3]}});
@@ -364,13 +365,18 @@ function base(todos){ // filtros de zona, comunidad, tipo de torneo, liga y pues
   return (todos?T.filter(function(d){return d.e.f<=ULT}):D).filter(function(d){return(!S.zona||d.e.z===S.zona)&&(!S.cta||d.e.c===S.cta)&&pasaT(d.e)&&(!S.ser||d.e.s===S.ser)&&(!S.pto||d.p===1)});
 }
 function entre(ds,a,b){return ds.filter(function(d){return d.e.f>=a&&d.e.f<=b})}
-function contar(ds,tipo){
-  var m=new Map();
-  ds.forEach(function(d){d.k[tipo].forEach(function(x){var o=m.get(x);if(!o){o={x:x,n:0,t:0};m.set(x,o)}o.n++;if(d.p===1)o.t++})});
-  return m;
+/* Peso de cada podio al ordenar. El 3G es el formato principal; el 3G con un combo o bit de ataque obligatorio vale casi lo mismo; el resto, un poco menos.
+   Los porcentajes y las cantidades que se muestran son siempre los reales: el peso solo decide quién va primero. */
+var PESO={g:100,a:95,o:80};
+function pesoT(e){return e.t==='Estándar 3G'?PESO.g:/^3G\b.*(ataque|flat).*obligatori/i.test(e.rg)?PESO.a:PESO.o}
+function suma(m,x,d){ // n podios, t títulos; v y vt lo mismo con peso; g y gt cuántos son en 3G
+  var o=m.get(x);if(!o){o={x:x,n:0,t:0,v:0,vt:0,g:0,gt:0};m.set(x,o)}
+  var g=d.e.w===PESO.g?1:0;o.n++;o.v+=d.e.w;o.g+=g;if(d.p===1){o.t++;o.vt+=d.e.w;o.gt+=g}
+  return o;
 }
-function orden(m){return Array.from(m.values()).sort(function(a,b){return b.n-a.n||b.t-a.t||(a.x<b.x?-1:1)})}
-function ordenT(m){return Array.from(m.values()).filter(function(o){return o.t}).sort(function(a,b){return b.t-a.t||b.n-a.n||(a.x<b.x?-1:1)})} // por títulos
+function contar(ds,tipo){var m=new Map();ds.forEach(function(d){d.k[tipo].forEach(function(x){suma(m,x,d)})});return m}
+function orden(m){return Array.from(m.values()).sort(function(a,b){return(b.v||0)-(a.v||0)||(b.g||0)-(a.g||0)||b.n-a.n||b.t-a.t||(a.x<b.x?-1:1)})}
+function ordenT(m){return Array.from(m.values()).filter(function(o){return o.t}).sort(function(a,b){return b.vt-a.vt||b.gt-a.gt||b.t-a.t||b.v-a.v||b.n-a.n||(a.x<b.x?-1:1)})} // por títulos
 function campeones(ds){return ds.filter(function(d){return d.p===1})}
 function perK(){return S.v==='joyas'||S.v==='sin'?'perJ':'per'} // Joyas y Sin los de siempre parten con todo el año, porque necesitan más podios
 function periodo(){ // rango elegido y el rango anterior del mismo largo
@@ -460,13 +466,18 @@ function vMeta(){
   h+=claves(A,P,p);
   var ea=estilo(beysDe(A)),ep=P.length>=20?estilo(beysDe(P)):null;
   if(ea.n)h+='<div class="panel" style="margin-bottom:20px"><h3>Estilo de los combos'+(S.cta?' en '+esc(A[0].e.cn):S.zona?' en zona '+esc(S.zona):'')+'</h3><p class="suave chico" style="margin:4px 0 12px">Porcentaje de los beys en podio, en '+p.n+'. El estilo lo da el bit: el mismo blade puede ser de ataque o de estamina.</p>'+pila(ea)+filasEst(ea,ep,'en '+(p.pn||''))+'</div>';
-  var mx=r[0][k];
+  var mx=Math.max.apply(null,r.map(function(o){return o[k]}));
   h+='<div class="panel">'+(nP?'<p class="suave chico" style="margin-bottom:8px">La flecha compara con '+p.pn+'</p>':'')+'<ol class="rank">'+r.slice(0,S.tope).map(function(o,i){
     var v=pc(o[k],nA),a=ant.get(o.x),nv=!yaVisto(S.tipo,o.x,p.a,B);
     return'<li><button type="button" '+abre(S.tipo,o.x)+'><span class="pos">'+(i+1)+'</span>'+img(S.tipo,o.x)+'<span><span class="n1">'+esc(o.x)+'</span> <span class="chico suave">'+esc(tipoDe(o.x))+(tipoDe(o.x)?' · ':'')+(gn?pl(o.t,'título','títulos')+' · '+pl(o.n,'podio','podios')+' · campeón en el '+ps(pc(o.t,o.n)):pl(o.n,'podio','podios')+' · '+pl(o.t,'título','títulos'))+'</span><span class="pista" style="display:block"><i style="width:'+(100*o[k]/mx)+'%"></i></span></span><span class="por num">'+ps(v)+'</span>'+cambio(nP?Math.round(v)-Math.round(pc(a?a[k]:0,nP)):null,p.a>T[T.length-1].e.f&&nv)+'</button></li>'}).join('')+'</ol>'
-    +(r.length>S.tope?'<button type="button" class="mas" data-mas="tope">Ver más ('+(r.length-S.tope)+')</button>':'')+'</div></section>';
+    +(r.length>S.tope?'<button type="button" class="mas" data-mas="tope">Ver más ('+(r.length-S.tope)+')</button>':'')+'</div>'+notaPeso(A)+'</section>';
   return h;
 }
+function notaPeso(A){ // solo si hay torneos de distinto peso
+  if(uni(A.map(function(d){return d.e.w})).length<2)return'';
+  return'<div class="panel chico" style="margin-top:16px"><b>Cómo se ordena</b><ul style="margin:6px 0 0;padding-left:20px"><li>El 3G es el formato principal. Cada podio en 3G vale 1.</li><li>Un podio en 3G con un combo o bit de ataque obligatorio vale '+dec(PESO.a)+'.</li><li>Un podio con otras reglas, como baneos, 4G o solo ataque, vale '+dec(PESO.o)+'.</li><li>Si hay empate, va primero quien tiene más podios en 3G.</li><li>Esto solo cambia el orden. Los porcentajes y las cantidades son los reales.</li></ul></div>';
+}
+function dec(v){return String(v/100).replace('.',',')}
 function tipoRegla(e){return e.rg&&sinT(e.rg)!==sinT(e.t)?e.t+': '+e.rg:e.t} // por ejemplo: Regla especial: 3G, 1 combo de ataque obligatorio
 function reglas(A){ // al filtrar por tipo, dice qué reglas hay detrás
   if(!S.tt.some(function(k){return k.indexOf('Estándar 3G')!==0}))return'';
@@ -615,12 +626,21 @@ function datosBl(x,M){
   M.forEach(function(d){var o=m[+d.e.m.slice(5,7)-1];o.n++;if(d.p===1)o.t++});
   // Insignia: el que usa más que el resto, no el que más usa. Si solo lleva a los de siempre, va el más usado.
   var l=Array.from(mio.values()).map(function(o){return{x:o.x,n:o.n,d:o.n/M.length-tot.get(o.x).n/D.length}}),s=l.filter(function(o){return SIEM.indexOf(o.x)<0});
-  var ins=(s.length?s:l).sort(function(a,b){return b.d-a.d||b.n-a.n||(a.x<b.x?-1:1)})[0],z=cu(function(d){return d.e.z});
-  return{x:x,n:M.length,t:campeones(M).length,c:uni(M.map(function(d){return d.e.c})).length,z:z.length>1?z.slice(0,-1).join(', ')+' y '+z[z.length-1]:z[0],ins:ins,m:m,a:AN};
+  var lo=logro(M),ins=lo?l.filter(function(o){return o.x===lo.x})[0]:(s.length?s:l).sort(function(a,b){return b.d-a.d||b.n-a.n||(a.x<b.x?-1:1)})[0],z=cu(function(d){return d.e.z});
+  return{x:x,n:M.length,t:campeones(M).length,c:uni(M.map(function(d){return d.e.c})).length,z:z.length>1?z.slice(0,-1).join(', ')+' y '+z[z.length-1]:z[0],ins:ins,lo:lo,m:m,a:AN};
 }
+/* Logro "Contra el meta": en 3G sin reglas especiales, donde Shark Scale y Wizard Rod sí se pueden usar, su blade más usado es otro. */
+var MINL=5;
+function logro(M){
+  var A=M.filter(function(d){return d.e.w===PESO.g});if(A.length<MINL)return null;
+  var m=contar(A,'blade'),de=function(x){var o=m.get(x);return o?o.n:0},l=orden(m).filter(function(o){return SIEM.indexOf(o.x)<0})[0];
+  if(!l||SIEM.some(function(x){return de(x)>=l.n}))return null;
+  return{x:l.x,n:l.n,de:A.length,s:SIEM.map(function(x){return{x:x,n:de(x)}})};
+}
+function vLogro(g){return'<div class="logro"><span class="sello" aria-hidden="true">★</span><p><b>Logro: Contra el meta</b><br>El blade que más usa en 3G es '+esc(g.x)+', en '+g.n+' de '+g.de+' podios. Lo eligió más que '+g.s.map(function(o){return o.x+' ('+o.n+')'}).join(' y ')+', aunque estaban permitidos.</p></div>'}
 function enIns(b){return b.n===1?'en su único podio':'en '+b.ins.n+' de sus '+b.n+' podios'}
 function vTarjeta(b){
-  return'<div class="panel tjs"><div id="tj"><div class="hueco">Armando la tarjeta…</div></div><div><h3>Tarjeta de '+esc(b.x)+'</h3><p class="chico"><button type="button" class="volver" style="padding:0;margin:0" '+abre('blade',b.ins.x)+'>'+esc(b.ins.x)+'</button> es su bey insignia: el que usa más que el resto de los bladers'+(SIEM.indexOf(b.ins.x)<0?', sin contar '+SIEM.join(' ni '):'')+'</p><ul><li><i style="--c:var(--n3)"></i><span>Cada raya del anillo es un podio de ese mes</span></li><li><i style="--c:#d9c400"></i><span>Si es amarilla, salió campeón</span></li></ul><div class="herr"><a class="btn" id="tjb" hidden>Descargar tarjeta</a><button type="button" class="btn dos-b" data-comparar="blader" data-x="'+esc(b.x)+'">Comparar con otro</button></div></div></div>'
+  return'<div class="panel tjs"><div id="tj"><div class="hueco">Armando la tarjeta…</div></div><div><h3>Tarjeta de '+esc(b.x)+'</h3><p class="chico"><button type="button" class="volver" style="padding:0;margin:0" '+abre('blade',b.ins.x)+'>'+esc(b.ins.x)+'</button> es su bey insignia: '+(b.lo?'el que más usa':'el que usa más que el resto de los bladers'+(SIEM.indexOf(b.ins.x)<0?', sin contar '+SIEM.join(' ni '):''))+'</p>'+(b.lo?vLogro(b.lo):'')+'<ul><li><i style="--c:var(--n3)"></i><span>Cada raya del anillo es un podio de ese mes</span></li><li><i style="--c:#d9c400"></i><span>Si es amarilla, salió campeón</span></li></ul><div class="herr"><a class="btn" id="tjb" hidden>Descargar tarjeta</a><button type="button" class="btn dos-b" data-comparar="blader" data-x="'+esc(b.x)+'">Comparar con otro</button></div></div></div>'
     +'<p class="panel chico"><b>No es un ranking.</b> Son los podios que las comunidades publicaron en Instagram, así que pueden faltar torneos. Dos personas con el mismo apodo se cuentan juntas. ¿Hay un error o quieres salir de la página? <a href="https://www.instagram.com/beybladela/" rel="noopener">Escríbenos a @beybladela</a></p>';
 }
 function pintaTarjeta(b){
@@ -634,7 +654,11 @@ function pintaTarjeta(b){
     var gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#15131a');gr.addColorStop(1,'#3a2942');g.fillStyle=gr;g.fillRect(0,0,W,H);
     ['#35e07c',LI,RO].forEach(function(q,i){g.fillStyle=q;g.fillRect(0,i*8,W,8)});
     tx('META CHILENO BEYBLADE X',60,96,CO,40,LI);tx('@beybladela',1020,96,BA,32,CL,'right');
-    tx(b.x,60,204,CO,116,'#fff','left',960);tx(b.z,60,252,BA,34,CL,'left',960);
+    tx(b.x,60,204,CO,116,'#fff','left',b.lo?730:960);tx(b.z,60,252,BA,34,CL,'left',b.lo?730:960);
+    if(b.lo){g.save();g.translate(918,252);g.rotate(.12);g.fillStyle=LI;g.beginPath();for(var q=0;q<48;q++){var ra=q%2?94:104,an=q*Math.PI/24;g.lineTo(ra*Math.cos(an),ra*Math.sin(an))}g.closePath();g.fill();
+      g.strokeStyle='#15131a';g.lineWidth=3;g.beginPath();g.arc(0,0,84,0,7);g.stroke();
+      g.fillStyle='#15131a';g.beginPath();for(q=0;q<10;q++){ra=q%2?11:27;an=q*Math.PI/5-Math.PI/2;g.lineTo(ra*Math.cos(an),-42+ra*Math.sin(an))}g.closePath();g.fill();
+      tx('CONTRA',0,18,CO,42,'#15131a','center');tx('EL META',0,52,CO,37,'#15131a','center');g.restore()}
     var k=Math.max.apply(null,[5].concat(b.m.map(function(o){return o.n}))),pa=125/k,i,j,a,f;
     g.lineCap='butt';g.lineWidth=pa*.7;
     for(i=0;i<12;i++){a=(i-3)*Math.PI/6+.035;f=(i-2)*Math.PI/6-.035;
@@ -647,7 +671,7 @@ function pintaTarjeta(b){
     [[b.n,b.n===1?'podio':'podios'],[b.t,b.t===1?'título':'títulos'],[b.c,b.c===1?'comunidad':'comunidades']].forEach(function(q,i){tx(String(q[0]),220+i*320,1236,NE,64,'#fff','center');tx(q[1],220+i*320,1274,BA,30,CL,'center')});
     tx('Podios publicados en Instagram en '+b.a+'. No es un ranking',X,1322,BA,26,'#a79cb3','center',960);
     var u;try{u=c.toDataURL('image/png')}catch(e){$('#tj').innerHTML='<div class="hueco">No se pudo crear la tarjeta</div>';return}
-    $('#tj').innerHTML='<img src="'+u+'" width="1080" height="1350" alt="'+esc('Tarjeta de '+b.x+', '+b.z+': '+pl(b.n,'podio','podios')+', '+pl(b.t,'título','títulos')+', '+pl(b.c,'comunidad','comunidades')+'. Bey insignia: '+b.ins.x)+'">';
+    $('#tj').innerHTML='<img src="'+u+'" width="1080" height="1350" alt="'+esc('Tarjeta de '+b.x+', '+b.z+': '+pl(b.n,'podio','podios')+', '+pl(b.t,'título','títulos')+', '+pl(b.c,'comunidad','comunidades')+'. Bey insignia: '+b.ins.x+(b.lo?'. Logro: Contra el meta':''))+'">';
     var d=$('#tjb');d.href=u;d.download='blader-'+(sinT(b.x).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tarjeta')+'.png';d.hidden=false;
   });
 }
@@ -658,7 +682,7 @@ function detalle(tipo,x){ // si no aparece en el año elegido, muestra el últim
 }
 function ficha(tipo,x,es){
   var bl=tipo==='blader',M=D.filter(es),dl=$('#det');
-  var t=M.filter(function(d){return d.p===1}).length,h,partes_=function(f){var m=new Map();M.forEach(function(d){f(d).forEach(function(k){var o=m.get(k)||{x:k,n:0,t:0};o.n++;if(d.p===1)o.t++;m.set(k,o)})});return orden(m)};
+  var t=M.filter(function(d){return d.p===1}).length,h,partes_=function(f){var m=new Map();M.forEach(function(d){f(d).forEach(function(k){suma(m,k,d)})});return orden(m)};
   var sub=bl?'Blader':may(nTipo(tipo)[2])+(tipoDe(x)?' de '+tipoDe(x).toLowerCase():'')+(ANS.length>1?', '+AN:'');
   h='<div class="det-cab">'+(bl?'<span class="foto"><span class="sinf">'+esc(x.slice(0,2))+'</span></span>':img(tipo,x,tipo==='deck'?96:120))+'<div><p style="color:#cfc6d8;font-weight:600">'+esc(sub)+'</p><h2>'+esn(x)+'</h2></div><button type="button" class="cerrar" aria-label="Cerrar">×</button></div><div class="det">';
   var tb=bl&&datosBl(x,M);
@@ -753,8 +777,7 @@ function vArma(){
 /* ---------- Vista: comparar ---------- */
 function esDe(tipo,x){return function(d){return tipo==='blader'?d.w===x:d.k[tipo].indexOf(x)>=0}}
 function rankT(B,tipo){
-  if(tipo!=='blader')return orden(contar(B,tipo));
-  var m=new Map();B.forEach(function(d){var o=m.get(d.w)||{x:d.w,n:0,t:0};o.n++;if(d.p===1)o.t++;m.set(d.w,o)});return orden(m);
+  return tipo==='blader'?rankB(B,'n'):orden(contar(B,tipo));
 }
 /* Un combo a comparar: b blade, a assist, r ratchet, t bit. Vacío = cualquiera; '-' = no lleva */
 var CAMPO={b:'blade',a:'as',r:'ratchet',t:'bit'};
@@ -857,7 +880,7 @@ function vComp(){
     var fb=function(x,cz){return co?cz:bl?null:function(q){return q[tp]===x}},ex=estilo(beysDe(A,fb(a,cA))),ey=estilo(beysDe(C,fb(b,cB))),fe_=function(n,o){return'<p style="font-weight:600;margin:16px 0 6px">'+esc(n)+'</p>'+(o.n?pila(o)+leyenda(o):'<p class="suave chico">Sin datos.</p>')};
     h+='<div class="panel"><h3>Estilo, según el bit</h3>'+fe_(a,ex)+fe_(b,ey)+'</div>';
   }
-  var con=function(M,fn){var m=new Map();M.forEach(function(d){fn(d).forEach(function(q){var o=m.get(q)||{x:q,n:0,t:0};o.n++;if(d.p===1)o.t++;m.set(q,o)})});return orden(m)};
+  var con=function(M,fn){var m=new Map();M.forEach(function(d){fn(d).forEach(function(q){suma(m,q,d)})});return orden(m)};
   var lx=function(M,x,cz,p){return co?(enteroP(p)?lista(esc(x)+': con qué va',con(M,function(d){return d.k.combo.filter(function(q){return q!==x})}),'combo'):lista(esc(x)+': combos que suma',con(M,function(d){return uni(d.b.filter(function(q){return q.ok&&cz(q)}).map(function(q){return q.combo}))}),'combo')):lista(esc(x)+': sus combos',con(M,function(d){return bl?d.k.combo:uni(d.b.filter(function(q){return q[tp]===x&&q.ok}).map(function(q){return q.combo}))}),'combo')};
   h+=lx(A,a,cA,S.pA)+lx(C,b,cB,S.pB)+'</div>';
   setTimeout(function(){
@@ -913,11 +936,11 @@ function datosMes(m){
   var hay=function(k){return x.h[k]&&k!==REP[S.iTop]},l=[];S.iD.concat(ORDEN).forEach(function(k){if(l.length<6&&hay(k)&&l.indexOf(k)<0)l.push(k)});x.c=l;x.hay=ORDEN.filter(hay);
   return x;
 }
-function rankB(A,a){ // bladers del mes por podios (n) o por títulos (t); después desempatan los segundos lugares
-  var m=new Map(),b=a==='t'?'n':'t';A.forEach(function(d){var o=m.get(d.w)||{x:d.w,n:0,t:0,s:0,l:[]};o.n++;if(d.p===1)o.t++;if(d.p===2)o.s++;o.l.push(d);m.set(d.w,o)});
-  return Array.from(m.values()).sort(function(p,q){return q[a]-p[a]||q[b]-p[b]||q.s-p.s||(p.x<q.x?-1:1)});
+function rankB(A,a){ // bladers por podios (n) o por títulos (t), sin peso. Si empatan, decide el 3G; después lo otro y los segundos lugares
+  var m=new Map(),b=a==='t'?'n':'t',v=a==='t'?'vt':'v';A.forEach(function(d){var o=suma(m,d.w,d);o.s=(o.s||0)+(d.p===2?1:0);(o.l=o.l||[]).push(d)});
+  return Array.from(m.values()).sort(function(p,q){return q[a]-p[a]||q[v]-p[v]||q[b]-p[b]||q.s-p.s||(p.x<q.x?-1:1)});
 }
-function iguales(l){var w=l[0];return l.slice(1).filter(function(o){return o.n===w.n&&o.t===w.t&&(o.s||0)===(w.s||0)})}
+function iguales(l){var w=l[0];return l.slice(1).filter(function(o){return['n','t','v','vt','s'].every(function(k){return(o[k]||0)===(w[k]||0)})})}
 function conEmpate(l){var e=iguales(l);return e.length?' · empata con '+(e.length===1?e[0].x:e.length+' más'):''}
 var DIS=[
   {n:'Neón',a:'#15131a',b:'#3a2942',li:'#f7ea27',cl:'#cfc6d8',c:'#43374d',s:'#52e08a',j:'#ff9470',r:['#35e07c','#f7ea27','#ff4fc3']},
@@ -935,7 +958,9 @@ function hechos(x){ // cada dato trae lo que va en la imagen y la explicación q
   var caj=function(t,txt,l){return'<div class="panel"><h3>'+t+'</h3><div style="margin-top:6px">'+txt+'</div>'+(l.length?'<p class="chico suave" style="margin-top:12px">Los que siguen</p><ul class="lista" style="margin-top:2px">'+l.join('')+'</ul>':'')+'</div>'};
   var sig=function(l,tp,v,k){return l.slice(1,(k||6)+1).map(function(o,i){return fila(tp,o,i+2,v(o))})};
   var gana=function(l,a,no){ // por qué el primero le gana al segundo
-    var w=l[0],q=l[1],e=iguales(l),b=a==='t'?'n':'t';no=no||{n:'podios',t:'títulos'};if(!q||q[a]<w[a])return'';
+    var w=l[0],q=l[1],e=iguales(l),b=a==='t'?'n':'t',v=a==='t'?'vt':'v';no=no||{n:'podios',t:'títulos'};if(!q||q[a]<w[a])return'';
+    if(q[a]>w[a])return' '+esc(q.x)+' tiene más '+no[a]+' ('+q[a]+' contra '+w[a]+'), pero más de los suyos fueron en torneos con reglas especiales, que pesan un poco menos que el 3G.';
+    if(w.v&&q[v]<w[v])return' Empata en '+no[a]+' con '+esc(q.x)+', pero '+esc(w.x)+' tiene más en 3G, que es el formato principal.';
     if(q[b]<w[b])return' Empata en '+no[a]+' con '+esc(q.x)+', pero tiene más '+no[b]+': '+w[b]+' contra '+q[b]+'.';
     if(!e.length)return' Empata en podios y títulos con '+esc(q.x)+', pero tiene más segundos lugares: '+w.s+' contra '+q.s+'.';
     return' <b>Es un empate:</b> '+esc(e.slice(0,4).map(function(o){return o.x}).join(', '))+(e.length>4?' y '+(e.length-4)+' más':'')+(e.length===1?' tiene':' tienen')+' los mismos números. Sale primero solo por orden alfabético, y la imagen avisa del empate.';
@@ -952,9 +977,9 @@ function hechos(x){ // cada dato trae lo que va en la imagen y la explicación q
   if(ct)H.ct={t:NOM.ct,v:ct.x,s:ti(ct)+' en '+po(ct)+conEmpate(rt),f:partes(ct.x).blade,p:caj(NOM.ct,'Cuento cuántas veces estuvo en el deck campeón. <b>'+esn(ct.x)+'</b> '+tasa(ct)+'.'+gana(rt,'t')+(c&&c.x!==ct.x?' El que más se usa, '+esn(c.x)+', '+tasa(c)+'.':' También es el que más se usa.'),sig(rt,'combo',function(o){return ti(o)+' · '+po(o)}))};
   var hz=function(w){return'<ul style="margin:12px 0 0;padding-left:20px;font-size:14px">'+w.l.slice(0,12).map(function(d){return'<li>'+d.p+'.º en '+(d.e.u?'<a href="'+esc(d.e.u)+'" rel="noopener">'+esc(d.e.n)+'</a>':esc(d.e.n))+', '+esc(d.e.cn)+' ('+fch(d.e.f).slice(0,5)+')</li>'}).join('')+'</ul>'};
   var bn=rankB(A,'n'),bt=rankB(A,'t'),w=bn[0],v=bt[0];
-  if(w)H.bn={t:NOM.bn,v:w.x,s:po(w)+' y '+ti(w)+conEmpate(bn),p:caj(NOM.bn,'Gana quien sube más veces al podio. Si empatan, cuentan los títulos y después los segundos lugares. <b>'+esc(w.x)+'</b> hizo '+po(w)+' y '+ti(w)+' en '+mes+'.'+gana(bn,'n')+hz(w),sig(bn,'blader',function(o){return po(o)+' · '+ti(o)},8))};
-  if(v&&v.t)H.bt={t:NOM.bt,v:v.x,s:ti(v)+' y '+po(v)+conEmpate(bt),p:caj(NOM.bt,'Gana quien tiene más títulos. Si empatan, cuentan los podios y después los segundos lugares. <b>'+esc(v.x)+'</b> ganó '+ti(v)+' en '+po(v)+' durante '+mes+'.'+gana(bt,'t')+hz(v),sig(bt,'blader',function(o){return ti(o)+' · '+po(o)},8))};
-  var mp=new Map();A.forEach(function(d){var l=d.k.blade.slice().sort();l.forEach(function(a,i){l.slice(i+1).forEach(function(b){var k=a+' + '+b,o=mp.get(k)||{x:k,n:0,t:0,f:a};o.n++;if(d.p===1)o.t++;mp.set(k,o)})})});
+  if(w)H.bn={t:NOM.bn,v:w.x,s:po(w)+' y '+ti(w)+conEmpate(bn),p:caj(NOM.bn,'Gana quien sube más veces al podio. Si empatan, cuentan los podios en 3G, luego los títulos y después los segundos lugares. <b>'+esc(w.x)+'</b> hizo '+po(w)+' y '+ti(w)+' en '+mes+'.'+gana(bn,'n')+hz(w),sig(bn,'blader',function(o){return po(o)+' · '+ti(o)},8))};
+  if(v&&v.t)H.bt={t:NOM.bt,v:v.x,s:ti(v)+' y '+po(v)+conEmpate(bt),p:caj(NOM.bt,'Gana quien tiene más títulos. Si empatan, cuentan los títulos en 3G, luego los podios y después los segundos lugares. <b>'+esc(v.x)+'</b> ganó '+ti(v)+' en '+po(v)+' durante '+mes+'.'+gana(bt,'t')+hz(v),sig(bt,'blader',function(o){return ti(o)+' · '+po(o)},8))};
+  var mp=new Map();A.forEach(function(d){var l=d.k.blade.slice().sort();l.forEach(function(a,i){l.slice(i+1).forEach(function(b){suma(mp,a+' + '+b,d).f=a})})});
   var rp=orden(mp),pa=rp[0];
   if(pa&&pa.n>1)H.pa={t:'Dupla más vista',v:pa.x,s:'Juntos en '+pn(pa.n)+' de los decks'+conEmpate(rp),f:pa.f,p:caj(NOM.pa,'Cuento qué dos blades van juntos en el mismo deck. <b>'+esc(pa.x)+'</b> salió en '+pa.n+' de '+dk(N)+' ('+pn(pa.n)+'), con '+ti(pa)+'.'+gana(rp,'n'),sig(rp,'',function(o){return o.n+' · '+pn(o.n)}))};
   var es=estilo(beysDe(A)),re=EST.map(function(e){return{x:e[0],n:es.c[e[0]]||0}}).sort(function(a,b){return b.n-a.n});
@@ -973,7 +998,7 @@ function hechos(x){ // cada dato trae lo que va en la imagen y la explicación q
 function controles(x){ // qué datos y qué colores lleva la imagen
   return'<p style="font-weight:600;margin:20px 0 4px">Qué muestra</p><div class="sels"><label>Arriba<select data-itop>'+Object.keys(TOPS).map(function(k){return'<option value="'+k+'"'+(k===S.iTop?' selected':'')+'>Top 3 de '+TOPS[k].toLowerCase()+'</option>'}).join('')+'</select></label>'+x.c.map(function(k,i){return'<label>Caja '+(i+1)+'<select data-icaja="'+i+'">'+x.hay.map(function(z){return'<option value="'+z+'"'+(z===k?' selected':'')+'>'+NOM[z]+'</option>'}).join('')+'</select></label>'}).join('')+'</div><p style="font-weight:600;margin:16px 0 6px">Colores</p><div class="cols">'+DIS.map(function(z,i){return'<button type="button" data-icol="'+i+'" aria-pressed="'+(i===S.dis)+'" aria-label="'+z.n+'" title="'+z.n+'" style="background:linear-gradient(135deg,'+z.a+' 20%,'+z.b+' 70%,'+z.li+' 71%)"></button>'}).join('')+'</div>'+(S.iD.join()!==BASE.join()||S.iTop!=='blade'?'<button type="button" class="volver" id="ibase" style="margin-top:8px">Volver a los datos de siempre</button>':'');
 }
-function porQue(x){return'<section class="sec"><div class="tit"><div><h2>Por qué sale cada uno</h2><p>De dónde viene cada dato de la imagen, y quiénes siguen. Esto no aparece en la imagen.</p></div></div><div class="dos" style="align-items:start">'+x.h.top.p+x.c.map(function(k){return x.h[k].p}).join('')+'</div></section>'}
+function porQue(x){return'<section class="sec"><div class="tit"><div><h2>Por qué sale cada uno</h2><p>De dónde viene cada dato de la imagen, y quiénes siguen. En piezas y combos, los podios en 3G pesan un poco más al ordenar. Esto no aparece en la imagen.</p></div></div><div class="dos" style="align-items:start">'+x.h.top.p+x.c.map(function(k){return x.h[k].p}).join('')+'</div></section>'}
 function mezcla(){ // otra combinación de datos, distinta de la actual
   var x=datosMes(S.mes);if(!x)return;var a=x.c.slice().sort().join(),l,i=0;if(x.hay.length<7){S.dis=(S.dis+1)%DIS.length;return rehaz()}
   do{l=x.hay.map(function(k){return[Math.random(),k]}).sort(function(p,q){return p[0]-q[0]}).slice(0,6).map(function(z){return z[1]})}while((l.slice().sort().join()===a||l.filter(function(k){return x.c.indexOf(k)>=0}).length>3)&&++i<60);
@@ -1055,14 +1080,14 @@ function datosVideo(mes){ // los 3 combos más usados del mes, con los filtros d
   var pr=function(n,d){return Math.round(pc(n,d))},ev=uni(A.map(function(d){return d.e})).length;
   var lug=S.cta?A[0].e.cn.replace(/\s*\(.*\)/,''):S.zona?'zona '+S.zona:'Chile';
   var C=top.map(function(o,k){
-    var b=partes(o.x),t=tipoDe(b.bit),oc=mp?pr(ant.get(o.x)?ant.get(o.x).n:0,P.length):null,v=pr(o.n,A.length),sg=r[k+1],emp=sg&&sg.n===o.n,gana=emp&&o.t>sg.t;
+    var b=partes(o.x),t=tipoDe(b.bit),oc=mp?pr(ant.get(o.x)?ant.get(o.x).n:0,P.length):null,v=pr(o.n,A.length),sg=r[k+1],emp=sg&&sg.n===o.n,por=!emp?'':o.v>sg.v?'por el 3G':o.t>sg.t?'por títulos':'',gana=!!por;
     var est=t?'Combo de '+t.toLowerCase():'',cam=oc===null?'':oc===v?'Igual que en '+mp:ant.get(o.x)?(v>oc?'Sube':'Baja')+' desde el '+oc+'% de '+mp:'No estaba en los podios de '+mp;
     var nom=[b.blade,b.as].filter(Boolean).join(' '),di=function(x){var q=partes(x);return[[q.blade,q.as].filter(Boolean).join(' '),q.ratchet?diRat(q.ratchet):'',q.bit].filter(Boolean)};
     var voz=[{r:'n',t:(k===0?'Y el más usado: ':k===1?'Segundo lugar: ':'Tercer lugar: ')+di(o.x).join(', ')+'.'}];
     if(est)voz.push({r:'e',t:est+'.'});
     voz.push({r:'c',t:may(cuantos(o.n,'podio','podios'))+(o.t?' y ':', ')+cuantos(o.t,'título','títulos')+'.'});
-    voz.push({r:'x',t:emp?'Empata con '+di(sg.x).join(' ')+(gana?', pero gana por títulos':'')+'.':oc!==null&&oc!==v&&oc>0?'Pasó del '+letras(oc)+' al '+letras(v)+' por ciento de los decks.':'Está en el '+letras(v)+' por ciento de los decks.'});
-    return{p:k+1,a:nom.toUpperCase(),b:[b.ratchet,b.bit].filter(Boolean).join(' ').toUpperCase(),bl:b.blade,ra:b.ratchet,bi:b.bit,rn:b.ratchet,bn:b.bit,n:o.n,t:o.t,pc:v,lin:[est,cam].filter(Boolean).join('. '),nota:emp?'Empata con '+sg.x+(gana?' y gana por títulos':''):'',c:{Ataque:'#3fa2ff',Equilibrio:'#ff6b5e',Defensa:'#35c56a',Estamina:'#f2c230'}[t]||'#cfc6d8',voz:voz};
+    voz.push({r:'x',t:emp?'Empata con '+di(sg.x).join(' ')+(gana?', pero gana '+por.replace('3G','tres ge'):'')+'.':oc!==null&&oc!==v&&oc>0?'Pasó del '+letras(oc)+' al '+letras(v)+' por ciento de los decks.':'Está en el '+letras(v)+' por ciento de los decks.'});
+    return{p:k+1,a:nom.toUpperCase(),b:[b.ratchet,b.bit].filter(Boolean).join(' ').toUpperCase(),bl:b.blade,ra:b.ratchet,bi:b.bit,rn:b.ratchet,bn:b.bit,n:o.n,t:o.t,pc:v,lin:[est,cam].filter(Boolean).join('. '),nota:emp?'Empata con '+sg.x+(gana?' y gana '+por:''):sg&&sg.n>o.n?'Va antes que '+sg.x+' por sus podios en 3G':'',c:{Ataque:'#3fa2ff',Equilibrio:'#ff6b5e',Defensa:'#35c56a',Estamina:'#f2c230'}[t]||'#cfc6d8',voz:voz};
   }).reverse();
   if(C.length===1)C[0].voz[0].t=C[0].voz[0].t.replace('Y el más','El más');
   var N=C.length,voz=[{e:0,r:'i',t:(N>1?'Los '+letras(N)+' combos más usados':'El combo más usado')+' en los podios de '+lug+', en '+nMes(mes)+'.'},{e:0,r:'d',t:'Contamos '+cuantos(A.length,'deck','decks')+'.'}];
