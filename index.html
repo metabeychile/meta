@@ -97,6 +97,7 @@ main.ancho{padding-top:24px;padding-bottom:60px;min-height:60vh} .sec{margin-bot
 /* Foto de pieza */
 .foto{position:relative;display:inline-grid;place-items:center;flex:none;width:var(--t,44px);height:var(--t,44px)}
 .foto img{width:100%;height:100%;object-fit:contain;display:block}
+.bl svg{width:100%;height:100%;display:block;overflow:visible}.bl .gira{transform-origin:50px 50px}
 .foto .sinf{width:86%;height:86%;border-radius:50%;background:var(--barra-f);display:grid;place-items:center;font-weight:600;font-size:calc(var(--t,44px)*.26);color:var(--tinta2)}
 .trio{display:inline-flex;align-items:center;flex:none}.trio .foto+.foto{margin-left:-6px}
 
@@ -108,8 +109,8 @@ main.ancho{padding-top:24px;padding-bottom:60px;min-height:60vh} .sec{margin-bot
 .esc .pct{font-size:clamp(24px,4.6vw,40px);font-weight:600;line-height:1.1}
 .esc .lug{font-weight:600;font-size:14px;color:var(--tinta2)}
 @media (prefers-reduced-motion:no-preference){
-  .esc .foto img,.det-cab .foto img{transition:transform 1.1s cubic-bezier(.15,.7,.2,1)}
-  .esc:hover .foto img,.esc:focus-visible .foto img,.det-cab .foto:hover img{transform:rotate(720deg)}
+  .esc .foto img,.det-cab .foto img,.det-cab .gira{transition:transform 1.1s cubic-bezier(.15,.7,.2,1)}
+  .esc:hover .foto img,.esc:focus-visible .foto img,.det-cab .foto:hover img,.det-cab .bl:hover .gira{transform:rotate(720deg)}
   .giro{animation:g .7s linear infinite}@keyframes g{to{transform:rotate(360deg)}}
 }
 .claves{display:grid;gap:12px;margin-bottom:20px}
@@ -424,6 +425,36 @@ function estilo(bs){ // cuántos beys hay de cada estilo y cuál es el combo má
   EST.forEach(function(e){var x=m[e[0]];if(x)o.ej[e[0]]=Object.keys(x).sort(function(a,b){return x[b]-x[a]||(a<b?-1:1)})[0]});
   return o;
 }
+/* ---------- Bey dibujado de cada blader ----------
+   El color y la forma salen del estilo que usa más que el promedio; la bestia y los detalles, de su apodo. No usa fotos ni datos de la persona. */
+var CARAS=[[0,-8,5,-12,16,-23,14,-8,18,-2,11,6,6,18,0,23],[0,-9,5,-10,14,-22,17,-5,21,3,10,10,4,19,0,22],[0,-23,4,-12,12,-19,11,-9,21,-10,14,2,8,9,0,23],[0,-9,9,-10,17,-15,19,-22,24,-10,15,0,11,8,7,19,0,21],[0,-21,7,-15,15,-17,15,-8,23,-3,17,3,19,12,10,13,7,21,0,18],[0,-24,8,-11,16,0,22,12,11,10,7,20,0,16],[0,-21,10,-18,17,-6,15,9,9,20,3,22,0,14],[0,-25,3,-11,12,-18,13,-6,17,2,9,8,6,20,0,22],[0,-20,9,-19,20,-10,22,0,14,8,8,12,6,20,0,22],[0,-14,4,-25,8,-13,19,-21,17,-8,22,2,13,7,8,19,0,21]],
+  OJOS=[[3,2,13,-5,11,3,5,5],[3,-1,13,-6,9,4],[2,1,14,-3,12,2,4,5],[4,-4,12,-7,11,3,5,4]],MARCAS=[[],[0,10,5,8,3,14,0,13],[0,-14,3.5,-8,0,-3],[7,9,13,5,8,13]],DET=['#f7ea27','#ff4fc3','#35e07c','#ffffff','#a98bff','#4fd8f5'],ASP={Ataque:[3,4,5],Equilibrio:[3,4,5],Defensa:[8,10,12],Estamina:[2,3,6]},ESB=null,AVA={};
+function estB(x){ // estilo de cada blader: el que más se aleja hacia arriba del promedio de todos
+  if(!ESB){
+    ESB=new Map();var m=new Map(),g=estilo(beysDe(T));T.forEach(function(d){if(!m.has(d.w))m.set(d.w,[]);m.get(d.w).push(d)});
+    m.forEach(function(l,w){var o=estilo(beysDe(l)),q=EST.map(function(e){return{e:e[0],d:pc(o.c[e[0]]||0,o.n)-pc(g.c[e[0]]||0,g.n)}}).sort(function(a,b){return b.d-a.d})[0];ESB.set(w,o.n?q.e:'')});
+  }
+  return ESB.get(x)||'';
+}
+function azar(s){ // siempre los mismos números para el mismo apodo
+  var h=2166136261,i;for(i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);
+  return function(n){h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)%n};
+}
+function espejo(p){ // media cara y su reflejo
+  return[1,-1].map(function(s){var d='',i;for(i=0;i<p.length;i+=2)d+=(i?'L':'M')+(50+s*p[i])+' '+(50+p[i+1]);return d&&d+'Z'}).join('');
+}
+function contorno(t,n){
+  var p='',i,u,k,a;for(i=0;i<360;i+=3){u=i*n/360%1;
+    k=t==='Ataque'?.66+.34*Math.pow(1-u,1.4):t==='Defensa'?.86+.13*Math.sin(u*Math.PI):t==='Estamina'?.97-.09*Math.pow(Math.sin(u*Math.PI),6):u<.62?.96:.96-.24*Math.sin((u-.62)/.38*Math.PI);
+    a=i*Math.PI/180;p+=(i?'L':'M')+(50+49*k*Math.cos(a)).toFixed(1)+' '+(50+49*k*Math.sin(a)).toFixed(1)}
+  return p+'Z';
+}
+function dibujaB(x){
+  var t=estB(x),f=t||'Equilibrio',z=azar(x),e=EST.filter(function(q){return q[0]===t})[0],cara=CARAS[z(10)],ojo=OJOS[z(4)],mar=MARCAS[z(4)],ic=z(6),c=DET[ic===({Defensa:2,Estamina:0})[t]?(ic+1+z(5))%6:ic],n=ASP[f][z(3)],gi=z(360),k=z(3),m=[3,4,6][z(3)],a='',i;
+  for(i=0;i<m;i++)a+=(k===0?'<circle cx="50" cy="17" r="4.6"':'<path d="'+(k===1?'M42 21a30 30 0 0 1 16 0l-2-7h-12z':'M50 11l6 11h-12z')+'"')+' transform="rotate('+i*360/m+' 50 50)"/>';
+  return'<svg viewBox="0 0 100 100" aria-hidden="true"><g class="gira"><g transform="rotate('+gi+' 50 50)"><path d="'+contorno(f,n)+'" style="fill:var('+(e?e[1]:'--eje')+')"/><g fill="'+c+'">'+a+'</g></g></g><circle cx="50" cy="50" r="28" fill="#15131a" stroke="'+c+'" stroke-width="3"/><path d="'+espejo(cara)+'" fill="'+c+'"/><path d="'+espejo(ojo)+espejo(mar)+'" fill="#15131a"/></svg>';
+}
+function avatar(x,t){return'<span class="foto bl"'+(t?' style="--t:'+t+'px"':'')+'>'+(AVA[x]||(AVA[x]=dibujaB(x)))+'</span>'}
 function pila(o){return'<span class="pila" role="img" aria-label="'+EST.map(function(e){return e[0]+' '+ps(pc(o.c[e[0]]||0,o.n))}).join(', ')+'">'+EST.map(function(e){return o.c[e[0]]?'<i style="--c:var('+e[1]+');flex:'+o.c[e[0]]+' 1 0"></i>':''}).join('')+'</span>'}
 function leyenda(o){return'<div class="leye">'+EST.map(function(e){return'<span><i class="pt" style="--c:var('+e[1]+')"></i>'+e[0]+(o?' <b class="num">'+ps(pc(o.c[e[0]]||0,o.n))+'</b>':'')+'</span>'}).join('')+'</div>'}
 function filasEst(o,r,tr,sin){ // r: estilo con que se compara; tr: cómo se llama; sin: no mostrar el combo ejemplo
@@ -496,7 +527,7 @@ function claves(A,P,p){
     var u=d[d.length-1];
     if(u&&u.d<=-1)h+='<button type="button" class="clave" '+abre('blade',u.x)+'>'+foto(u.x,54)+'<span><span class="r">El blade que más baja</span><b>'+esc(u.x)+'</b><span class="r">De '+ps(u.a)+' a '+ps(u.b)+' de los decks</span></span></button>';
   }
-  var cb=function(t,b,s){return'<button type="button" class="clave" '+abre('blader',b.x)+'><span class="foto" style="--t:54px"><span class="sinf">'+esc(b.x.slice(0,2))+'</span></span><span><span class="r">'+t+'</span><b>'+esc(b.x)+'</b><span class="r">'+s+'</span></span></button>'};
+  var cb=function(t,b,s){return'<button type="button" class="clave" '+abre('blader',b.x)+'>'+avatar(b.x,54)+'<span><span class="r">'+t+'</span><b>'+esc(b.x)+'</b><span class="r">'+s+'</span></span></button>'};
   var b=rankB(A,'n')[0],q=rankB(A,'t')[0],po=function(o){return pl(o.n,'podio','podios')},ti=function(o){return pl(o.t,'título','títulos')};
   h+=cb(q.t&&q.x===b.x?'El blader con más podios y títulos publicados':'El blader con más podios publicados',b,po(b)+', '+ti(b));
   if(q.t&&q.x!==b.x)h+=cb('El blader con más títulos publicados',q,ti(q)+' en '+po(q));
@@ -616,7 +647,7 @@ function listaEv(evs,m){
 }
 
 /* ---------- Detalle ---------- */
-function lista(t,l,tipo,tot){return l.length?'<div class="panel"><h3>'+t+'</h3><ul class="lista">'+l.slice(0,6).map(function(o){return'<li><button type="button" '+abre(tipo,o.x)+'>'+(tipo==='blader'?'':img(tipo,o.x,38))+'<span>'+esc(o.x)+'</span><span class="num">'+(tot?ps(pc(o.n,tot)):o.n)+'</span></button></li>'}).join('')+'</ul></div>':''}
+function lista(t,l,tipo,tot){return l.length?'<div class="panel"><h3>'+t+'</h3><ul class="lista">'+l.slice(0,6).map(function(o){return'<li><button type="button" '+abre(tipo,o.x)+'>'+fotoC(tipo,o.x,38)+'<span>'+esc(o.x)+'</span><span class="num">'+(tot?ps(pc(o.n,tot)):o.n)+'</span></button></li>'}).join('')+'</ul></div>':''}
 var volver=null;
 /* Tarjeta de blader: bey insignia al centro y un anillo con sus podios de cada mes */
 var turnoT=0;
@@ -713,7 +744,7 @@ function ficha(tipo,x,es){
   var bl=tipo==='blader',M=D.filter(es),dl=$('#det');
   var t=M.filter(function(d){return d.p===1}).length,h,partes_=function(f){var m=new Map();M.forEach(function(d){f(d).forEach(function(k){suma(m,k,d)})});return orden(m)};
   var sub=bl?'Blader':may(nTipo(tipo)[2])+(tipoDe(x)?' de '+tipoDe(x).toLowerCase():'')+(ANS.length>1?', '+AN:'');
-  h='<div class="det-cab">'+(bl?'<span class="foto"><span class="sinf">'+esc(x.slice(0,2))+'</span></span>':img(tipo,x,tipo==='deck'?96:120))+'<div><p style="color:#cfc6d8;font-weight:600">'+esc(sub)+'</p><h2>'+esn(x)+'</h2></div><button type="button" class="cerrar" aria-label="Cerrar">×</button></div><div class="det">';
+  h='<div class="det-cab">'+(bl?avatar(x):img(tipo,x,tipo==='deck'?96:120))+'<div><p style="color:#cfc6d8;font-weight:600">'+esc(sub)+'</p><h2>'+esn(x)+'</h2></div><button type="button" class="cerrar" aria-label="Cerrar">×</button></div><div class="det">';
   var tb=bl&&datosBl(x,M);
   if(bl)h+=vTarjeta(tb);
   else h+='<div class="cifras"><div><b class="num">'+M.length+'</b>'+(M.length===1?'podio':'podios')+'</div><div><b class="num">'+t+'</b>'+(t===1?'título':'títulos')+'</div><div><b class="num">'+ps(pc(M.length,D.length))+'</b>de los decks del año</div><div><b class="num">'+fch(M[M.length-1].e.f).slice(0,5)+'</b>primer podio del año</div></div>';
@@ -731,7 +762,7 @@ function ficha(tipo,x,es){
   }
   if(bl){
     var eW=estilo(beysDe(M));
-    if(eW.n)h+='<div class="panel"><h3>Su estilo de juego</h3><p class="suave chico" style="margin:4px 0 12px">Según los bits de sus beys en podio.</p>'+pila(eW)+filasEst(eW,estilo(beysDe(D)),'el promedio de todos')+'</div>';
+    if(eW.n)h+='<div class="panel"><h3>Su estilo de juego</h3><p class="suave chico" style="margin:4px 0 12px">Según los bits de sus beys en podio.'+(estB(x)?' El bey dibujado de arriba es de '+estB(x).toLowerCase()+', el estilo que usa más que el resto. La bestia sale de su apodo.':'')+'</p>'+pila(eW)+filasEst(eW,estilo(beysDe(D)),'el promedio de todos')+'</div>';
     h+=historial(M,x,tipo);
   }
   h+='<div class="dos" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px">';
@@ -871,7 +902,7 @@ function hallaP(lado,txt){ // combos que calzan con lo escrito o, si no hay text
 function armaP(B,lado,n,c){
   return'<div class="panel armc" style="--c:var('+c+')"><h3>Combo '+n+'</h3><div class="pzs">'+selP(B,lado,'b','Blade')+selP(B,lado,'a','Assist')+selP(B,lado,'r','Ratchet')+selP(B,lado,'t','Bit')+'</div><input class="txt" type="search" autocomplete="off" data-bus="'+lado+'" placeholder="O busca: shark 1-60 rush" aria-label="Buscar el combo '+n+'"><div class="res" id="r'+lado+'">'+hallaP(lado,'')+'</div></div>';
 }
-function fotoC(tipo,x,t){return tipo==='blader'?'<span class="foto" style="--t:'+t+'px"><span class="sinf">'+esc(x.slice(0,2))+'</span></span>':img(tipo,x,t)}
+function fotoC(tipo,x,t){return tipo==='blader'?avatar(x,t):img(tipo,x,t)}
 function vComp(){
   var B=base(),tp=S.cmpT,r=rankT(B,tp);cuenta(B);
   var h='<section class="sec"><div class="tit"><div><h2>Comparar</h2><p>Dos piezas, combos o bladers lado a lado'+(ANS.length>1?', en '+AN:'')+'. '+(tp==='combo'?'Elige las piezas de cada combo o búscalo. Con “Cualquiera” sumas todos los que calzan.':'Toca un nombre para elegir otro de la lista.')+'</p></div>'+seg('cmpT',[['blade','Blades'],['ratchet','Ratchets'],['bit','Bits'],['combo','Combos'],['blader','Bladers']],tp,'Qué comparar')+'</div>';
@@ -983,7 +1014,7 @@ var NOM={su:'Blade que más subió',ba:'Blade que más bajó',co:'Combo que más
 var TOPS={blade:'Blades',combo:'Combos',bit:'Bits',ratchet:'Ratchets'};
 function hechos(x){ // cada dato trae lo que va en la imagen y la explicación que va en la página
   var A=x.A,N=A.length,M=x.P.length,mes=nMes(x.m),H={},dk=function(n){return pl(n,'deck','decks')},pt=function(n){return pl(n,'punto','puntos')},po=function(o){return pl(o.n,'podio','podios')},ti=function(o){return pl(o.t,'título','títulos')},pn=function(n){return ps(pc(n,N))};
-  var fila=function(tp,o,i,v){return'<li><button type="button" '+(tp?abre(tp,o.x):'disabled style="cursor:default"')+'><span class="suave num" style="min-width:24px">'+i+'.</span>'+(!tp||tp==='blader'?'':img(tp,o.x,34))+'<span>'+(tp==='combo'?esn(o.x):esc(o.x))+'</span><span class="num">'+v+'</span></button></li>'};
+  var fila=function(tp,o,i,v){return'<li><button type="button" '+(tp?abre(tp,o.x):'disabled style="cursor:default"')+'><span class="suave num" style="min-width:24px">'+i+'.</span>'+(tp?fotoC(tp,o.x,34):'')+'<span>'+(tp==='combo'?esn(o.x):esc(o.x))+'</span><span class="num">'+v+'</span></button></li>'};
   var caj=function(t,txt,l){return'<div class="panel"><h3>'+t+'</h3><div style="margin-top:6px">'+txt+'</div>'+(l.length?'<p class="chico suave" style="margin-top:12px">Los que siguen</p><ul class="lista" style="margin-top:2px">'+l.join('')+'</ul>':'')+'</div>'};
   var sig=function(l,tp,v,k){return l.slice(1,(k||6)+1).map(function(o,i){return fila(tp,o,i+2,v(o))})};
   var gana=function(l,a,no){ // por qué el primero le gana al segundo
@@ -1388,7 +1419,7 @@ function sugiere(){
   if(!q){u.hidden=true;$('#q').setAttribute('aria-expanded','false');return}
   var ws=q.split(/\s+/);
   res=IDX.filter(function(o){return ws.every(function(w){return o.k.indexOf(w)>=0})}).map(function(o){return{o:o,s:(o.k===q?1e6:0)+(o.k.indexOf(q)===0?2e3:0)+(o.t==='combo'?0:900)+o.n}}).sort(function(a,b){return b.s-a.s}).slice(0,12).map(function(r){return r.o});
-  u.innerHTML=res.length?res.map(function(o,i){return'<li role="option" id="s'+i+'" data-i="'+i+'" aria-selected="false">'+(o.t==='blader'?foto(o.x,32).replace(/<img[^>]*>/,''):img(o.t,o.x,34))+'<span>'+esc(o.x)+'</span><small>'+may(o.t)+', '+pl(o.n,'podio','podios')+(ANS.length>1?' en total':'')+'</small></li>'}).join(''):'<li style="cursor:default" class="suave">Nada con ese nombre en los podios</li>';
+  u.innerHTML=res.length?res.map(function(o,i){return'<li role="option" id="s'+i+'" data-i="'+i+'" aria-selected="false">'+fotoC(o.t,o.x,34)+'<span>'+esc(o.x)+'</span><small>'+may(o.t)+', '+pl(o.n,'podio','podios')+(ANS.length>1?' en total':'')+'</small></li>'}).join(''):'<li style="cursor:default" class="suave">Nada con ese nombre en los podios</li>';
   u.hidden=false;$('#q').setAttribute('aria-expanded','true');
 }
 function elige(i){var o=res[i];if(!o)return;$('#sug').hidden=true;$('#q').setAttribute('aria-expanded','false');$('#q').blur();detalle(o.t,o.x)}
