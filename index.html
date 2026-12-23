@@ -220,7 +220,7 @@ details.todos summary{cursor:pointer;font-weight:600;color:var(--acento);padding
 #sh{height:fit-content;max-height:92vh;margin:auto;width:min(520px,calc(100vw - 28px));border-radius:16px;padding:20px;background:var(--sup)}#sh .txt{width:100%;margin:16px 0;height:44px}#sh .herr{margin:0}
 /* Tarjeta de blader */
 .tjs{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}.tjs img,.tjs .hueco{width:100%;height:auto;aspect-ratio:4/5;border-radius:16px;display:block}.tjs .hueco{background:var(--barra-f);display:grid;place-items:center;color:var(--tinta2)}
-.tjs h3{margin-bottom:8px}.tjs ul{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:8px;font-size:14px}.tjs li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}.tjs li i{height:8px;border-radius:4px;background:var(--c);margin-top:6px}.tjs .herr{margin:0}.logro{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:var(--barra-f);border-radius:12px;padding:12px;margin:12px 0;font-size:14px}.logro .sello{width:40px;height:40px;border-radius:50%;background:var(--n2);color:#15131a;display:grid;place-items:center;font-size:20px;line-height:1}
+.tjs h3{margin-bottom:8px}.tjs ul{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:8px;font-size:14px}.tjs li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}.tjs li i{height:8px;border-radius:4px;background:var(--c);margin-top:6px}.tjs .herr{margin:0}.logros{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px 24px;font-size:14px}.logros li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}.logros .sello{width:40px;height:40px;border-radius:50%;background:var(--c);color:#15131a;display:grid;place-items:center;font-size:20px;line-height:1}
 /* Elegir de una lista con buscador */
 .elb{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:1px solid var(--eje);border-radius:10px;background:var(--sup2);color:var(--tinta);font-weight:600;padding:6px 12px;text-align:left}.elb:hover{border-color:var(--acento)}.elb>span:last-of-type{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}.elb::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 .vs .lado .elb{border-bottom:4px solid var(--c)}.vs .lado .elb>span{text-align:center}.armc .elb{font-size:14px;font-weight:600;padding:4px 12px}
@@ -626,21 +626,52 @@ function datosBl(x,M){
   M.forEach(function(d){var o=m[+d.e.m.slice(5,7)-1];o.n++;if(d.p===1)o.t++});
   // Insignia: el que usa más que el resto, no el que más usa. Si solo lleva a los de siempre, va el más usado.
   var l=Array.from(mio.values()).map(function(o){return{x:o.x,n:o.n,d:o.n/M.length-tot.get(o.x).n/D.length}}),s=l.filter(function(o){return SIEM.indexOf(o.x)<0});
-  var lo=logro(M),ins=lo?l.filter(function(o){return o.x===lo.x})[0]:(s.length?s:l).sort(function(a,b){return b.d-a.d||b.n-a.n||(a.x<b.x?-1:1)})[0],z=cu(function(d){return d.e.z});
-  return{x:x,n:M.length,t:campeones(M).length,c:uni(M.map(function(d){return d.e.c})).length,z:z.length>1?z.slice(0,-1).join(', ')+' y '+z[z.length-1]:z[0],ins:ins,lo:lo,m:m,a:AN};
+  var ins=(s.length?s:l).sort(function(a,b){return b.d-a.d||b.n-a.n||(a.x<b.x?-1:1)})[0],z=cu(function(d){return d.e.z});
+  return{x:x,n:M.length,t:campeones(M).length,c:uni(M.map(function(d){return d.e.c})).length,z:z.length>1?z.slice(0,-1).join(', ')+' y '+z[z.length-1]:z[0],ins:ins,lo:logros(M),m:m,a:AN};
 }
-/* Logro "Contra el meta": en 3G sin reglas especiales, donde Shark Scale y Wizard Rod sí se pueden usar, su blade más usado es otro. */
-var MINL=5;
-function logro(M){
-  var A=M.filter(function(d){return d.e.w===PESO.g});if(A.length<MINL)return null;
-  var m=contar(A,'blade'),de=function(x){var o=m.get(x);return o?o.n:0},l=orden(m).filter(function(o){return SIEM.indexOf(o.x)<0})[0];
-  if(!l||SIEM.some(function(x){return de(x)>=l.n}))return null;
-  return{x:l.x,n:l.n,de:A.length,s:SIEM.map(function(x){return{x:x,n:de(x)}})};
+/* Logros de la tarjeta, del más raro al más común. Los de piezas miran solo 3G normal con los 3 beys publicados, donde todo está permitido.
+   Los "anti" piden una cantidad mínima y que sean al menos la mitad de sus podios, para que no baste con una vez.
+   s: texto del sello; c: color; r: regla; f: recibe todos sus podios (M) y los de 3G con deck completo (A), y devuelve la explicación o nada. */
+var LMIN={contra:3,shark:4,rod:5,fiel:5,fielP:.8,col:10,via:6,mes:8};
+function lleva(d,x){return d.k.blade.indexOf(x)>=0}
+function sharkEst(d){return d.b.some(function(b){return b.blade==='Shark Scale'&&(b.bit==='?'||tipoDe(b.bit)==='Estamina')})} // un Shark de estamina hace el trabajo de Rod
+function mitad(A,min,fn,t){var n=A.filter(fn).length;return n>=min&&2*n>=A.length?n+' de sus '+A.length+' podios en 3G fueron '+t+'.':''}
+var LOGROS=[
+  {n:'Contra el meta',s:['CONTRA','EL META'],c:'#f7ea27',r:LMIN.contra+' o más podios sin Shark Scale ni Wizard Rod, y al menos la mitad de los suyos',f:function(M,A){return mitad(A,LMIN.contra,function(d){return!lleva(d,'Shark Scale')&&!lleva(d,'Wizard Rod')},'sin Shark Scale ni Wizard Rod')}},
+  {n:'Anti Shark',s:['ANTI','SHARK'],c:'#ff4fc3',r:LMIN.shark+' o más podios sin Shark Scale, y al menos la mitad de los suyos',f:function(M,A){return mitad(A,LMIN.shark,function(d){return!lleva(d,'Shark Scale')},'sin Shark Scale')}},
+  {n:'Anti Rod',s:['ANTI','ROD'],c:'#ff4fc3',r:LMIN.rod+' o más podios sin Wizard Rod, y al menos la mitad de los suyos. No cuentan los decks que lo cambian por un Shark Scale de estamina',f:function(M,A){return mitad(A,LMIN.rod,function(d){return!lleva(d,'Wizard Rod')&&!sharkEst(d)},'sin Wizard Rod ni un Shark Scale de estamina en su lugar')}},
+  {n:'Coleccionista',s:['COLEC-','CIONISTA'],c:'#35e07c',r:'Podios con '+LMIN.col+' blades distintos o más',f:function(M,A){var n=contar(A,'blade').size;return n>=LMIN.col?'Llegó al podio con '+n+' blades distintos en 3G.':''}},
+  {n:'Viajero',s:['VIAJERO'],c:'#35e07c',r:'Podios en '+LMIN.via+' comunidades distintas o más, en cualquier formato',f:function(M){var n=uni(M.map(function(d){return d.e.c})).length;return n>=LMIN.via?'Hizo podio en '+n+' comunidades distintas.':''}},
+  {n:'Fiel a su combo',s:['FIEL A','SU COMBO'],c:'#35e07c',r:'El mismo combo en '+LMIN.fiel+' podios o más, y en 8 de cada 10 de los suyos',f:function(M,A){var o=orden(contar(A,'combo'))[0];return o&&o.n>=LMIN.fiel&&o.n>=LMIN.fielP*A.length?'Llevó '+o.x+' en '+o.n+' de sus '+A.length+' podios en 3G.':''}},
+  {n:'Siempre presente',s:['SIEMPRE','PRESENTE'],c:'#35e07c',r:'Podio en '+LMIN.mes+' meses distintos del año o más, en cualquier formato',f:function(M){var n=uni(M.map(function(d){return d.e.m})).length;return n>=LMIN.mes?'Hizo podio en '+n+' meses distintos del año.':''}}];
+function logros(M){
+  var A=M.filter(function(d){return d.e.w===PESO.g&&d.b.length>2});
+  return LOGROS.map(function(g){return{g:g,t:g.f(M,A)}}).filter(function(q){return q.t});
 }
-function vLogro(g){return'<div class="logro"><span class="sello" aria-hidden="true">★</span><p><b>Logro: Contra el meta</b><br>El blade que más usa en 3G es '+esc(g.x)+', en '+g.n+' de '+g.de+' podios. Lo eligió más que '+g.s.map(function(o){return o.x+' ('+o.n+')'}).join(' y ')+', aunque estaban permitidos.</p></div>'}
+var CUL={};
+function cuantosL(){ // cuántos bladers tienen cada logro en el año elegido
+  if(CUL[AN])return CUL[AN];
+  var m=new Map(),c={};D.forEach(function(d){if(!m.has(d.w))m.set(d.w,[]);m.get(d.w).push(d)});
+  m.forEach(function(M){logros(M).forEach(function(q){c[q.g.n]=(c[q.g.n]||0)+1})});
+  return CUL[AN]=c;
+}
+function filaL(g,t){return'<li><span class="sello" style="--c:'+g.c+'" aria-hidden="true">★</span><p><b>'+g.n+'</b><br>'+esn(t)+'</p></li>'}
+function vLogros(b){
+  var c=cuantosL();
+  return'<div class="panel"><h3>'+(b.lo.length?'Sus logros':'Logros')+'</h3>'+(b.lo.length?'<ul class="logros">'+b.lo.map(function(q){return filaL(q.g,q.t)}).join('')+'</ul>':'<p class="suave" style="margin-top:4px">Todavía no tiene ninguno'+(ANS.length>1?' en '+b.a:'')+'.</p>')
+    +'<details class="todos"><summary>Cómo se gana cada logro</summary><ul class="logros">'+LOGROS.map(function(g){return filaL(g,g.r+'. '+(c[g.n]?(c[g.n]===1?'Lo tiene ':'Lo tienen ')+pl(c[g.n],'blader','bladers')+'.':'Nadie lo tiene todavía.'))}).join('')+'</ul><p class="suave chico" style="margin-top:12px">Los logros de piezas cuentan solo torneos 3G sin reglas especiales, con los 3 beys publicados. Se calculan solos con los podios del año, así que se pueden ganar o perder.</p></details></div>';
+}
+function pintaSello(g,q,x,y,k,giro){ // sello dentado con estrella y una o dos líneas
+  var i,r,a,s=q.g.s,f=function(t,z){do{g.font='italic 800 '+z+'px "Barlow Condensed","Arial Narrow",sans-serif'}while(g.measureText(t).width>132&&--z>16)};
+  g.save();g.translate(x,y);g.rotate(giro);g.scale(k,k);g.fillStyle=q.g.c;g.beginPath();for(i=0;i<48;i++){r=i%2?94:104;a=i*Math.PI/24;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.fill();
+  g.strokeStyle=g.fillStyle='#15131a';g.lineWidth=3;g.beginPath();g.arc(0,0,84,0,7);g.stroke();
+  g.beginPath();for(i=0;i<10;i++){r=i%2?11:27;a=i*Math.PI/5-Math.PI/2;g.lineTo(r*Math.cos(a),-42+r*Math.sin(a))}g.closePath();g.fill();
+  g.textAlign='center';if(s.length>1){f(s[0],42);g.fillText(s[0],0,20);f(s[1],37);g.fillText(s[1],0,53)}else{f(s[0],46);g.fillText(s[0],0,32)}
+  g.restore();
+}
 function enIns(b){return b.n===1?'en su único podio':'en '+b.ins.n+' de sus '+b.n+' podios'}
 function vTarjeta(b){
-  return'<div class="panel tjs"><div id="tj"><div class="hueco">Armando la tarjeta…</div></div><div><h3>Tarjeta de '+esc(b.x)+'</h3><p class="chico"><button type="button" class="volver" style="padding:0;margin:0" '+abre('blade',b.ins.x)+'>'+esc(b.ins.x)+'</button> es su bey insignia: '+(b.lo?'el que más usa':'el que usa más que el resto de los bladers'+(SIEM.indexOf(b.ins.x)<0?', sin contar '+SIEM.join(' ni '):''))+'</p>'+(b.lo?vLogro(b.lo):'')+'<ul><li><i style="--c:var(--n3)"></i><span>Cada raya del anillo es un podio de ese mes</span></li><li><i style="--c:#d9c400"></i><span>Si es amarilla, salió campeón</span></li></ul><div class="herr"><a class="btn" id="tjb" hidden>Descargar tarjeta</a><button type="button" class="btn dos-b" data-comparar="blader" data-x="'+esc(b.x)+'">Comparar con otro</button></div></div></div>'
+  return'<div class="panel tjs"><div id="tj"><div class="hueco">Armando la tarjeta…</div></div><div><h3>Tarjeta de '+esc(b.x)+'</h3><p class="chico"><button type="button" class="volver" style="padding:0;margin:0" '+abre('blade',b.ins.x)+'>'+esc(b.ins.x)+'</button> es su bey insignia: el que usa más que el resto de los bladers'+(SIEM.indexOf(b.ins.x)<0?', sin contar '+SIEM.join(' ni '):'')+'</p><ul><li><i style="--c:var(--n3)"></i><span>Cada raya del anillo es un podio de ese mes</span></li><li><i style="--c:#d9c400"></i><span>Si es amarilla, salió campeón</span></li></ul><div class="herr"><a class="btn" id="tjb" hidden>Descargar tarjeta</a><button type="button" class="btn dos-b" data-comparar="blader" data-x="'+esc(b.x)+'">Comparar con otro</button></div></div></div>'+vLogros(b)
     +'<p class="panel chico"><b>No es un ranking.</b> Son los podios que las comunidades publicaron en Instagram, así que pueden faltar torneos. Dos personas con el mismo apodo se cuentan juntas. ¿Hay un error o quieres salir de la página? <a href="https://www.instagram.com/beybladela/" rel="noopener">Escríbenos a @beybladela</a></p>';
 }
 function pintaTarjeta(b){
@@ -654,11 +685,9 @@ function pintaTarjeta(b){
     var gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#15131a');gr.addColorStop(1,'#3a2942');g.fillStyle=gr;g.fillRect(0,0,W,H);
     ['#35e07c',LI,RO].forEach(function(q,i){g.fillStyle=q;g.fillRect(0,i*8,W,8)});
     tx('META CHILENO BEYBLADE X',60,96,CO,40,LI);tx('@beybladela',1020,96,BA,32,CL,'right');
-    tx(b.x,60,204,CO,116,'#fff','left',b.lo?730:960);tx(b.z,60,252,BA,34,CL,'left',b.lo?730:960);
-    if(b.lo){g.save();g.translate(918,252);g.rotate(.12);g.fillStyle=LI;g.beginPath();for(var q=0;q<48;q++){var ra=q%2?94:104,an=q*Math.PI/24;g.lineTo(ra*Math.cos(an),ra*Math.sin(an))}g.closePath();g.fill();
-      g.strokeStyle='#15131a';g.lineWidth=3;g.beginPath();g.arc(0,0,84,0,7);g.stroke();
-      g.fillStyle='#15131a';g.beginPath();for(q=0;q<10;q++){ra=q%2?11:27;an=q*Math.PI/5-Math.PI/2;g.lineTo(ra*Math.cos(an),-42+ra*Math.sin(an))}g.closePath();g.fill();
-      tx('CONTRA',0,18,CO,42,'#15131a','center');tx('EL META',0,52,CO,37,'#15131a','center');g.restore()}
+    tx(b.x,60,204,CO,116,'#fff','left',b.lo.length?730:960);tx(b.z,60,252,BA,34,CL,'left',b.lo.length?730:960);
+    // sellos: el más raro arriba a la derecha y hasta tres más, en las otras esquinas del anillo
+    [[918,252,1,.12],[944,968,.82,-.1],[136,968,.82,.1],[136,352,.82,-.12]].forEach(function(q,i){if(b.lo[i])pintaSello(g,b.lo[i],q[0],q[1],q[2],q[3])});
     var k=Math.max.apply(null,[5].concat(b.m.map(function(o){return o.n}))),pa=125/k,i,j,a,f;
     g.lineCap='butt';g.lineWidth=pa*.7;
     for(i=0;i<12;i++){a=(i-3)*Math.PI/6+.035;f=(i-2)*Math.PI/6-.035;
@@ -671,7 +700,7 @@ function pintaTarjeta(b){
     [[b.n,b.n===1?'podio':'podios'],[b.t,b.t===1?'título':'títulos'],[b.c,b.c===1?'comunidad':'comunidades']].forEach(function(q,i){tx(String(q[0]),220+i*320,1236,NE,64,'#fff','center');tx(q[1],220+i*320,1274,BA,30,CL,'center')});
     tx('Podios publicados en Instagram en '+b.a+'. No es un ranking',X,1322,BA,26,'#a79cb3','center',960);
     var u;try{u=c.toDataURL('image/png')}catch(e){$('#tj').innerHTML='<div class="hueco">No se pudo crear la tarjeta</div>';return}
-    $('#tj').innerHTML='<img src="'+u+'" width="1080" height="1350" alt="'+esc('Tarjeta de '+b.x+', '+b.z+': '+pl(b.n,'podio','podios')+', '+pl(b.t,'título','títulos')+', '+pl(b.c,'comunidad','comunidades')+'. Bey insignia: '+b.ins.x+(b.lo?'. Logro: Contra el meta':''))+'">';
+    $('#tj').innerHTML='<img src="'+u+'" width="1080" height="1350" alt="'+esc('Tarjeta de '+b.x+', '+b.z+': '+pl(b.n,'podio','podios')+', '+pl(b.t,'título','títulos')+', '+pl(b.c,'comunidad','comunidades')+'. Bey insignia: '+b.ins.x+(b.lo.length?'. Logros: '+b.lo.map(function(q){return q.g.n}).join(', '):''))+'">';
     var d=$('#tjb');d.href=u;d.download='blader-'+(sinT(b.x).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tarjeta')+'.png';d.hidden=false;
   });
 }
