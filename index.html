@@ -426,13 +426,13 @@ function estilo(bs){ // cuántos beys hay de cada estilo y cuál es el combo má
   return o;
 }
 /* ---------- Bey dibujado de cada blader ----------
-   El color y la forma salen del estilo que usa más que el promedio; la bestia y los detalles, de su apodo. No usa fotos ni datos de la persona. */
+   El color y la forma salen de su estilo (ver estB); la bestia y los detalles, de su apodo. No usa fotos ni datos de la persona. */
 var CARAS=[[0,-8,5,-12,16,-23,14,-8,18,-2,11,6,6,18,0,23],[0,-9,5,-10,14,-22,17,-5,21,3,10,10,4,19,0,22],[0,-23,4,-12,12,-19,11,-9,21,-10,14,2,8,9,0,23],[0,-9,9,-10,17,-15,19,-22,24,-10,15,0,11,8,7,19,0,21],[0,-21,7,-15,15,-17,15,-8,23,-3,17,3,19,12,10,13,7,21,0,18],[0,-24,8,-11,16,0,22,12,11,10,7,20,0,16],[0,-21,10,-18,17,-6,15,9,9,20,3,22,0,14],[0,-25,3,-11,12,-18,13,-6,17,2,9,8,6,20,0,22],[0,-20,9,-19,20,-10,22,0,14,8,8,12,6,20,0,22],[0,-14,4,-25,8,-13,19,-21,17,-8,22,2,13,7,8,19,0,21]],
   OJOS=[[3,2,13,-5,11,3,5,5],[3,-1,13,-6,9,4],[2,1,14,-3,12,2,4,5],[4,-4,12,-7,11,3,5,4]],MARCAS=[[],[0,10,5,8,3,14,0,13],[0,-14,3.5,-8,0,-3],[7,9,13,5,8,13]],DET=['#f7ea27','#ff4fc3','#35e07c','#ffffff','#a98bff','#4fd8f5'],ASP={Ataque:[3,4,5],Equilibrio:[3,4,5],Defensa:[8,10,12],Estamina:[2,3,6]},ESB=null,AVA={};
-function estB(x){ // estilo de cada blader: el que más se aleja hacia arriba del promedio de todos
+function estB(x){ // estilo de cada blader: de los que usa más que el promedio de todos, el que más usa. Así no salen todos de ataque ni gana uno que casi no usa
   if(!ESB){
     ESB=new Map();var m=new Map(),g=estilo(beysDe(T));T.forEach(function(d){if(!m.has(d.w))m.set(d.w,[]);m.get(d.w).push(d)});
-    m.forEach(function(l,w){var o=estilo(beysDe(l)),q=EST.map(function(e){return{e:e[0],d:pc(o.c[e[0]]||0,o.n)-pc(g.c[e[0]]||0,g.n)}}).sort(function(a,b){return b.d-a.d})[0];ESB.set(w,o.n?q.e:'')});
+    m.forEach(function(l,w){var o=estilo(beysDe(l)),q=EST.map(function(e){var v=pc(o.c[e[0]]||0,o.n);return{e:e[0],v:v,d:v-pc(g.c[e[0]]||0,g.n)}}).sort(function(a,b){return(b.d>0)-(a.d>0)||b.v-a.v||b.d-a.d})[0];ESB.set(w,o.n?q.e:'')});
   }
   return ESB.get(x)||'';
 }
@@ -450,7 +450,7 @@ function contorno(t,n){
   return p+'Z';
 }
 function dibujaB(x){
-  var t=estB(x),f=t||'Equilibrio',z=azar(x),e=EST.filter(function(q){return q[0]===t})[0],cara=CARAS[z(10)],ojo=OJOS[z(4)],mar=MARCAS[z(4)],ic=z(6),c=DET[ic===({Defensa:2,Estamina:0})[t]?(ic+1+z(5))%6:ic],n=ASP[f][z(3)],gi=z(360),k=z(3),m=[3,4,6][z(3)],a='',i;
+  var t=estB(x),f=t||'Equilibrio',z=azar(x),e=EST.filter(function(q){return q[0]===t})[0],cara=CARAS[z(10)],ojo=OJOS[z(4)],mar=MARCAS[z(4)],ic=z(6),c=DET[ic===({Defensa:2,Estamina:0})[t]?(ic+3)%6:ic],n=ASP[f][z(3)],gi=z(360),k=z(3),m=[3,4,6][z(3)],a='',i;
   for(i=0;i<m;i++)a+=(k===0?'<circle cx="50" cy="17" r="4.6"':'<path d="'+(k===1?'M42 21a30 30 0 0 1 16 0l-2-7h-12z':'M50 11l6 11h-12z')+'"')+' transform="rotate('+i*360/m+' 50 50)"/>';
   return'<svg viewBox="0 0 100 100" aria-hidden="true"><g class="gira"><g transform="rotate('+gi+' 50 50)"><path d="'+contorno(f,n)+'" style="fill:var('+(e?e[1]:'--eje')+')"/><g fill="'+c+'">'+a+'</g></g></g><circle cx="50" cy="50" r="28" fill="#15131a" stroke="'+c+'" stroke-width="3"/><path d="'+espejo(cara)+'" fill="'+c+'"/><path d="'+espejo(ojo)+espejo(mar)+'" fill="#15131a"/></svg>';
 }
@@ -762,7 +762,7 @@ function ficha(tipo,x,es){
   }
   if(bl){
     var eW=estilo(beysDe(M));
-    if(eW.n)h+='<div class="panel"><h3>Su estilo de juego</h3><p class="suave chico" style="margin:4px 0 12px">Según los bits de sus beys en podio.'+(estB(x)?' El bey dibujado de arriba es de '+estB(x).toLowerCase()+', el estilo que usa más que el resto. La bestia sale de su apodo.':'')+'</p>'+pila(eW)+filasEst(eW,estilo(beysDe(D)),'el promedio de todos')+'</div>';
+    if(eW.n)h+='<div class="panel"><h3>Su estilo de juego</h3><p class="suave chico" style="margin:4px 0 12px">Según los bits de sus beys en podio.'+(estB(x)?' El bey dibujado de arriba es de '+estB(x).toLowerCase()+': de los estilos que usa más que el promedio, es el que más usa. La bestia sale de su apodo.':'')+'</p>'+pila(eW)+filasEst(eW,estilo(beysDe(D)),'el promedio de todos')+'</div>';
     h+=historial(M,x,tipo);
   }
   h+='<div class="dos" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px">';
