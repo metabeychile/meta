@@ -1570,5 +1570,11 @@ window.pedir=function(){
 window.pedir();
 })();
 </script>
+<!-- Cuenta visitas sin cookies. Solo las ve el dueño en su panel. Manda siempre la misma dirección, sin los filtros ni lo que se busca. -->
+<script>
+window.goatcounter={no_onload:true,path:function(){return location.pathname.replace(/index\.html$/,'')}};
+window.cuentaVisita=function(){var g=window.goatcounter,d=g.get_data;g.get_data=function(v){var x=d(v);x.q='';return x};g.count()};
+</script>
+<script data-goatcounter="https://metabeychile.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="cuentaVisita()"></script>
 </body>
 </html>
