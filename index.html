@@ -195,6 +195,9 @@ dialog::backdrop{background:rgba(12,10,15,.6)}
 .est .sub button{border:0;background:transparent;color:var(--tinta);font-weight:600;padding:4px 0;text-align:left}.est .sub button:hover{color:var(--acento)}
 .hist{list-style:none;margin:12px 0 0;padding:0}.hist li{display:grid;grid-template-columns:84px minmax(0,1fr) 92px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--linea)}.hist li:first-child{border-top:0}.hist .pista{margin:0 0 4px}.hist .pila{height:8px}.hist .d{text-align:right;font-size:14px;line-height:1.25}.hist .d b{font-size:16px}
 .hitos{display:grid;gap:8px;margin:12px 0 4px}.hitos p{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;font-size:14px}.hitos span{color:var(--tinta2)}
+.est .cbt{grid-column:1/-1;font-size:14px}.cbt summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;color:var(--tinta2);border-radius:8px;padding:6px 0}.cbt summary::-webkit-details-marker{display:none}.cbt summary b{color:var(--tinta);font-weight:600}.cbt summary:hover b{color:var(--acento)}.cbt summary::after{content:'';flex:none;width:8px;height:8px;border:solid var(--acento);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}.cbt[open]>summary::after,.pb[open]>summary::after{transform:translateY(2px) rotate(225deg)}.cbt>summary{padding-left:108px}.cbt>div{padding:8px 0 4px}.cbt p{margin:8px 0 0}
+.cbs{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 20px}.est .cbs li{display:block;padding:0;border:0}.cbs button{display:grid;grid-template-columns:18px 78px minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:48px;border:0;background:transparent;text-align:left;padding:4px;border-radius:8px;font-weight:400}.cbs button:hover{background:var(--sup2)}.cbs .pos{font:italic 800 18px "Barlow Condensed",sans-serif;color:var(--tinta2);text-align:right}.cbs b{display:block;font-weight:600;line-height:1.2}.cbt small{display:block;font-size:13px;font-weight:400;color:var(--tinta2)}
+.pb{border-top:1px solid var(--linea)}.pb summary>span:nth-child(2){flex:1}.pb .cbs{margin:0 0 8px}
 details.todos summary{cursor:pointer;font-weight:600;color:var(--acento);padding:12px 0}
 /* Arma tu deck, comparar, comunidades, imagen y compartir */
 .btn{border:0;background:var(--acento);color:var(--acento-t);border-radius:10px;min-height:44px;padding:12px 20px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.btn.dos-b{background:var(--sup);color:var(--tinta);border:1px solid var(--eje)}.btn:hover{filter:brightness(1.08)}
@@ -240,7 +243,7 @@ footer{border-top:1px solid var(--linea);padding:20px 0 40px;color:var(--tinta2)
 @media (max-width:640px),(pointer:coarse){.fue li a,.ev header a,.dk a,footer a,footer .volver,.est .sub button,.quien{padding-top:12px!important;padding-bottom:12px!important;margin-top:-12px!important;margin-bottom:-12px!important;position:relative}}
 @media (max-width:640px){
   .por-la,.en-d{display:none}.en-m{display:inline}#filtros:not(.abierto) .fz,#filtros:not(.abierto) .limp{display:none}#filtros .fz{order:3}#filtros #mas{order:4;border:0;padding:0}#filtros.fu #bMas{display:block}.filtros label:has(#fPer){flex:1 1 130px}#filtros .masb[data-actm]{border-color:var(--acento);color:var(--acento)}.autor .btn{width:100%}.filtros{position:static}.filtros .ancho{position:relative}.ft{position:static;flex:1 1 45%;min-width:0}.ft>span{display:none}.fsel{width:100%;max-width:none}.menu{left:14px;right:14px;width:auto}.filtros label span{display:none}.filtros label,.filtros select{flex:1 1 45%;min-width:0}#filtros.abierto .fin{order:5;flex:1 1 100%;justify-content:space-between}.fin{margin:0;flex:0 0 auto;white-space:nowrap;justify-content:flex-end;gap:0 12px;text-align:right}.imgm{grid-template-columns:minmax(0,1fr)}.arm button{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}.arm button>span:nth-child(2){grid-column:1/3;grid-row:2}.zon{grid-template-columns:92px minmax(0,1fr)}
-  .rank button{grid-template-columns:22px auto minmax(0,1fr) 50px;gap:8px}.rank.joy button{grid-template-columns:20px auto minmax(0,1fr) 58px;gap:8px}.fila2 .seg button{padding:8px 11px;font-size:14px}.subn button{padding:8px 8px;font-size:14px}.joy .trio .foto{--t:36px!important}.joy .trio .foto+.foto{--t:22px!important;margin-left:-8px}.rank .camb{grid-column:3/5;text-align:left;margin-top:-6px}
+  .rank button{grid-template-columns:22px auto minmax(0,1fr) 50px;gap:8px}.rank.joy button{grid-template-columns:20px auto minmax(0,1fr) 58px;gap:8px}.fila2 .seg button{padding:8px 11px;font-size:14px}.subn button{padding:8px 7px;font-size:14px}.joy .trio .foto{--t:36px!important}.joy .trio .foto+.foto{--t:22px!important;margin-left:-8px}.rank .camb{grid-column:3/5;text-align:left;margin-top:-6px}
   .filtros label:has(#fCta){flex-basis:100%}.podio{gap:8px}.esc{padding:12px 4px 16px}.esc .nom{font-size:clamp(16px,4.8vw,24px);overflow-wrap:anywhere}.esc .foto{--t:min(84px,22vw)}.esc.p1 .foto{--t:min(100px,26vw)}.dk{grid-template-columns:40px minmax(0,1fr)}.dk .bys{grid-column:1/3}.by{flex:1 1 100%}
   .det-cab{padding:20px 16px;gap:12px}.det-cab>div{min-width:0}.det-cab{flex-wrap:wrap}.det-cab .trio .foto{--t:84px!important}.det-cab .trio .foto+.foto{--t:50px!important;margin-left:-6px}.det-cab .trio+div{flex:1 1 100%}.det-cab .trio+div h2{padding-right:0}.hitos p{grid-template-columns:96px minmax(0,1fr)}.hist li{grid-template-columns:78px minmax(0,1fr) 84px;gap:12px}
   .tjs{grid-template-columns:minmax(0,1fr)}.tjs img,.tjs .hueco{max-width:360px;margin:0 auto}.panel{padding:16px} .det{padding:16px 16px 40px}
@@ -307,8 +310,8 @@ var pl=function(n,a,b){return n+' '+(n===1?a:b)};
 
 var TIPOS=[['blade','Blades','blade'],['ratchet','Ratchets','ratchet'],['bit','Bits','bit'],['combo','Combos','combo'],['deck','Decks','deck completo']];
 // Pestañas, de más a menos importante. GRU junta varias secciones en una pestaña. Las dos últimas van aparte, a la derecha.
-var GRU={tend:{n:'Tendencias',v:['cambios','meses','nuevos']},arma:{n:'Arma tu deck',v:['arma','joyas','sin'],s:{arma:'Con mis piezas'}}},PEST=['meta','arma','comp','tend','podios','comu','imagen','fuentes'];
-var VISTAS=[['meta','Meta actual'],['arma','Arma tu deck'],['joyas','Joyas ocultas'],['sin','Sin los de siempre'],['cambios','Subidas y bajadas'],['meses','Mes a mes'],['nuevos','Novedades'],['comp','Comparar'],['comu','Comunidades'],['podios','Podios'],['imagen','Imagen y video'],['fuentes','Fuentes']];
+var GRU={tend:{n:'Tendencias',v:['cambios','meses','nuevos']},arma:{n:'Arma tu deck',v:['arma','joyas','sin','anti'],s:{arma:'Mis piezas',joyas:'Joyas'}}},PEST=['meta','arma','comp','tend','podios','comu','imagen','fuentes'];
+var VISTAS=[['meta','Meta actual'],['arma','Arma tu deck'],['joyas','Joyas ocultas'],['sin','Sin los de siempre'],['anti','Anti meta'],['cambios','Subidas y bajadas'],['meses','Mes a mes'],['nuevos','Novedades'],['comp','Comparar'],['comu','Comunidades'],['podios','Podios'],['imagen','Imagen y video'],['fuentes','Fuentes']];
 // Dirección de la página. Se saca sola de la barra del navegador.
 var ENLACE=location.origin+location.pathname.replace(/index\.html$/,'');
 var COL=['--s1','--s2','--s3','--s4','--s5','--s6'];
@@ -316,7 +319,7 @@ var ORO=['#f2a600','#a9b4c0','#d08a4a','#8aa0bd'];
 // T: decks de todos los años. D: solo los del año elegido (AN). EV: torneos que llenan los filtros.
 var T=null,D=null,F={},ULT='',PRI='',MS=[],MST=[],ANS=[],AN='',EV=[],FU=[],CO={};
 var SIEM=['Shark Scale','Wizard Rod'];
-var S={mas:false,ult:{tend:'cambios',arma:'arma'},perJ:'todo',f3:'3g',jT:'combo',jN:'sin',no:SIEM.slice(),v:'meta',tipo:'blade',per:'90',zona:'',cta:'',tt:[],ser:'',pto:0,cPer:'t',cA:'',cB:'',sel:{},mis:{blade:[],ratchet:[],bit:[]},tP:'blade',qP:'',verP:false,cmpT:'blade',cmpA:'',cmpB:'',pA:null,pB:null,mes:'',iTop:'blade',iD:['su','ba','co','ct','bn','bt'],dis:0,ord:'n',nTipo:'pieza',nMin:3,pag:20,txt:'',qF:'',tope:15};
+var S={mas:false,ult:{tend:'cambios',arma:'arma'},perJ:'todo',f3:'3g',aC:'s',aT:'combo',jT:'combo',jN:'sin',no:SIEM.slice(),v:'meta',tipo:'blade',per:'90',zona:'',cta:'',tt:[],ser:'',pto:0,cPer:'t',cA:'',cB:'',sel:{},mis:{blade:[],ratchet:[],bit:[]},tP:'blade',qP:'',verP:false,cmpT:'blade',cmpA:'',cmpB:'',pA:null,pB:null,mes:'',iTop:'blade',iD:['su','ba','co','ct','bn','bt'],dis:0,ord:'n',nTipo:'pieza',nMin:3,pag:20,txt:'',qF:'',tope:15};
 
 /* ---------- Datos ---------- */
 function cargar(txt){
@@ -379,7 +382,7 @@ function contar(ds,tipo){var m=new Map();ds.forEach(function(d){d.k[tipo].forEac
 function orden(m){return Array.from(m.values()).sort(function(a,b){return(b.v||0)-(a.v||0)||(b.g||0)-(a.g||0)||b.n-a.n||b.t-a.t||(a.x<b.x?-1:1)})}
 function ordenT(m){return Array.from(m.values()).filter(function(o){return o.t}).sort(function(a,b){return b.vt-a.vt||b.gt-a.gt||b.t-a.t||b.v-a.v||b.n-a.n||(a.x<b.x?-1:1)})} // por títulos
 function campeones(ds){return ds.filter(function(d){return d.p===1})}
-function perK(){return S.v==='joyas'||S.v==='sin'?'perJ':'per'} // Joyas y Sin los de siempre parten con todo el año, porque necesitan más podios
+function perK(){return S.v==='joyas'||S.v==='sin'||S.v==='anti'?'perJ':'per'} // Joyas, Sin los de siempre y Anti meta parten con todo el año, porque necesitan más podios
 function periodo(){ // rango elegido y el rango anterior del mismo largo
   var per=S[perK()];
   if(per==='todo')return{a:PRI,b:ULT,n:'todo el año'+(ANS.length>1?' '+AN:'')};
@@ -457,11 +460,29 @@ function dibujaB(x){
 function avatar(x,t){return'<span class="foto bl"'+(t?' style="--t:'+t+'px"':'')+'>'+(AVA[x]||(AVA[x]=dibujaB(x)))+'</span>'}
 function pila(o){return'<span class="pila" role="img" aria-label="'+EST.map(function(e){return e[0]+' '+ps(pc(o.c[e[0]]||0,o.n))}).join(', ')+'">'+EST.map(function(e){return o.c[e[0]]?'<i style="--c:var('+e[1]+');flex:'+o.c[e[0]]+' 1 0"></i>':''}).join('')+'</span>'}
 function leyenda(o){return'<div class="leye">'+EST.map(function(e){return'<span><i class="pt" style="--c:var('+e[1]+')"></i>'+e[0]+(o?' <b class="num">'+ps(pc(o.c[e[0]]||0,o.n))+'</b>':'')+'</span>'}).join('')+'</div>'}
-function filasEst(o,r,tr,sin){ // r: estilo con que se compara; tr: cómo se llama; sin: no mostrar el combo ejemplo
+/* Combos de cada tipo. Van cerrados: se arman recién cuando alguien los toca, para no cargar ni llenar la página. */
+var CBF=[];
+function combosT(ds,t,fn){ // combos de un tipo, de más a menos usados
+  var m=new Map();ds.forEach(function(d){uni(d.b.filter(function(b){return b.ok&&tipoDe(b.bit)===t&&(!fn||fn(b))}).map(function(b){return b.combo})).forEach(function(x){suma(m,x,d)})});return orden(m);
+}
+function listaT(l,k){return'<ol class="cbs">'+l.slice(0,k).map(function(o,i){return'<li><button type="button" '+abre('combo',o.x)+'><span class="pos">'+(i+1)+'</span>'+img('combo',o.x,38)+'<span><b>'+esn(o.x)+'</b><small>'+pl(o.n,'podio','podios')+' · '+pl(o.t,'título','títulos')+'</small></span></button></li>'}).join('')+'</ol>'}
+function abreT(src,t,cm){ // src.bl: también se pueden ver por blade
+  var de=' de '+t.toLowerCase(),h=listaT(cm,7)+(cm.length>7?'<p class="suave chico">Son los 7 más usados, de '+cm.length+' combos'+de+' distintos.</p>':'');
+  if(!src.bl)return h;
+  var m=new Map(),g='pb'+CBF.length+t;src.ds.forEach(function(d){uni(d.b.filter(function(b){return tipoDe(b.bit)===t}).map(function(b){return b.blade})).forEach(function(x){suma(m,x,d)})});
+  return'<div class="seg" role="group" aria-label="Cómo ver los combos'+de+'"><button type="button" data-tb="0" aria-pressed="true">Los más usados</button><button type="button" data-tb="1" aria-pressed="false">Por blade</button></div><div>'+h+'</div><div hidden><p class="suave chico" style="margin-top:10px">Los 7 blades que más se usan con bits'+de+'. Toca uno para ver sus combos.</p>'+orden(m).slice(0,7).map(function(o){
+    var l=cm.filter(function(c){return partes(c.x).blade===o.x});
+    return'<details class="pb" name="'+g+'"><summary>'+foto(o.x,40)+'<span><b>'+esc(o.x)+'</b><small>'+pl(o.n,'podio','podios')+' con bits'+de+'</small></span></summary>'+(l.length?listaT(l,5):'<p class="suave chico">Sin combos completos.</p>')+'</details>'}).join('')+'</div>';
+}
+document.addEventListener('toggle',function(e){var d=e.target;if(d.open&&d.dataset&&d.dataset.cb&&!d.lastChild.innerHTML)d.lastChild.innerHTML=CBF[d.dataset.cb]()},true);
+function filasEst(o,r,tr,sin,src){ // r: estilo con que se compara; tr: cómo se llama; sin: no mostrar el combo ejemplo; src: decks de donde salen los combos de cada tipo
+  var gr='tp'+CBF.length;
   return'<ol class="est">'+EST.slice().sort(function(a,b){return(o.c[b[0]]||0)-(o.c[a[0]]||0)}).map(function(e){
     var v=pc(o.c[e[0]]||0,o.n),d=r&&r.n?Math.round(v)-Math.round(pc(r.c[e[0]]||0,r.n)):null;
-    var s=[d===null?'':d?(d>0?'+':'−')+Math.abs(d)+(Math.abs(d)===1?' punto':' puntos')+' que '+tr:'Igual que '+tr,!sin&&o.ej[e[0]]?'<button type="button" '+abre('combo',o.ej[e[0]])+'>Más visto: '+esn(o.ej[e[0]])+'</button>':''].filter(Boolean).join('<br>');
-    return'<li style="--c:var('+e[1]+')"><span class="n1"><span class="pt"></span>'+e[0]+'</span><span class="pista"><i style="width:'+v+'%"></i></span><span class="por num">'+ps(v)+'</span>'+(s?'<span class="sub">'+s+'</span>':'')+'</li>'}).join('')+'</ol>';
+    var cm=src?combosT(src.ds,e[0],src.fn):[],ab='';
+    if(cm.length>1){CBF.push(function(){return abreT(src,e[0],cm)});ab='<details class="cbt" name="'+gr+'" data-cb="'+(CBF.length-1)+'"><summary><span>Más visto: <b>'+esn(cm[0].x)+'</b></span></summary><div></div></details>'}
+    var s=[d===null?'':d?(d>0?'+':'−')+Math.abs(d)+(Math.abs(d)===1?' punto':' puntos')+' que '+tr:'Igual que '+tr,!sin&&!ab&&o.ej[e[0]]?'<button type="button" '+abre('combo',o.ej[e[0]])+'>Más visto: '+esn(o.ej[e[0]])+'</button>':''].filter(Boolean).join('<br>');
+    return'<li style="--c:var('+e[1]+')"><span class="n1"><span class="pt"></span>'+e[0]+'</span><span class="pista"><i style="width:'+v+'%"></i></span><span class="por num">'+ps(v)+'</span>'+(s?'<span class="sub">'+s+'</span>':'')+ab+'</li>'}).join('')+'</ol>';
 }
 function historial(M,x,tipo){ // mes a mes: cuánto se usó, títulos y con qué estilo
   var bl=tipo==='blader',fn=bl||tipo==='deck'?null:tipo==='combo'?function(b){return b.combo===x}:function(b){return b[tipo]===x},a=M[M.length-1],z=M[0];
@@ -496,7 +517,7 @@ function vMeta(){
   h+=reglas(A);
   h+=claves(A,P,p);
   var ea=estilo(beysDe(A)),ep=P.length>=20?estilo(beysDe(P)):null;
-  if(ea.n)h+='<div class="panel" style="margin-bottom:20px"><h3>Estilo de los combos'+(S.cta?' en '+esc(A[0].e.cn):S.zona?' en zona '+esc(S.zona):'')+'</h3><p class="suave chico" style="margin:4px 0 12px">Porcentaje de los beys en podio, en '+p.n+'. El estilo lo da el bit: el mismo blade puede ser de ataque o de estamina.</p>'+pila(ea)+filasEst(ea,ep,'en '+(p.pn||''))+'</div>';
+  if(ea.n)h+='<div class="panel" style="margin-bottom:20px"><h3>Combos por tipo'+(S.cta?' en '+esc(A[0].e.cn):S.zona?' en zona '+esc(S.zona):'')+'</h3><p class="suave chico" style="margin:4px 0 12px">Porcentaje de los beys en podio, en '+p.n+'. El tipo lo da el bit: el mismo blade puede ser de ataque o de estamina. Toca un combo para ver los más usados de su tipo.</p>'+pila(ea)+filasEst(ea,ep,'en '+(p.pn||''),false,{ds:A,bl:true})+'</div>';
   var mx=Math.max.apply(null,r.map(function(o){return o[k]}));
   h+='<div class="panel">'+(nP?'<p class="suave chico" style="margin-bottom:8px">La flecha compara con '+p.pn+'</p>':'')+'<ol class="rank">'+r.slice(0,S.tope).map(function(o,i){
     var v=pc(o[k],nA),a=ant.get(o.x),nv=!yaVisto(S.tipo,o.x,p.a,B);
@@ -753,7 +774,7 @@ function ficha(tipo,x,es){
     if(tipo!=='bit'&&tipo!=='deck'){
       var eX=estilo(beysDe(M,function(b){return tipo==='combo'?b.combo===x:b[tipo]===x}));
       if(tipo==='combo'){var be=partes(x)&&tipoDe(partes(x).bit);if(be)h+='<div class="panel"><h3>Combo de '+be.toLowerCase()+'</h3><p class="suave" style="margin-top:4px">Lo define su bit, '+esc(partes(x).bit)+'.</p></div>'}
-      else if(eX.n)h+='<div class="panel"><h3>Con qué estilo se juega</h3><p class="suave chico" style="margin:4px 0 12px">Según el bit que le ponen'+(tipo==='blade'&&tipoDe(x)?'. De fábrica el blade es de '+tipoDe(x).toLowerCase():'')+'.</p>'+pila(eX)+filasEst(eX,tipo==='blade'?estilo(beysDe(D)):null,'el promedio de todos')+'</div>';
+      else if(eX.n)h+='<div class="panel"><h3>Con qué estilo se juega</h3><p class="suave chico" style="margin:4px 0 12px">Según el bit que le ponen'+(tipo==='blade'&&tipoDe(x)?'. De fábrica el blade es de '+tipoDe(x).toLowerCase():'')+'.</p>'+pila(eX)+filasEst(eX,tipo==='blade'?estilo(beysDe(D)):null,'el promedio de todos',false,{ds:M,fn:function(b){return b[tipo]===x}})+'</div>';
     }
     h+=historial(M,x,tipo);
     h+='<div class="panel"><h3>Uso por mes</h3><div class="graf" id="g2" style="margin-top:12px"></div></div>';
@@ -762,7 +783,7 @@ function ficha(tipo,x,es){
   }
   if(bl){
     var eW=estilo(beysDe(M));
-    if(eW.n)h+='<div class="panel"><h3>Su estilo de juego</h3><p class="suave chico" style="margin:4px 0 12px">Según los bits de sus beys en podio.'+(estB(x)?' El bey dibujado de arriba es de '+estB(x).toLowerCase()+': de los estilos que usa más que el promedio, es el que más usa. La bestia sale de su apodo.':'')+'</p>'+pila(eW)+filasEst(eW,estilo(beysDe(D)),'el promedio de todos')+'</div>';
+    if(eW.n)h+='<div class="panel"><h3>Su estilo de juego</h3><p class="suave chico" style="margin:4px 0 12px">Según los bits de sus beys en podio.'+(estB(x)?' El bey dibujado de arriba es de '+estB(x).toLowerCase()+': de los estilos que usa más que el promedio, es el que más usa. La bestia sale de su apodo.':'')+'</p>'+pila(eW)+filasEst(eW,estilo(beysDe(D)),'el promedio de todos',false,{ds:M})+'</div>';
     h+=historial(M,x,tipo);
   }
   h+='<div class="dos" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px">';
@@ -973,7 +994,7 @@ function vComu(){
   h+='<div class="tts">'+Array.from(tt).sort(function(a,b){return b[1]-a[1]}).map(function(x){return'<span class="tt">'+esc(x[0])+': '+x[1]+'</span>'}).join('')+'</div></section>';
   if(B.length<20)h+=pocos(B.length);
   var eB=estilo(beysDe(B)),eR=estilo(beysDe(R));
-  if(eB.n)h+='<section class="sec"><div class="panel"><h3>Estilo de sus combos</h3><p class="suave chico" style="margin:4px 0 12px">Porcentaje de sus beys en podio, comparado con el resto de Chile. El estilo lo da el bit.</p>'+pila(eB)+filasEst(eB,eR,'el resto de Chile')+'</div></section>';
+  if(eB.n)h+='<section class="sec"><div class="panel"><h3>Estilo de sus combos</h3><p class="suave chico" style="margin:4px 0 12px">Porcentaje de sus beys en podio, comparado con el resto de Chile. El estilo lo da el bit.</p>'+pila(eB)+filasEst(eB,eR,'el resto de Chile',false,{ds:B,bl:true})+'</div></section>';
   h+='<section class="sec"><div class="dos">'+lista('Bladers con más podios',w.slice(0,6),'blader')+lista('Blades más usados',orden(contar(B,'blade')),'blade',B.length)+lista('Combos que más usan (podios)',orden(contar(B,'combo')),'combo')+lista('Combos que más ganan (títulos)',ordenT(contar(B,'combo')).map(function(o){return{x:o.x,n:o.t}}),'combo')+'</div></section>';
   if(R.length){
     var df=dif(R,B,'blade',3),mas_=df.filter(function(o){return o.r>=3&&o.nb>=2}).slice(0,6),men=df.filter(function(o){return o.r<=-3}).reverse().slice(0,6),mx=Math.max.apply(null,mas_.concat(men).map(function(o){return Math.abs(o.r)}).concat([1]));
@@ -1368,6 +1389,28 @@ function vSin(){
   return h;
 }
 
+/* ---------- Vista: anti meta ----------
+   No se sabe quién le ganó a quién en cada batalla, solo cómo quedó el podio. Un duelo es un deck con el rival y otro sin él en el mismo podio: se mira cuál quedó más arriba. */
+var AMIN={n:8,e:4,w:4,v:.05,f:20}; // mínimos: duelos, torneos, bladers y ventaja sobre lo normal; f: desde cuántos duelos es más firme
+function duelos(A,tipo,riv){
+  var ev=new Map(),m=new Map(),g=0,n=0;A.forEach(function(d){if(!ev.has(d.e))ev.set(d.e,[]);ev.get(d.e).push(d)});
+  ev.forEach(function(l){var R=l.filter(riv);l.forEach(function(a){if(riv(a))return;
+    var ks=tipo==='blade'?a.k.blade.filter(function(x){return SIEM.indexOf(x)<0}):uni(a.b.filter(function(b){return b.ok&&SIEM.indexOf(b.blade)<0}).map(function(b){return b.combo}));
+    R.forEach(function(b){if(a.p===b.p)return;var w=a.p<b.p?1:0;n++;g+=w;ks.forEach(function(x){var o=m.get(x);if(!o){o={x:x,g:0,n:0,e:new Set(),w:new Set()};m.set(x,o)}o.g+=w;o.n++;o.e.add(a.e);o.w.add(a.w)})})})});
+  var ba=n?g/n:0;
+  return{n:n,b:ba,l:Array.from(m.values()).map(function(o){o.s=(o.g+10*ba)/(o.n+10);return o}).filter(function(o){return o.n>=AMIN.n&&o.e.size>=AMIN.e&&o.w.size>=AMIN.w&&o.s>=ba+AMIN.v}).sort(function(a,b){return b.s-a.s||b.n-a.n||(a.x<b.x?-1:1)})}; // s: con pocos duelos se acerca a lo normal
+}
+function vAnti(){
+  var p=periodo(),pt=S.pto,A;S.pto=0;A=entre(base(true),p.a,p.b);S.pto=pt;A=A.filter(function(d){return d.b.length>2&&(S.tt.length||d.e.w===PESO.g)});cuenta(A);
+  var uno={s:SIEM[0],r:SIEM[1]}[S.aC],otro={s:SIEM[1],r:SIEM[0]}[S.aC],riv=function(d){return uno?lleva(d,uno):SIEM.some(function(x){return lleva(d,x)})},cb=S.aT==='combo',r=uno||SIEM.join(' o ');
+  var h='<section class="sec"><div class="tit"><div><h2>Anti meta</h2><p>'+(cb?'Combos':'Blades')+' que, en decks sin '+(uno||SIEM.join(' ni '))+', suelen quedar más arriba que los decks que '+(uno?'lo llevan':'llevan alguno de los dos')+'. En '+p.n+'.</p></div>'+seg('aT',[['combo','Combos'],['blade','Blades']],S.aT,'Qué mirar')+'</div><div class="fila2">'+seg('aC',[['s','Contra Shark'],['r','Contra Rod'],['d','Contra los dos']],S.aC,'Contra quién')+'</div>';
+  var Q=duelos(A,S.aT,riv),m=100*Q.b;
+  if(!Q.l.length)return h+vacio('Ninguno pasa el filtro con estos podios. Prueba con “Todo el año”, todo Chile'+(uno?'':' o contra uno solo')+'.')+'</section>';
+  h+='<div class="panel"><ol class="rank joy">'+Q.l.slice(0,S.tope).map(function(o,i){var v=pc(o.g,o.n);
+    return'<li><button type="button" '+abre(S.aT,o.x)+'><span class="pos">'+(i+1)+'</span>'+img(S.aT,o.x)+'<span><span class="n1">'+esn(o.x)+'</span> <span class="firme">'+(o.n>=AMIN.f?'Más firme':'Pocos duelos')+'</span><span class="chico suave" style="display:block">Quedó arriba en '+o.g+' de '+o.n+' duelos · '+o.e.size+' torneos · '+o.w.size+' bladers</span><span class="pista" style="display:block"><i style="width:'+v+'%"></i><u style="left:'+m+'%"></u></span></span><span class="por num">'+ps(v)+'<small>arriba</small></span></button></li>'}).join('')+'</ol>'+(Q.l.length>S.tope?'<button type="button" class="mas" data-mas="tope">Ver más ('+(Q.l.length-S.tope)+')</button>':'')+'</div>';
+  return h+'<p class="chico" style="margin:16px 0 0"><b>Son pistas, no pruebas:</b> quedar más arriba en el podio no significa que le ganó en la mesa.</p><details class="todos"><summary>Cómo se calcula</summary><div class="panel chico"><ul style="margin:0;padding-left:20px"><li>No sabemos quién le ganó a quién en cada batalla, solo cómo quedó el podio. Por eso contamos duelos: un deck con '+esc(r)+' y otro sin '+(uno?'él':'ninguno')+', en el mismo podio.</li><li>Si el deck sin '+(uno?esc(uno):'ellos')+' quedó más arriba, es un duelo a favor de sus combos.</li><li>La raya en cada barra es lo normal: esos decks quedan arriba el '+ps(m)+' de las veces, en '+Q.n+' duelos.</li><li>Salen los que superan lo normal, con '+AMIN.n+' duelos, '+AMIN.e+' torneos y '+AMIN.w+' bladers distintos o más. El orden da menos peso a los que tienen pocos duelos.</li>'+(otro?'<li>Esos decks sí pueden llevar '+esc(otro)+'. Para dejar fuera a los dos, elige “Contra los dos”.</li>':'')+'<li>En el resultado también influyen los otros beys del deck y el jugador.</li><li>'+(S.tt.length?'Con los tipos de torneo que elegiste en los filtros.':'Solo torneos Estándar 3G, con los 3 beys publicados.')+'</li></ul></div></details></section>';
+}
+
 /* ---------- Compartir ---------- */
 function enlace(){
   var p=[],q=function(k,v){if(v)p.push(k+'='+encodeURIComponent(v).replace(/[~()'!*]/g,function(c){return'%'+c.charCodeAt(0).toString(16).toUpperCase()}))};
@@ -1376,7 +1419,7 @@ function enlace(){
   if(S.v==='cambios'&&S.cPer!=='t'){q('comp',S.cPer);if(S.cPer==='x'){q('desde',S.cA);q('hasta',S.cB)}}
   if(S.v==='comp'){q('ct',S.cmpT);var pt=function(p){return p?[p.b,p.a,p.r,p.t].join('~'):''},cb=S.cmpT==='combo';q('uno',cb?pt(S.pA):S.cmpA);q('dos',cb?pt(S.pB):S.cmpB)}
   if(S.v==='imagen'){q('mes',S.mes);if(S.iTop!=='blade')q('arriba',S.iTop);if(S.iD.join()!==BASE.join())q('datos',S.iD.join('-'));if(S.dis)q('color',DIS[S.dis].n)}if(S.v==='podios')q('texto',S.txt);if(S.v==='fuentes')q('texto',S.qF);
-  if(pk==='perJ'&&S.f3!=='3g')q('formato','todos');if(S.v==='joyas'){if(S.jT!=='combo')q('joya',S.jT);if(S.jN!=='sin')q('blades','todos')}if(S.v==='sin'&&S.no.join()!==SIEM.join())q('sin',S.no.join('~')||'nada');
+  if(pk==='perJ'&&S.f3!=='3g')q('formato','todos');if(S.v==='joyas'){if(S.jT!=='combo')q('joya',S.jT);if(S.jN!=='sin')q('blades','todos')}if(S.v==='anti'){q('contra',{s:'shark',r:'rod',d:'dos'}[S.aC]);if(S.aT!=='combo')q('joya','blade')}if(S.v==='sin'&&S.no.join()!==SIEM.join())q('sin',S.no.join('~')||'nada');
   return ENLACE+'?'+p.join('&');
 }
 function aplica(p){ // deja la página como venía en el enlace; ignora lo que no conoce
@@ -1384,7 +1427,7 @@ function aplica(p){ // deja la página como venía en el enlace; ignora lo que n
   if(en(ANS,p.ano))ponAno(p.ano);
   if(VISTAS.some(function(v){return v[0]===p.ver}))S.v=p.ver;
   if(/^(30|90|todo)$/.test(p.per)||en(MS,p.per))S[perK()]=p.per;
-  if(p.formato==='todos')S.f3='todo';if(p.joya==='blade')S.jT='blade';if(p.blades==='todos')S.jN='con';if(p.sin)S.no=uni(p.sin.split('~')).filter(function(x){return T.some(function(d){return d.k.blade.indexOf(x)>=0})});
+  if(p.formato==='todos')S.f3='todo';if(p.joya==='blade')S[p.ver==='anti'?'aT':'jT']='blade';S.aC={shark:'s',rod:'r',dos:'d'}[p.contra]||S.aC;if(p.blades==='todos')S.jN='con';if(p.sin)S.no=uni(p.sin.split('~')).filter(function(x){return T.some(function(d){return d.k.blade.indexOf(x)>=0})});
   if(en(zonas(),p.zona))S.zona=p.zona;
   if(EV.some(function(e){return e.c===p.com&&(!S.zona||e.z===S.zona)}))S.cta=p.com;
   if(p.tipos)S.tt=p.tipos.split('~').filter(function(k){return EV.some(function(e){return claveT(e)===k})});
@@ -1427,7 +1470,7 @@ function elige(i){var o=res[i];if(!o)return;$('#sug').hidden=true;$('#q').setAtt
 /* ---------- Armado y eventos ---------- */
 function cuenta(ds){$('#cuenta').innerHTML=pl(ds.length,'deck','decks')+'<span class="en-d"> en '+pl(uni(ds.map(function(d){return d.e})).length,'torneo','torneos')+'</span>'}
 function masF(){ // los filtros menos usados van guardados; el botón dice cuántos hay puestos
-  var n=(S.tt.length?1:0)+(S.ser?1:0)+(S.pto&&S.v!=='joyas'?1:0),b=$('#bMas');
+  var n=(S.tt.length?1:0)+(S.ser?1:0)+(S.pto&&S.v!=='joyas'&&S.v!=='anti'?1:0),b=$('#bMas');
   // En el celular también se guardan Zona y Comunidad, y el botón dice Filtros
   var m=(S.v==='fuentes'?0:n)+(S.zona?1:0)+(S.cta?1:0),c=function(q){return q?' ('+q+')':''};
   b.innerHTML='<span class="en-d">'+(S.mas?'Menos filtros':'Más filtros')+c(n)+'</span><span class="en-m">'+(S.mas?'Cerrar':'Filtros')+c(m)+'</span>';b.setAttribute('aria-expanded',S.mas);
@@ -1439,8 +1482,9 @@ function pinta(sube){
   var gr=Object.keys(GRU).filter(function(k){return GRU[k].v.indexOf(S.v)>=0})[0],G=GRU[gr],nomV=function(k){return VISTAS.filter(function(v){return v[0]===k})[0][1]};if(gr)S.ult[gr]=S.v;
   $('#pest').innerHTML=PEST.map(function(k){var t=GRU[k],c=k==='imagen'?'sec2 pri2':k==='fuentes'?'sec2':'';return'<button type="button" role="tab" data-ir="'+(t?S.ult[k]:k)+'" aria-selected="'+(t?k===gr:k===S.v)+'"'+(c?' class="'+c+'"':'')+'>'+(t?t.n:nomV(k))+'</button>'}).join('');
   var ac=$('#pest [aria-selected=true]');$('#pest').scrollLeft=ac.offsetLeft-$('#pest').offsetLeft-40;
-  var conPer=S.v==='meta'||S.v==='podios'||gr==='arma';$('#fPer').value=S[perK()];$('#fPto').closest('label').hidden=S.v==='joyas';$('#fPer').closest('label').hidden=!conPer;$('#filtros').classList.toggle('fu',S.v==='fuentes');masF();
-  $('#vista').innerHTML=(gr?'<div class="seg subn" role="group" aria-label="'+G.n+'">'+G.v.map(function(k){return'<button type="button" data-ir="'+k+'" aria-pressed="'+(k===S.v)+'">'+(G.s&&G.s[k]||nomV(k))+'</button>'}).join('')+'</div>':'')+{meta:vMeta,cambios:vCambios,meses:vMeses,nuevos:vNuevos,podios:vPodios,arma:vArma,comp:vComp,comu:vComu,imagen:vImagen,fuentes:vFuentes,joyas:vJoyas,sin:vSin}[S.v]();
+  var conPer=S.v==='meta'||S.v==='podios'||gr==='arma';$('#fPer').value=S[perK()];$('#fPto').closest('label').hidden=S.v==='joyas'||S.v==='anti';$('#fPer').closest('label').hidden=!conPer;$('#filtros').classList.toggle('fu',S.v==='fuentes');masF();
+  $('#vista').innerHTML=(gr?'<div class="seg subn" role="group" aria-label="'+G.n+'">'+G.v.map(function(k){return'<button type="button" data-ir="'+k+'" aria-pressed="'+(k===S.v)+'">'+(G.s&&G.s[k]||nomV(k))+'</button>'}).join('')+'</div>':'')+{meta:vMeta,cambios:vCambios,meses:vMeses,nuevos:vNuevos,podios:vPodios,arma:vArma,comp:vComp,comu:vComu,imagen:vImagen,fuentes:vFuentes,joyas:vJoyas,sin:vSin,anti:vAnti}[S.v]();
+  var sn=$('.subn'),sa=sn&&$('[aria-pressed=true]',sn);if(sa)sn.scrollLeft=sa.offsetLeft-sn.offsetLeft-40;
   if(sube)window.scrollTo(0,0);
 }
 var ZON=['Norte','Centro','Metropolitana','Biobío','Sur']; // de norte a sur
@@ -1534,6 +1578,7 @@ document.addEventListener('click',function(e){
   if(t.id==='vGo')return creaVideo();
   if(t.id==='vQui'){audioV=null;$('#vNom').innerHTML='';return}
   if(t.id==='vCop'){var vt=$('#vTxt'),va=function(){vt.focus();vt.select();var o=false;try{o=document.execCommand('copy')}catch(e){}t.textContent=o?'¡Copiado!':'Cópialo a mano'};try{navigator.clipboard.writeText(vt.value).then(function(){t.textContent='¡Copiado!'},va)}catch(e){va()}return}
+  if(b=t.closest('[data-tb]')){var tg=b.parentNode;tg.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-pressed',q===b)});tg.nextElementSibling.hidden=b.dataset.tb==='1';tg.nextElementSibling.nextElementSibling.hidden=b.dataset.tb!=='1';return}
   if(b=t.closest('[data-pone]')){S[b.dataset.pone]=dePartes(partes(b.dataset.x));return pinta()}
   if(t.id==='shc')return copia();
   if(t.id==='shx'||t.id==='sh'){$('#sh').close();return}
