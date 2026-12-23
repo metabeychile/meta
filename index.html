@@ -687,8 +687,22 @@ function datosBl(x,M){
 var LMIN={contra:3,shark:4,rod:5,fiel:5,fielP:.8,col:10,via:6,mes:8};
 function lleva(d,x){return d.k.blade.indexOf(x)>=0}
 function sharkEst(d){return d.b.some(function(b){return b.blade==='Shark Scale'&&(b.bit==='?'||tipoDe(b.bit)==='Estamina')})} // un Shark de estamina hace el trabajo de Rod
+/* Rey de la basura: campeón en 3G normal con los 3 beys fuera del top 10 nacional de ese momento (los 90 días antes del torneo).
+   Como mira el top de la fecha, una victoria que ya contó no se pierde aunque después cambie el meta. Suma todos los años y sube de nivel. */
+var NIV=[{v:1,n:'bronce',c:'#d9925a'},{v:2,n:'plata',c:'#c9d2dc'},{v:3,n:'oro',c:'#f7b500'},{v:5,n:'arcoíris',c:'linear-gradient(135deg,#35e07c,#f7ea27 45%,#ff4fc3)'}],TOPF={};
+function topF(f){ // los 10 blades más usados del país en los 90 días antes de una fecha; nada si hay muy pocos decks
+  if(TOPF[f]===undefined){var l=entre(T,mas(f,-90),mas(f,-1));TOPF[f]=l.length<50?null:orden(contar(l,'blade')).slice(0,10).map(function(o){return o.x})}
+  return TOPF[f];
+}
+function basura(w){return T.filter(function(d){if(d.w!==w||d.p!==1||d.e.w!==PESO.g||d.b.length<3||d.e.f.slice(0,4)>AN)return false;var t=topF(d.e.f);return!!t&&!d.k.blade.some(function(x){return t.indexOf(x)>=0})})}
+function rey(M){
+  var l=basura(M[0].w),n=l.length;if(!n)return'';
+  var i=NIV.filter(function(q){return n>=q.v}).length-1,s=NIV[i+1],d=l[0];
+  return{t:'Nivel '+NIV[i].n+': salió campeón '+(n===1?'una vez':n+' veces')+' con sus 3 beys fuera del top 10 nacional. '+(n===1?'Fue':'La última fue')+' en '+d.e.n+' ('+fch(d.e.f)+'), con '+d.k.blade.slice(0,-1).join(', ')+' y '+d.k.blade[d.k.blade.length-1]+'.'+(s?' Con '+s.v+' victorias sube a '+s.n+'.':''),c:NIV[i].c,n:n};
+}
 function mitad(A,min,fn,t){var n=A.filter(fn).length;return n>=min&&2*n>=A.length?n+' de sus '+A.length+' podios en 3G fueron '+t+'.':''}
 var LOGROS=[
+  {n:'Rey de la basura',s:['REY DE LA','BASURA'],c:NIV[0].c,i:1,r:'Salir campeón en 3G con los 3 beys fuera de los 10 blades más usados del país en los 90 días anteriores. Sube de nivel al repetirlo: '+NIV.map(function(q){return q.n+' con '+q.v}).join(', ').replace(/, ([^,]*)$/,' y $1')+'. Este no se pierde ni parte de cero cada año',f:rey},
   {n:'Contra el meta',s:['CONTRA','EL META'],c:'#f7ea27',r:LMIN.contra+' o más podios sin Shark Scale ni Wizard Rod, y al menos la mitad de los suyos',f:function(M,A){return mitad(A,LMIN.contra,function(d){return!lleva(d,'Shark Scale')&&!lleva(d,'Wizard Rod')},'sin Shark Scale ni Wizard Rod')}},
   {n:'Anti Shark',s:['ANTI','SHARK'],c:'#ff4fc3',r:LMIN.shark+' o más podios sin Shark Scale, y al menos la mitad de los suyos',f:function(M,A){return mitad(A,LMIN.shark,function(d){return!lleva(d,'Shark Scale')},'sin Shark Scale')}},
   {n:'Anti Rod',s:['ANTI','ROD'],c:'#ff4fc3',r:LMIN.rod+' o más podios sin Wizard Rod, y al menos la mitad de los suyos. No cuentan los decks que lo cambian por un Shark Scale de estamina',f:function(M,A){return mitad(A,LMIN.rod,function(d){return!lleva(d,'Wizard Rod')&&!sharkEst(d)},'sin Wizard Rod ni un Shark Scale de estamina en su lugar')}},
@@ -698,7 +712,7 @@ var LOGROS=[
   {n:'Siempre presente',s:['SIEMPRE','PRESENTE'],c:'#35e07c',r:'Podio en '+LMIN.mes+' meses distintos del año o más, en cualquier formato',f:function(M){var n=uni(M.map(function(d){return d.e.m})).length;return n>=LMIN.mes?'Hizo podio en '+n+' meses distintos del año.':''}}];
 function logros(M){
   var A=M.filter(function(d){return d.e.w===PESO.g&&d.b.length>2});
-  return LOGROS.map(function(g){return{g:g,t:g.f(M,A)}}).filter(function(q){return q.t});
+  return LOGROS.map(function(g){var t=g.f(M,A);return t&&t.t?{g:g,t:t.t,c:t.c,n:t.n}:{g:g,t:t,c:g.c}}).filter(function(q){return q.t});
 }
 var CUL={};
 function cuantosL(){ // cuántos bladers tienen cada logro en el año elegido
@@ -707,18 +721,20 @@ function cuantosL(){ // cuántos bladers tienen cada logro en el año elegido
   m.forEach(function(M){logros(M).forEach(function(q){c[q.g.n]=(c[q.g.n]||0)+1})});
   return CUL[AN]=c;
 }
-function filaL(g,t){return'<li><span class="sello" style="--c:'+g.c+'" aria-hidden="true">★</span><p><b>'+g.n+'</b><br>'+esn(t)+'</p></li>'}
+var CORONA='M-30 14L-36 -16L-17 -3L0 -26L17 -3L36 -16L30 14Z';
+function filaL(g,t,q){return'<li><span class="sello" style="--c:'+(q?q.c:g.c)+'" aria-hidden="true">'+(g.i?'<svg viewBox="-40 -30 80 50" width="24" height="15"><path d="'+CORONA+'" fill="#15131a"/></svg>':'★')+'</span><p><b>'+g.n+(q&&q.n>1?' ×'+q.n:'')+'</b><br>'+esn(t)+'</p></li>'}
 function vLogros(b){
   var c=cuantosL();
-  return'<div class="panel"><h3>'+(b.lo.length?'Sus logros':'Logros')+'</h3>'+(b.lo.length?'<ul class="logros">'+b.lo.map(function(q){return filaL(q.g,q.t)}).join('')+'</ul>':'<p class="suave" style="margin-top:4px">Todavía no tiene ninguno'+(ANS.length>1?' en '+b.a:'')+'.</p>')
-    +'<details class="todos"><summary>Cómo se gana cada logro</summary><ul class="logros">'+LOGROS.map(function(g){return filaL(g,g.r+'. '+(c[g.n]?(c[g.n]===1?'Lo tiene ':'Lo tienen ')+pl(c[g.n],'blader','bladers')+'.':'Nadie lo tiene todavía.'))}).join('')+'</ul><p class="suave chico" style="margin-top:12px">Los logros de piezas cuentan solo torneos 3G sin reglas especiales, con los 3 beys publicados. Se calculan solos con los podios del año, así que se pueden ganar o perder.</p></details></div>';
+  return'<div class="panel"><h3>'+(b.lo.length?'Sus logros':'Logros')+'</h3>'+(b.lo.length?'<ul class="logros">'+b.lo.map(function(q){return filaL(q.g,q.t,q)}).join('')+'</ul>':'<p class="suave" style="margin-top:4px">Todavía no tiene ninguno'+(ANS.length>1?' en '+b.a:'')+'.</p>')
+    +'<details class="todos"><summary>Cómo se gana cada logro</summary><ul class="logros">'+LOGROS.map(function(g){return filaL(g,g.r+'. '+(c[g.n]?(c[g.n]===1?'Lo tiene ':'Lo tienen ')+pl(c[g.n],'blader','bladers')+'.':'Nadie lo tiene todavía.'))}).join('')+'</ul><p class="suave chico" style="margin-top:12px">Los logros de piezas cuentan solo torneos 3G sin reglas especiales, con los 3 beys publicados. Se calculan solos con los podios del año, así que se pueden ganar o perder. Rey de la basura es el único que se guarda para siempre.</p></details></div>';
 }
 function pintaSello(g,q,x,y,k,giro){ // sello dentado con estrella y una o dos líneas
   var i,r,a,s=q.g.s,f=function(t,z){do{g.font='italic 800 '+z+'px "Barlow Condensed","Arial Narrow",sans-serif'}while(g.measureText(t).width>132&&--z>16)};
-  g.save();g.translate(x,y);g.rotate(giro);g.scale(k,k);g.fillStyle=q.g.c;g.beginPath();for(i=0;i<48;i++){r=i%2?94:104;a=i*Math.PI/24;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.fill();
+  g.save();g.translate(x,y);g.rotate(giro);g.scale(k,k);g.fillStyle=q.c;if(/^linear/.test(q.c)){var gr=g.createLinearGradient(-80,-80,80,80);gr.addColorStop(0,'#35e07c');gr.addColorStop(.45,'#f7ea27');gr.addColorStop(1,'#ff4fc3');g.fillStyle=gr}g.beginPath();for(i=0;i<48;i++){r=i%2?94:104;a=i*Math.PI/24;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.fill();
   g.strokeStyle=g.fillStyle='#15131a';g.lineWidth=3;g.beginPath();g.arc(0,0,84,0,7);g.stroke();
-  g.beginPath();for(i=0;i<10;i++){r=i%2?11:27;a=i*Math.PI/5-Math.PI/2;g.lineTo(r*Math.cos(a),-42+r*Math.sin(a))}g.closePath();g.fill();
+  g.beginPath();if(q.g.i)[[-30,14],[-36,-16],[-17,-3],[0,-26],[17,-3],[36,-16],[30,14]].forEach(function(z){g.lineTo(z[0]*.92,-38+z[1]*.92)});else for(i=0;i<10;i++){r=i%2?11:27;a=i*Math.PI/5-Math.PI/2;g.lineTo(r*Math.cos(a),-42+r*Math.sin(a))}g.closePath();g.fill();
   g.textAlign='center';if(s.length>1){f(s[0],42);g.fillText(s[0],0,20);f(s[1],37);g.fillText(s[1],0,53)}else{f(s[0],46);g.fillText(s[0],0,32)}
+  if(q.n>1){g.beginPath();g.arc(84,76,29,0,7);g.fill();g.fillStyle='#fff';f('×'+q.n,36);g.fillText('×'+q.n,83,88)} // cuántas veces lo logró
   g.restore();
 }
 function enIns(b){return b.n===1?'en su único podio':'en '+b.ins.n+' de sus '+b.n+' podios'}
