@@ -224,7 +224,9 @@ details.todos summary{cursor:pointer;font-weight:600;color:var(--acento);padding
 #sh{height:fit-content;max-height:92vh;margin:auto;width:min(520px,calc(100vw - 28px));border-radius:16px;padding:20px;background:var(--sup)}#sh .txt{width:100%;margin:16px 0;height:44px}#sh .herr{margin:0}
 /* Tarjeta de blader */
 .tjs{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}.tjs img,.tjs .hueco{width:100%;height:auto;aspect-ratio:4/5;border-radius:16px;display:block}.tjs .hueco{background:var(--barra-f);display:grid;place-items:center;color:var(--tinta2)}
-.tjs h3{margin-bottom:8px}.tjs ul{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:8px;font-size:14px}.tjs li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}.tjs li i{height:8px;border-radius:4px;background:var(--c);margin-top:6px}.tjs .herr{margin:0}.logros{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px 24px;font-size:14px}.logros li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}.logros .sello{width:40px;height:40px;border-radius:50%;background:var(--c);color:#15131a;display:grid;place-items:center;font-size:20px;line-height:1}
+.tjs h3{margin-bottom:8px}.tjs ul{list-style:none;margin:12px 0 16px;padding:0;display:grid;gap:8px;font-size:14px}.tjs li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}.tjs li i{height:8px;border-radius:4px;background:var(--c);margin-top:6px}.tjs .herr{margin:0}.logros{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px 24px;font-size:14px}.logros li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}.sello{width:40px;height:40px;border-radius:50%;background:var(--c);color:#15131a;display:grid;place-items:center;font-size:20px;line-height:1;flex:none}.sello i{font:italic 800 19px "Barlow Condensed",sans-serif}
+.tjs:has(details[open]){align-items:start}
+.chs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chs button{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--eje);background:var(--sup);border-radius:10px;padding:4px 12px 4px 8px;font-weight:600;font-size:14px;color:var(--tinta)}.chs button[aria-pressed=true]{border-color:var(--acento);box-shadow:inset 0 0 0 1px var(--acento)}.chs button:disabled{opacity:.45;cursor:default}.chs .num{min-width:14px;text-align:center;color:var(--acento)}.chs .sello{width:28px;height:28px;font-size:15px}.chs .sello svg{width:20px;height:13px}.chs .sello i{font-size:14px}
 /* Elegir de una lista con buscador */
 .elb{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:1px solid var(--eje);border-radius:10px;background:var(--sup2);color:var(--tinta);font-weight:600;padding:6px 12px;text-align:left}.elb:hover{border-color:var(--acento)}.elb>span:last-of-type{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.2}.elb::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 .vs .lado .elb{border-bottom:4px solid var(--c)}.vs .lado .elb>span{text-align:center}.armc .elb{font-size:14px;font-weight:600;padding:4px 12px}
@@ -678,20 +680,20 @@ function datosBl(x,M){
   M.forEach(function(d){var o=m[+d.e.m.slice(5,7)-1];o.n++;if(d.p===1)o.t++});
   // Insignia: el que usa más que el resto, no el que más usa. Si solo lleva a los de siempre, va el más usado.
   var l=Array.from(mio.values()).map(function(o){return{x:o.x,n:o.n,d:o.n/M.length-tot.get(o.x).n/D.length}}),s=l.filter(function(o){return SIEM.indexOf(o.x)<0});
-  var ins=(s.length?s:l).sort(function(a,b){return b.d-a.d||b.n-a.n||(a.x<b.x?-1:1)})[0],z=cu(function(d){return d.e.z});
-  return{x:x,n:M.length,t:campeones(M).length,c:uni(M.map(function(d){return d.e.c})).length,z:z.length>1?z.slice(0,-1).join(', ')+' y '+z[z.length-1]:z[0],ins:ins,lo:logros(M),m:m,a:AN};
+  var ins=(s.length?s:l).sort(function(a,b){return b.d-a.d||b.n-a.n||(a.x<b.x?-1:1)})[0],z=cu(function(d){return d.e.z}),lo=misL(M);
+  return{x:x,n:M.length,t:campeones(M).length,c:uni(M.map(function(d){return d.e.c})).length,z:z.length>1?z.slice(0,-1).join(', ')+' y '+z[z.length-1]:z[0],ins:ins,lo:lo,sel:lo.map(function(q,i){return i}).slice(0,4),m:m,a:AN};
 }
-/* Logros de la tarjeta, del más raro al más común. Los de piezas miran solo 3G normal con los 3 beys publicados, donde todo está permitido.
+/* Logros de la tarjeta. Los de piezas miran solo 3G normal con los 3 beys publicados, donde todo está permitido.
    Los "anti" piden una cantidad mínima y que sean al menos la mitad de sus podios, para que no baste con una vez.
-   s: texto del sello; c: color; r: regla; f: recibe todos sus podios (M) y los de 3G con deck completo (A), y devuelve la explicación o nada. */
+   Los que se pueden repetir suben de nivel; el resto lleva un color según cuántos lo tienen (colorL). En la tarjeta van primero los más raros.
+   s: texto del sello; i: dibujo; tx: texto en vez de dibujo; v: cantidad para cada nivel; r: regla; f: recibe todos sus podios (M) y los de 3G con deck completo (A), y devuelve la explicación o nada. */
 var LMIN={contra:3,shark:4,rod:5,fiel:5,fielP:.8,col:10,via:6,mes:8};
 function lleva(d,x){return d.k.blade.indexOf(x)>=0}
 function sharkEst(d){return d.b.some(function(b){return b.blade==='Shark Scale'&&(b.bit==='?'||tipoDe(b.bit)==='Estamina')})} // un Shark de estamina hace el trabajo de Rod
 /* Rey de la basura: campeón en 3G normal con al menos 1 bey fuera del top 14 nacional de ese momento (los 90 días antes del torneo).
    Un blade recién lanzado tampoco es basura: cuenta recién 30 días después de su salida.
    Como mira el top de la fecha, una victoria que ya contó no se pierde aunque después cambie el meta. Suma todos los años y sube de nivel. */
-// p: en qué lugar de la tarjeta va cada nivel; el bronce es común y va al final, el oro va primero
-var NIV=[{v:1,n:'bronce',p:99,c:'#d9925a'},{v:2,n:'plata',p:3.5,c:'#c9d2dc'},{v:3,n:'oro',p:-1,c:'#f7b500'},{v:5,n:'arcoíris',p:-1,c:'linear-gradient(135deg,#35e07c,#f7ea27 45%,#ff4fc3)'}],TOPF={},TOPN=14,EDAD=30;
+var NIV=[{n:'bronce',c:'#d9925a'},{n:'plata',c:'#c9d2dc'},{n:'oro',c:'#f7b500'},{n:'arcoíris',c:'linear-gradient(135deg,#35e07c,#f7ea27 45%,#ff4fc3)'}],TOPF={},TOPN=14,EDAD=30;
 /* Salidas: la primera fecha oficial, de Takara Tomy o Hasbro, según beyblade.fandom.com (revisado el 23/12/2026). Solo hacen falta las de octubre de 2025 en adelante; '' es más antiguo.
    SALCX es por main blade: Dran Rage y Wolf Rage salen con la fecha de Rage. Un blade que no esté aquí y llegue al podio después de SALREV cuenta como nuevo desde su primer podio. */
 var SALREV='2026-12-23',PRIB=null,SAL={'Clock Mirage':'2025-10-11','Hover Wyvern':'2025-10-24','Meteor Dragoon':'2025-12-27','Mummy Curse':'2025-12-27','Dragoon Storm':'2025-12-27','Orochi Cluster':'2026-01-21','Storm Spriggan':'2026-03-28','Bullet Griffon':'2026-04-25','Heavens Ring':'2026-05-12','Bison Valor':'2026-05-12','Dran Strike':'2026-05-16','Glory Valkyrie':'2026-07-11','Storm Pegasis':'2026-07-11','Hells Nether':'2026-08-08','Suppress Superion':'2026-08-11','Luster Dragoon':'2026-10-10','Vanish Lucifer':'2026-12-26'},
@@ -713,67 +715,124 @@ function topF(f,n){ // los 14 blades más usados del país en los n días antes 
 // Fuera del top de 90 días y también del de 30: un blade que recién se puso de moda todavía no se nota en el de 90
 function fueraT(d){var t=topF(d.e.f,90),u=topF(d.e.f,30)||[];return t?d.k.blade.filter(function(x){return t.indexOf(x)<0&&u.indexOf(x)<0&&!esNuevo(x,d.e.f)}):[]}
 function basura(w){return T.filter(function(d){return d.w===w&&d.p===1&&d.e.w===PESO.g&&d.b.length>2&&d.e.f.slice(0,4)<=AN&&fueraT(d).length>0})}
+var NV={rey:[1,2,3,5],racha:[4,5,6,8],todo:[3,4,5,6],caza:[2,3,4,6],crea:[2,3,4,6],casi:[3,4,5,7]},GIG=5,SEG=5; // GIG: títulos de un gigante; SEG: cuántos otros tienen que usar el combo
+function conN(n,v,txt,un){ // logro con nivel: v es cuánto pide cada nivel y un, qué se cuenta
+  if(n<v[0])return'';
+  var i=v.filter(function(q){return n>=q}).length-1;
+  return{t:'Nivel '+NIV[i].n+': '+txt+(v[i+1]?' Con '+v[i+1]+' '+un+' sube a '+NIV[i+1].n+'.':' Es el nivel más alto.'),c:NIV[i].c,n:n,v:i};
+}
+function yy(l){return l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0]||''}
+function racha(M){ // si el mismo día ganó un torneo y otro no, el que no ganó corta la racha
+  var m=0,c=0;M.slice().sort(function(a,b){return a.e.f<b.e.f?-1:a.e.f>b.e.f?1:(a.p===1)-(b.p===1)}).forEach(function(d){c=d.p===1?c+1:0;m=Math.max(m,c)});
+  return conN(m,NV.racha,'salió 1er lugar en '+m+' podios seguidos.','seguidos');
+}
+function todoT(M){var l=uni(campeones(M).map(function(d){return d.e.t}));return conN(l.length,NV.todo,'fue campeón en '+l.length+' formatos distintos: '+yy(l)+'.','formatos')}
+var GAN={};
+function delAnio(){ // títulos de cada blader y decks de cada torneo, en el año elegido
+  if(GAN[AN])return GAN[AN];
+  var t=new Map(),e=new Map();D.forEach(function(d){if(d.p===1)t.set(d.w,(t.get(d.w)||0)+1);if(!e.has(d.e))e.set(d.e,[]);e.get(d.e).push(d)});
+  return GAN[AN]={t:t,e:e};
+}
+function caza(M){
+  var g=delAnio(),r=[],l=campeones(M).filter(function(d){var q=g.e.get(d.e).filter(function(o){return o.w!==d.w&&(g.t.get(o.w)||0)>=GIG}).map(function(o){return o.w});r=r.concat(q);return q.length});
+  return conN(l.length,NV.caza,'ganó '+l.length+' torneos con un gigante en el mismo podio: '+yy(uni(r))+'.','victorias');
+}
+var CREA=null;
+function crea(M){ // combos que alguien llevó al podio antes que nadie y que después usaron otros. El primer mes de datos no cuenta: ahí todo parece nuevo
+  if(!CREA){
+    CREA=new Map();var m=new Map();T.forEach(function(d){d.k.combo.forEach(function(x){var o=m.get(x);if(!o){o={x:x,f:d.e.f,w:[],t:new Set()};m.set(x,o)}if(d.e.f<o.f){o.f=d.e.f;o.w=[]}if(d.e.f===o.f)o.w.push(d.w);o.t.add(d.w)})});
+    m.forEach(function(o){if(o.f.slice(0,7)>MST[0]&&o.t.size>SEG)uni(o.w).forEach(function(w){if(!CREA.has(w))CREA.set(w,[]);CREA.get(w).push(o)})});
+  }
+  var l=(CREA.get(M[0].w)||[]).filter(function(o){return o.f.slice(0,4)===AN}).sort(function(a,b){return b.t.size-a.t.size});
+  return conN(l.length,NV.crea,'llevó antes que nadie al podio '+l.length+' combos que después usaron otros: '+yy(l.map(function(o){return o.x+' ('+(o.t.size-1)+' bladers más)'}))+'.','combos');
+}
+function casi(M){var n=M.filter(function(d){return d.p===2}).length;return campeones(M).length?'':conN(n,NV.casi,'quedó 2.º '+n+' veces y todavía no gana un título.','segundos lugares')}
 function rey(M){
   var l=basura(M[0].w),n=l.length;if(!n)return'';
-  var i=NIV.filter(function(q){return n>=q.v}).length-1,s=NIV[i+1],d=l[0],fu=fueraT(d);
-  return{t:'Nivel '+NIV[i].n+': salió campeón '+(n===1?'una vez':n+' veces')+' con al menos un bey fuera del top '+TOPN+' nacional. '+(n===1?'Fue':'La última fue')+' en '+d.e.n+' ('+fch(d.e.f)+'), con '+(fu.length>1?fu.slice(0,-1).join(', ')+' y ':'')+fu[fu.length-1]+(fu.length>2?', los tres de su deck':'')+'.'+(s?' Con '+s.v+' victorias sube a '+s.n+'.':''),c:NIV[i].c,n:n,p:NIV[i].p,v:NIV[i].n};
+  var d=l[0],fu=fueraT(d);
+  return conN(n,NV.rey,'salió campeón '+(n===1?'una vez':n+' veces')+' con al menos un bey fuera del top '+TOPN+' nacional. '+(n===1?'Fue':'La última fue')+' en '+d.e.n+' ('+fch(d.e.f)+'), con '+yy(fu)+(fu.length>2?', los tres de su deck':'')+'.','victorias');
 }
 function mitad(A,min,fn,t){var n=A.filter(fn).length;return n>=min&&2*n>=A.length?n+' de sus '+A.length+' podios en 3G fueron '+t+'.':''}
 var LOGROS=[
-  {n:'Rey de la basura',s:['REY DE LA','BASURA'],c:NIV[0].c,i:1,r:'Salir campeón en 3G con al menos 1 bey que no esté entre los '+TOPN+' blades más usados del país, ni en los 90 días anteriores ni en los últimos 30. Un blade recién lanzado cuenta desde '+EDAD+' días después de su salida. Sube de nivel al repetirlo: '+NIV.map(function(q){return q.n+' con '+q.v}).join(', ').replace(/, ([^,]*)$/,' y $1')+'. Este no se pierde ni parte de cero cada año',f:rey},
-  {n:'Contra el meta',s:['CONTRA','EL META'],c:'#f7ea27',r:LMIN.contra+' o más podios sin Shark Scale ni Wizard Rod, y al menos la mitad de los suyos',f:function(M,A){return mitad(A,LMIN.contra,function(d){return!lleva(d,'Shark Scale')&&!lleva(d,'Wizard Rod')},'sin Shark Scale ni Wizard Rod')}},
-  {n:'Anti Shark',s:['ANTI','SHARK'],c:'#ff4fc3',r:LMIN.shark+' o más podios sin Shark Scale, y al menos la mitad de los suyos',f:function(M,A){return mitad(A,LMIN.shark,function(d){return!lleva(d,'Shark Scale')},'sin Shark Scale')}},
-  {n:'Anti Rod',s:['ANTI','ROD'],c:'#ff4fc3',r:LMIN.rod+' o más podios sin Wizard Rod, y al menos la mitad de los suyos. No cuentan los decks que lo cambian por un Shark Scale de estamina',f:function(M,A){return mitad(A,LMIN.rod,function(d){return!lleva(d,'Wizard Rod')&&!sharkEst(d)},'sin Wizard Rod ni un Shark Scale de estamina en su lugar')}},
-  {n:'Coleccionista',s:['COLEC-','CIONISTA'],c:'#35e07c',r:'Podios con '+LMIN.col+' blades distintos o más',f:function(M,A){var n=contar(A,'blade').size;return n>=LMIN.col?'Llegó al podio con '+n+' blades distintos en 3G.':''}},
-  {n:'Viajero',s:['VIAJERO'],c:'#35e07c',r:'Podios en '+LMIN.via+' comunidades distintas o más, en cualquier formato',f:function(M){var n=uni(M.map(function(d){return d.e.c})).length;return n>=LMIN.via?'Hizo podio en '+n+' comunidades distintas.':''}},
-  {n:'Fiel a su combo',s:['FIEL A','SU COMBO'],c:'#35e07c',r:'El mismo combo en '+LMIN.fiel+' podios o más, y en 8 de cada 10 de los suyos',f:function(M,A){var o=orden(contar(A,'combo'))[0];return o&&o.n>=LMIN.fiel&&o.n>=LMIN.fielP*A.length?'Llevó '+o.x+' en '+o.n+' de sus '+A.length+' podios en 3G.':''}},
-  {n:'Siempre presente',s:['SIEMPRE','PRESENTE'],c:'#35e07c',r:'Podio en '+LMIN.mes+' meses distintos del año o más, en cualquier formato',f:function(M){var n=uni(M.map(function(d){return d.e.m})).length;return n>=LMIN.mes?'Hizo podio en '+n+' meses distintos del año.':''}}];
+  {n:'Rey de la basura',s:['REY DE LA','BASURA'],v:NV.rey,i:'M-30 14L-36 -16L-17 -3L0 -26L17 -3L36 -16L30 14Z',r:'Salir campeón en 3G con al menos 1 bey que no esté entre los '+TOPN+' blades más usados del país, ni en los 90 días anteriores ni en los últimos 30. Un blade recién lanzado cuenta desde '+EDAD+' días después de su salida. Este no se pierde ni parte de cero cada año',f:rey},
+  {n:'Racha dorada',s:['RACHA','DORADA'],v:NV.racha,i:'M0 -29C7 -17 21 -10 19 5C18 15 9 21 0 21C-9 21 -18 15 -19 5C-19 -4 -11 -8 -9 -17C-4 -13 -2 -10 -2 -5C3 -11 3 -20 0 -29Z',r:'Podios seguidos en que siempre salió 1er lugar, en cualquier formato. Solo se ven los podios publicados',f:racha},
+  {n:'Todoterreno',s:['TODO','TERRENO'],v:NV.todo,i:'M-38 18L-13 -22L0 -3L10 -16L38 18Z',r:'Salir campeón en formatos distintos, como 3G, Limited, Full Ataque o con baneos',f:todoT},
+  {n:'Cazagigantes',s:['CAZA','GIGANTES'],v:NV.caza,i:'M0 -30L6 -21L6 2L17 2L17 8L5 8L5 20L-5 20L-5 8L-17 8L-17 2L-6 2L-6 -21Z',r:'Salir campeón en un podio donde también estaba un gigante: alguien con '+GIG+' títulos o más en el año',f:caza},
+  {n:'Creador de meta',s:['CREADOR','DE META'],v:NV.crea,i:'M0 -29C12 -29 19 -21 19 -11C19 -3 12 1 9 8L-9 8C-12 1 -19 -3 -19 -11C-19 -21 -12 -29 0 -29ZM-8 11L8 11L8 15L-8 15ZM-5 17L5 17L3 21L-3 21Z',r:'Ser el primero en llevar al podio un combo que después usaron '+SEG+' bladers más. El primer mes de datos no cuenta',f:crea},
+  {n:'Casi casi',s:['CASI','CASI'],v:NV.casi,tx:'2.º',r:'Segundos lugares sin haber ganado un título en el año. Se pierde al salir campeón',f:casi},
+  {n:'Contra el meta',s:['CONTRA','EL META'],r:LMIN.contra+' o más podios sin Shark Scale ni Wizard Rod, y al menos la mitad de los suyos',f:function(M,A){return mitad(A,LMIN.contra,function(d){return!lleva(d,'Shark Scale')&&!lleva(d,'Wizard Rod')},'sin Shark Scale ni Wizard Rod')}},
+  {n:'Anti Shark',s:['ANTI','SHARK'],r:LMIN.shark+' o más podios sin Shark Scale, y al menos la mitad de los suyos',f:function(M,A){return mitad(A,LMIN.shark,function(d){return!lleva(d,'Shark Scale')},'sin Shark Scale')}},
+  {n:'Anti Rod',s:['ANTI','ROD'],r:LMIN.rod+' o más podios sin Wizard Rod, y al menos la mitad de los suyos. No cuentan los decks que lo cambian por un Shark Scale de estamina',f:function(M,A){return mitad(A,LMIN.rod,function(d){return!lleva(d,'Wizard Rod')&&!sharkEst(d)},'sin Wizard Rod ni un Shark Scale de estamina en su lugar')}},
+  {n:'Coleccionista',s:['COLEC-','CIONISTA'],r:'Podios con '+LMIN.col+' blades distintos o más',f:function(M,A){var n=contar(A,'blade').size;return n>=LMIN.col?'Llegó al podio con '+n+' blades distintos en 3G.':''}},
+  {n:'Viajero',s:['VIAJERO'],r:'Podios en '+LMIN.via+' comunidades distintas o más, en cualquier formato',f:function(M){var n=uni(M.map(function(d){return d.e.c})).length;return n>=LMIN.via?'Hizo podio en '+n+' comunidades distintas.':''}},
+  {n:'Fiel a su combo',s:['FIEL A','SU COMBO'],r:'El mismo combo en '+LMIN.fiel+' podios o más, y en 8 de cada 10 de los suyos',f:function(M,A){var o=orden(contar(A,'combo'))[0];return o&&o.n>=LMIN.fiel&&o.n>=LMIN.fielP*A.length?'Llevó '+o.x+' en '+o.n+' de sus '+A.length+' podios en 3G.':''}},
+  {n:'Siempre presente',s:['SIEMPRE','PRESENTE'],r:'Podio en '+LMIN.mes+' meses distintos del año o más, en cualquier formato',f:function(M){var n=uni(M.map(function(d){return d.e.m})).length;return n>=LMIN.mes?'Hizo podio en '+n+' meses distintos del año.':''}}];
 function logros(M){
   var A=M.filter(function(d){return d.e.w===PESO.g&&d.b.length>2});
-  return LOGROS.map(function(g,i){var t=g.f(M,A);return t&&t.t?{g:g,t:t.t,c:t.c,n:t.n,p:t.p,v:t.v}:{g:g,t:t,c:g.c,p:i}}).filter(function(q){return q.t}).sort(function(a,b){return a.p-b.p});
+  return LOGROS.map(function(g){var t=g.f(M,A);return t&&t.t?{g:g,t:t.t,c:t.c,n:t.n,v:t.v}:{g:g,t:t,v:-1}}).filter(function(q){return q.t});
+}
+function colorL(n){return n<=3?'#f7ea27':n<=10?'#ff4fc3':'#35e07c'} // muy raro, raro y el resto
+function misL(M){ // los logros de alguien, del más raro al más común. En los que tienen nivel cuentan quienes están en ese nivel o más arriba
+  var c=cuantosL();return logros(M).map(function(q){
+    if(q.v<0){q.k=c[q.g.n];q.c=colorL(q.k)}else{q.k=0;for(var i=q.v;i<NIV.length;i++)q.k+=c[q.g.n+'|'+i]||0}
+    return q}).sort(function(a,b){return a.k-b.k});
 }
 var CUL={};
 function cuantosL(){ // cuántos bladers tienen cada logro en el año elegido
   if(CUL[AN])return CUL[AN];
   var m=new Map(),c={};D.forEach(function(d){if(!m.has(d.w))m.set(d.w,[]);m.get(d.w).push(d)});
-  m.forEach(function(M){logros(M).forEach(function(q){c[q.g.n]=(c[q.g.n]||0)+1;if(q.v)c[q.g.n+q.v]=(c[q.g.n+q.v]||0)+1})});
+  m.forEach(function(M){logros(M).forEach(function(q){c[q.g.n]=(c[q.g.n]||0)+1;var k=q.g.n+'|'+q.v;c[k]=(c[k]||0)+1})});
   return CUL[AN]=c;
 }
-var CORONA='M-30 14L-36 -16L-17 -3L0 -26L17 -3L36 -16L30 14Z';
-function filaL(g,t,q){return'<li><span class="sello" style="--c:'+(q?q.c:g.c)+'" aria-hidden="true">'+(g.i?'<svg viewBox="-40 -30 80 50" width="24" height="15"><path d="'+CORONA+'" fill="#15131a"/></svg>':'★')+'</span><p><b>'+g.n+(q&&q.n>1?' ×'+q.n:'')+'</b><br>'+esn(t)+'</p></li>'}
+function sello(g,c){return'<span class="sello" style="--c:'+c+'" aria-hidden="true">'+(g.i?'<svg viewBox="-40 -30 80 52" width="28" height="18"><path d="'+g.i+'" fill="#15131a"/></svg>':g.tx?'<i>'+g.tx+'</i>':'★')+'</span>'}
+function filaL(g,t,c,q){return'<li>'+sello(g,c)+'<p><b>'+g.n+(q&&q.n>1?' ×'+q.n:'')+'</b><br>'+esn(t)+'</p></li>'}
 function vLogros(b){
   var c=cuantosL();
-  return'<div class="panel"><h3>'+(b.lo.length?'Sus logros':'Logros')+'</h3>'+(b.lo.length?'<ul class="logros">'+b.lo.map(function(q){return filaL(q.g,q.t,q)}).join('')+'</ul>':'<p class="suave" style="margin-top:4px">Todavía no tiene ninguno'+(ANS.length>1?' en '+b.a:'')+'.</p>')
-    +'<details class="todos"><summary>Cómo se gana cada logro</summary><ul class="logros">'+LOGROS.map(function(g){return filaL(g,g.r+'. '+(c[g.n]?(c[g.n]===1?'Lo tiene ':'Lo tienen ')+pl(c[g.n],'blader','bladers')+(g.i?': '+NIV.map(function(q){return(c[g.n+q.n]||0)+' en '+q.n}).join(', ').replace(/, ([^,]*)$/,' y $1'):'')+'.':'Nadie lo tiene todavía.'))}).join('')+'</ul><p class="suave chico" style="margin-top:12px">Los logros de piezas cuentan solo torneos 3G sin reglas especiales, con los 3 beys publicados. Se calculan solos con los podios del año, así que se pueden ganar o perder. Rey de la basura es el único que se guarda para siempre; las fechas de salida de los blades vienen de la wiki de Beyblade.</p></details></div>';
+  return'<div class="panel"><h3>'+(b.lo.length?'Sus logros':'Logros')+'</h3>'+(b.lo.length?'<ul class="logros">'+b.lo.map(function(q){return filaL(q.g,q.t,q.c,q)}).join('')+'</ul>':'<p class="suave" style="margin-top:4px">Todavía no tiene ninguno'+(ANS.length>1?' en '+b.a:'')+'.</p>')
+    +'<details class="todos"><summary>Cómo se gana cada logro</summary><ul class="logros">'+LOGROS.map(function(g){
+      var n=c[g.n]||0,niv=g.v?NIV.map(function(q,i){return c[g.n+'|'+i]?c[g.n+'|'+i]+' en '+q.n:''}).filter(Boolean):[];
+      return filaL(g,g.r+'. '+(g.v?'Niveles: '+yy(NIV.map(function(q,i){return q.n+' con '+g.v[i]}))+'. ':'')+(n?(n===1?'Lo tiene ':'Lo tienen ')+pl(n,'blader','bladers')+(niv.length?': '+yy(niv):'')+'.':'Nadie lo tiene todavía.'),g.v?NIV[0].c:colorL(n))}).join('')+'</ul><p class="suave chico" style="margin-top:12px">Los logros de piezas cuentan solo torneos 3G sin reglas especiales, con los 3 beys publicados. Los que se repiten suben de nivel: bronce, plata, oro y arcoíris. En los otros, el color dice lo raro que es: amarillo si lo tienen 3 bladers o menos, rosado hasta 10 y verde si son más. Se calculan solos con los podios del año, así que se pueden ganar o perder. Rey de la basura es el único que se guarda para siempre; las fechas de salida de los blades vienen de la wiki de Beyblade.</p></details></div>';
 }
 function pintaSello(g,q,x,y,k,giro){ // sello dentado con estrella y una o dos líneas
   var i,r,a,s=q.g.s,f=function(t,z){do{g.font='italic 800 '+z+'px "Barlow Condensed","Arial Narrow",sans-serif'}while(g.measureText(t).width>132&&--z>16)};
   g.save();g.translate(x,y);g.rotate(giro);g.scale(k,k);g.fillStyle=q.c;if(/^linear/.test(q.c)){var gr=g.createLinearGradient(-80,-80,80,80);gr.addColorStop(0,'#35e07c');gr.addColorStop(.45,'#f7ea27');gr.addColorStop(1,'#ff4fc3');g.fillStyle=gr}g.beginPath();for(i=0;i<48;i++){r=i%2?94:104;a=i*Math.PI/24;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.fill();
   g.strokeStyle=g.fillStyle='#15131a';g.lineWidth=3;g.beginPath();g.arc(0,0,84,0,7);g.stroke();
-  g.beginPath();if(q.g.i)[[-30,14],[-36,-16],[-17,-3],[0,-26],[17,-3],[36,-16],[30,14]].forEach(function(z){g.lineTo(z[0]*.92,-38+z[1]*.92)});else for(i=0;i<10;i++){r=i%2?11:27;a=i*Math.PI/5-Math.PI/2;g.lineTo(r*Math.cos(a),-42+r*Math.sin(a))}g.closePath();g.fill();
-  g.textAlign='center';if(s.length>1){f(s[0],42);g.fillText(s[0],0,20);f(s[1],37);g.fillText(s[1],0,53)}else{f(s[0],46);g.fillText(s[0],0,32)}
+  g.textAlign='center';if(q.g.i){g.save();g.translate(0,-38);g.scale(.92,.92);g.fill(new Path2D(q.g.i));g.restore()}else if(q.g.tx){f(q.g.tx,46);g.fillText(q.g.tx,0,-24)}g.beginPath();if(!q.g.i&&!q.g.tx)for(i=0;i<10;i++){r=i%2?11:27;a=i*Math.PI/5-Math.PI/2;g.lineTo(r*Math.cos(a),-42+r*Math.sin(a))}g.closePath();g.fill();
+  if(s.length>1){f(s[0],42);g.fillText(s[0],0,20);f(s[1],37);g.fillText(s[1],0,53)}else{f(s[0],46);g.fillText(s[0],0,32)}
   if(q.n>1){g.beginPath();g.arc(84,76,29,0,7);g.fill();g.fillStyle='#fff';f('×'+q.n,36);g.fillText('×'+q.n,83,88)} // cuántas veces lo logró
   g.restore();
 }
 function enIns(b){return b.n===1?'en su único podio':'en '+b.ins.n+' de sus '+b.n+' podios'}
 function vTarjeta(b){
-  return'<div class="panel tjs"><div id="tj"><div class="hueco">Armando la tarjeta…</div></div><div><h3>Tarjeta de '+esc(b.x)+'</h3><p class="chico"><button type="button" class="volver" style="padding:0;margin:0" '+abre('blade',b.ins.x)+'>'+esc(b.ins.x)+'</button> es su bey insignia: el que usa más que el resto de los bladers'+(SIEM.indexOf(b.ins.x)<0?', sin contar '+SIEM.join(' ni '):'')+'</p><ul><li><i style="--c:var(--n3)"></i><span>Cada raya del anillo es un podio de ese mes</span></li><li><i style="--c:#d9c400"></i><span>Si es amarilla, salió campeón</span></li></ul><div class="herr"><a class="btn" id="tjb" hidden>Descargar tarjeta</a><button type="button" class="btn dos-b" data-comparar="blader" data-x="'+esc(b.x)+'">Comparar con otro</button></div></div></div>'+vLogros(b)
+  return'<div class="panel tjs"><div id="tj"><div class="hueco">Armando la tarjeta…</div></div><div><h3>Tarjeta de '+esc(b.x)+'</h3><p class="chico"><button type="button" class="volver" style="padding:0;margin:0" '+abre('blade',b.ins.x)+'>'+esc(b.ins.x)+'</button> es su bey insignia: el que usa más que el resto de los bladers'+(SIEM.indexOf(b.ins.x)<0?', sin contar '+SIEM.join(' ni '):'')+'</p><ul><li><i style="--c:var(--n3)"></i><span>Cada raya del anillo es un podio de ese mes</span></li><li><i style="--c:#d9c400"></i><span>Si es amarilla, salió campeón</span></li></ul><div class="herr"><a class="btn" id="tjb" hidden>Descargar tarjeta</a><button type="button" class="btn dos-b" data-comparar="blader" data-x="'+esc(b.x)+'">Comparar con otro</button></div>'+(b.lo.length?'<details class="todos"><summary>Personalizar tarjeta</summary><div id="pz">'+persT(b)+'</div></details>':'')+'</div></div>'+vLogros(b)
     +'<p class="panel chico"><b>No es un ranking.</b> Son los podios que las comunidades publicaron en Instagram, así que pueden faltar torneos. Dos personas con el mismo apodo se cuentan juntas. ¿Hay un error o quieres salir de la página? <a href="https://www.instagram.com/beybladela/" rel="noopener">Escríbenos a @beybladela</a></p>';
 }
+var TJB=null;
+function persT(b){ // qué sellos lleva la tarjeta y en qué orden
+  var ll=b.sel.length>=4,igual=b.sel.join()===b.lo.map(function(q,i){return i}).slice(0,4).join();
+  return'<p class="suave chico">Elige qué logros van en tu tarjeta'+(b.lo.length>4?', hasta 4':'')+'. El número 1 va en grande, arriba a la derecha.</p><div class="chs">'+b.lo.map(function(q,i){var k=b.sel.indexOf(i);
+    return'<button type="button" data-sello="'+i+'" aria-pressed="'+(k>=0)+'"'+(k<0&&ll?' disabled':'')+'><span class="num">'+(k<0?'+':k+1)+'</span>'+sello(q.g,q.c)+q.g.n+(q.n>1?' ×'+q.n:'')+'</button>'}).join('')+'</div><p class="chico suave" role="status">'+(!b.sel.length?'Tu tarjeta va sin logros.':ll&&b.lo.length>4?'Van 4. Quita uno para poner otro.':'')+'</p>'+(!igual?'<button type="button" class="volver" data-sello="x" style="padding:0">Volver a los más raros</button>':'');
+}
+function cambiaSello(v){
+  var b=TJB,k;if(!b)return;
+  if(v==='x')b.sel=b.lo.map(function(q,i){return i}).slice(0,4);else{k=b.sel.indexOf(+v);if(k>=0)b.sel.splice(k,1);else if(b.sel.length<4)b.sel.push(+v)}
+  $('#pz').innerHTML=persT(b);var f=$('#pz [data-sello="'+v+'"]')||$('#pz [data-sello]');if(f)f.focus({preventScroll:true});pintaTarjeta(b);
+}
 function pintaTarjeta(b){
+  TJB=b;var V=b.sel.map(function(i){return b.lo[i]});if(!b.fo)b.fo=traeFoto(b.ins.x);
   var yo=++turnoT,W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
   var CO='italic 800 #px "Barlow Condensed","Arial Narrow",sans-serif',BA='400 #px Barlow,"Segoe UI",sans-serif',NE='600 #px Barlow,"Segoe UI",sans-serif',fs=document.fonts;
   var le=fs?Promise.race([Promise.all(['italic 800 60px "Barlow Condensed"','400 30px Barlow','600 30px Barlow'].map(function(f){return fs.load(f)})).catch(function(){}),new Promise(function(r){setTimeout(r,4000)})]):Promise.resolve();
-  Promise.all([le,traeFoto(b.ins.x)]).then(function(rs){
+  Promise.all([le,b.fo]).then(function(rs){
     if(yo!==turnoT||!$('#tj'))return;
     var im=rs[1],CL='#cfc6d8',LI='#f7ea27',RO='#ff4fc3',X=540,Y=655;
     var tx=function(s,x,y,f,z,col,al,max){do{g.font=f.replace('#',z)}while(max&&g.measureText(s).width>max&&--z>16);g.fillStyle=col;g.textAlign=al||'left';g.fillText(s,x,y)};
     var gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#15131a');gr.addColorStop(1,'#3a2942');g.fillStyle=gr;g.fillRect(0,0,W,H);
     ['#35e07c',LI,RO].forEach(function(q,i){g.fillStyle=q;g.fillRect(0,i*8,W,8)});
     tx('META CHILENO BEYBLADE X',60,96,CO,40,LI);tx('@beybladela',1020,96,BA,32,CL,'right');
-    tx(b.x,60,204,CO,116,'#fff','left',b.lo.length?730:960);tx(b.z,60,252,BA,34,CL,'left',b.lo.length?730:960);
-    // sellos: el más raro arriba a la derecha y hasta tres más, en las otras esquinas del anillo
-    [[918,252,1,.12],[944,968,.82,-.1],[136,968,.82,.1],[136,352,.82,-.12]].forEach(function(q,i){if(b.lo[i])pintaSello(g,b.lo[i],q[0],q[1],q[2],q[3])});
+    tx(b.x,60,204,CO,116,'#fff','left',V.length?730:960);tx(b.z,60,252,BA,34,CL,'left',V.length?730:960);
+    // sellos: el primero, que es el más raro o el que eligió, arriba a la derecha y hasta tres más, en las otras esquinas del anillo
+    [[918,252,1,.12],[944,968,.82,-.1],[136,968,.82,.1],[136,352,.82,-.12]].forEach(function(q,i){if(V[i])pintaSello(g,V[i],q[0],q[1],q[2],q[3])});
     var k=Math.max.apply(null,[5].concat(b.m.map(function(o){return o.n}))),pa=125/k,i,j,a,f;
     g.lineCap='butt';g.lineWidth=pa*.7;
     for(i=0;i<12;i++){a=(i-3)*Math.PI/6+.035;f=(i-2)*Math.PI/6-.035;
@@ -786,7 +845,7 @@ function pintaTarjeta(b){
     [[b.n,b.n===1?'podio':'podios'],[b.t,b.t===1?'título':'títulos'],[b.c,b.c===1?'comunidad':'comunidades']].forEach(function(q,i){tx(String(q[0]),220+i*320,1236,NE,64,'#fff','center');tx(q[1],220+i*320,1274,BA,30,CL,'center')});
     tx('Podios publicados en Instagram en '+b.a+'. No es un ranking',X,1322,BA,26,'#a79cb3','center',960);
     var u;try{u=c.toDataURL('image/png')}catch(e){$('#tj').innerHTML='<div class="hueco">No se pudo crear la tarjeta</div>';return}
-    $('#tj').innerHTML='<img src="'+u+'" width="1080" height="1350" alt="'+esc('Tarjeta de '+b.x+', '+b.z+': '+pl(b.n,'podio','podios')+', '+pl(b.t,'título','títulos')+', '+pl(b.c,'comunidad','comunidades')+'. Bey insignia: '+b.ins.x+(b.lo.length?'. Logros: '+b.lo.map(function(q){return q.g.n}).join(', '):''))+'">';
+    $('#tj').innerHTML='<img src="'+u+'" width="1080" height="1350" alt="'+esc('Tarjeta de '+b.x+', '+b.z+': '+pl(b.n,'podio','podios')+', '+pl(b.t,'título','títulos')+', '+pl(b.c,'comunidad','comunidades')+'. Bey insignia: '+b.ins.x+(V.length?'. Logros: '+V.map(function(q){return q.g.n}).join(', '):''))+'">';
     var d=$('#tjb');d.href=u;d.download='blader-'+(sinT(b.x).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tarjeta')+'.png';d.hidden=false;
   });
 }
@@ -1626,6 +1685,7 @@ document.addEventListener('click',function(e){
   if(t.id==='vGo')return creaVideo();
   if(t.id==='vQui'){audioV=null;$('#vNom').innerHTML='';return}
   if(t.id==='vCop'){var vt=$('#vTxt'),va=function(){vt.focus();vt.select();var o=false;try{o=document.execCommand('copy')}catch(e){}t.textContent=o?'¡Copiado!':'Cópialo a mano'};try{navigator.clipboard.writeText(vt.value).then(function(){t.textContent='¡Copiado!'},va)}catch(e){va()}return}
+  if(b=t.closest('[data-sello]'))return cambiaSello(b.dataset.sello);
   if(b=t.closest('[data-tb]')){var tg=b.parentNode;tg.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-pressed',q===b)});tg.nextElementSibling.hidden=b.dataset.tb==='1';tg.nextElementSibling.nextElementSibling.hidden=b.dataset.tb!=='1';return}
   if(b=t.closest('[data-pone]')){S[b.dataset.pone]=dePartes(partes(b.dataset.x));return pinta()}
   if(t.id==='shc')return copia();
