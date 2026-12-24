@@ -98,6 +98,9 @@ main.ancho{padding-top:24px;padding-bottom:60px;min-height:60vh} .sec{margin-bot
 .foto{position:relative;display:inline-grid;place-items:center;flex:none;width:var(--t,44px);height:var(--t,44px)}
 .foto img{width:100%;height:100%;object-fit:contain;display:block}
 .bl svg{width:100%;height:100%;display:block;overflow:visible}.bl .gira{transform-origin:50px 50px}
+.foto.cx img{position:absolute;inset:0}.foto.cx img.ch{inset:26.5%;width:47%;height:47%}
+.mcx{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:var(--barra-f);color:var(--tinta2);font-size:12px;font-weight:600;font-style:normal;font-family:Barlow,sans-serif;vertical-align:middle}
+.pcx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px 24px}.pcx h4{margin:0;font-size:15px;font-weight:600}.fcx{display:flex;gap:12px;align-items:center;padding:6px 4px}.fcx>b{margin-left:auto}.fcx small{display:block;color:var(--tinta2)}
 .foto .sinf{width:86%;height:86%;border-radius:50%;background:var(--barra-f);display:grid;place-items:center;font-weight:600;font-size:calc(var(--t,44px)*.26);color:var(--tinta2)}
 .trio{display:inline-flex;align-items:center;flex:none}.trio .foto+.foto{margin-left:-6px}
 
@@ -323,9 +326,38 @@ var T=null,D=null,F={},ULT='',PRI='',MS=[],MST=[],ANS=[],AN='',EV=[],FU=[],CO={}
 var SIEM=['Shark Scale','Wizard Rod'];
 var S={mas:false,ult:{tend:'cambios',arma:'arma'},perJ:'todo',f3:'3g',aC:'s',aT:'combo',jT:'combo',jN:'sin',no:SIEM.slice(),v:'meta',tipo:'blade',per:'90',zona:'',cta:'',tt:[],ser:'',pto:0,cPer:'t',cA:'',cB:'',sel:{},mis:{blade:[],ratchet:[],bit:[]},tP:'blade',qP:'',verP:false,cmpT:'blade',cmpA:'',cmpB:'',pA:null,pB:null,mes:'',iTop:'blade',iD:['su','ba','co','ct','bn','bt'],dis:0,ord:'n',nTipo:'pieza',nMin:3,pag:20,txt:'',qF:'',tope:15};
 
+/* ---------- Blades CX ----------
+   Un CX no es una sola pieza: trae chip, blade y assist. En los Expand el blade son dos piezas: una de metal y otra encima, el over.
+   La página cuenta por blade, con cualquier chip: Emperor Blast y Pegasus Blast son el mismo Blast. El chip común pesa 1,7 g y es casi solo decoración.
+   Emperor (4,7 g) y Valkyrie (5,6 g) son de metal. Nombres y pesos de beyblade.fandom.com; fotos de beyblade.phstudy.org (revisado el 23/12/2026).
+   CX: blade normal. CXE: Expand. ASI, OVE y CHI: assist, over y chip. Una letra o un chip que no esté aquí se muestra tal como viene. */
+var FPZ='https://beyblade.phstudy.org/images/site/',
+  CX={Blast:['956976-00','Ataque'],Brave:['939597-00','Ataque'],Arc:['939603-00','Resistencia'],Dark:['939610-00','Defensa'],Reaper:['939627-01','Equilibrio'],Brush:['956969-01','Ataque'],Flame:['956983-01','Resistencia'],Volt:['954316-00','Ataque'],Eclipse:['995678-00','Equilibrio'],Might:['098775-01','Equilibrio'],Hunt:['097242-00','Resistencia'],Fang:['994350-00','Ataque'],Flare:['096153-00','Defensa'],Fort:['077305-00','Equilibrio'],Wriggle:['077336-00','Resistencia'],Antlers:['077367-00','Resistencia']},
+  CXE={Blitz:['097259-00','Ataque'],Delta:['096146-01','Equilibrio'],Force:['077596-01','Equilibrio'],Fortress:['097266-00','Defensa'],Rage:['097273-00','Resistencia'],Tread:['080626-01','Defensa'],Whip:['096177-01','Resistencia'],Hurricane:['','']},
+  ASI={A:['Assault','956976-00'],B:['Bumper','939610-00'],C:['Charge','939627-02'],D:['Dual','995678-00'],E:['Erase','097273-00'],F:['Free','097242-00'],G:['Gravity','077398-00'],H:['Heavy','098775-01'],J:['Jaggy','956969-01'],K:['Knuckle','097259-00'],M:['Massive','956983-02'],O:['Odd','096146-01'],Q:['Quell','080626-01'],R:['Round','939603-00'],S:['Slash','939597-00'],T:['Turn','939627-01'],V:['Vertical','097266-00'],W:['Wheel','956983-01'],Z:['Zillion','096153-00']},
+  OVE={B:['Break','097259-00'],F:['Flow','097273-00'],G:['Guard','097266-00'],O:['Outer','096177-01'],P:['Peak','096146-01'],T:['Tough','080626-01'],W:['Weight','077596-01']},
+  CHI={Emperor:'098775-01',Valkyrie:'954316-00',Pegasus:'956976-00',Bahamut:'097259-00',Brachio:'096177-01',Bucks:'077367-00',Cerberus:'956983-01',Croco:'080626-01',Drake:'077398-00',Dran:'939597-00',Eva:'085683-01',Fox:'956969-01',Hells:'939627-01',Hornet:'077305-00',Kid:'056225-00',Knight:'097266-00',Kraken:'077336-00',Leon:'994350-00',Perseus:'939610-00',Phoenix:'096153-00',Ragna:'097273-00',Rhino:'939627-02',Sol:'995678-00',Tiga:'080640-00',Unicorn:'096146-01',Whale:'956983-02',Wizard:'939603-00',Wolf:'097242-00'},
+  CHM={Emperor:'De metal, 3 g más pesado',Valkyrie:'De metal, 4 g más pesado'},
+  VJ={blade:{},combo:{}},ALI={}; // VJ: nombres de antes, para que sigan sirviendo los enlaces y las listas guardadas. ALI: otras formas de buscar lo mismo
+function esCX(x){return CX.hasOwnProperty(x)||CXE.hasOwnProperty(x)}
+function leeBey(v){ // de [blade, letras, ratchet, bit] del Sheet a un bey con sus piezas
+  var o={blade:v[0],as:v[1]||'',ratchet:v[2],bit:v[3],ok:v[2]!=='?'&&v[3]!=='?',cx:null},q=String(v[0]).split(' '),n=q[q.length-1],l,a;
+  if(esCX(n)){
+    l=o.as.split(' ').filter(Boolean);a=l.pop()||'';l=l.join(' ');
+    o.blade=n;o.cx={chip:q.slice(0,-1).join(' '),ka:a,ko:l,as:ASI[a]?ASI[a][0]:a,ov:OVE[l]?OVE[l][0]:l};
+    o.as=[o.cx.ov,o.cx.as].filter(Boolean).join(' ');
+  }
+  o.combo=[o.blade,o.as,o.ratchet,o.bit].filter(Boolean).join(' ');
+  o.todo=o.cx&&o.cx.chip?o.cx.chip+' '+o.combo:o.combo; // con el chip que llevaba
+  return o;
+}
+function alDia(t,x){return t==='deck'?String(x).split(' + ').map(function(c){return alDia('combo',c)}).sort().join(' + '):VJ[t]&&VJ[t].hasOwnProperty(x)?VJ[t][x]:x}
+function busT(t,x){return sinT(x+(ALI[t+'|'+x]?' '+Array.from(ALI[t+'|'+x]).join(' '):''))} // texto donde se busca: "Emperor Blast H" también encuentra Blast Heavy
+
 /* ---------- Datos ---------- */
 function cargar(txt){
   var r=JSON.parse(txt);F=r.fotos;
+  [CX,CXE].forEach(function(c){Object.keys(c).forEach(function(n){F[n]=[c[n][0]?FPZ+'MainBlade/MB-PRD-'+c[n][0]+'.png':'',c[n][1]]})});
   var ev=r.eventos.map(function(e){return{f:e[0],m:e[0].slice(0,7),n:e[1],s:e[2],z:e[3],r:e[4],c:e[5],u:/^https:\/\//.test(e[6])?e[6]:'',t:e[7]||'Estándar 3G',cn:e[8]||'@'+e[5],rg:e[9]||''}});
   ev.forEach(function(e){e.w=pesoT(e)});
   // FU: todos los torneos publicados, con combos (k) o sin ellos. CO: ficha de cada comunidad.
@@ -333,11 +365,16 @@ function cargar(txt){
   CO={};(r.comunidades||[]).forEach(function(c){CO[c[0]]={c:c[0],n:c[1]||'@'+c[0],z:c[2],r:c[3]}});
   ev.forEach(function(e){if(e.c&&!CO[e.c])CO[e.c]={c:e.c,n:e.cn,z:e.z,r:e.r}});
   FU.forEach(function(e){if(!CO[e.c])CO[e.c]={c:e.c,n:'@'+e.c,z:'',r:''}});
-  T=r.decks.map(function(d,i){
+  RP={};T=r.decks.map(function(d,i){
     var e=ev[d[0]];
-    var bs=d[3].map(function(b){
-      var ok=b[2]!=='?'&&b[3]!=='?';
-      return{blade:b[0],as:b[1],ratchet:b[2],bit:b[3],combo:[b[0],b[1],b[2],b[3]].filter(Boolean).join(' '),ok:ok};
+    var bs=d[3].map(function(v){
+      var b=leeBey(v),an=v.filter(Boolean).join(' ');
+      if(b.cx){
+        VJ.blade[v[0]]=b.blade;VJ.combo[an]=b.combo;
+        [['blade|'+b.blade,v[0]],['combo|'+b.combo,an+' '+b.cx.chip]].forEach(function(q){(ALI[q[0]]=ALI[q[0]]||new Set()).add(q[1])});
+      }
+      var m=RP[b.combo]=RP[b.combo]||{c:{},n:0,b:b},k=b.cx?b.cx.chip:'';m.c[k]=(m.c[k]||0)+1;if(m.c[k]>m.n){m.n=m.c[k];m.b=b}
+      return b;
     });
     var o={i:i,e:e,p:d[1],w:d[2],b:bs};
     o.k={
@@ -347,7 +384,7 @@ function cargar(txt){
       combo:uni(bs.filter(function(b){return b.ok}).map(function(b){return b.combo})),
       deck:bs.length>2&&bs.every(function(b){return b.ok})?[bs.map(function(b){return b.combo}).sort().join(' + ')]:[]
     };
-    o.t=sinT([d[2],e.n,e.s,e.r,e.cn,e.t,e.rg,bs.map(function(b){return b.combo}).join(' ')].join(' '));
+    o.t=sinT([d[2],e.n,e.s,e.r,e.cn,e.t,e.rg,bs.map(function(b){return b.todo}).join(' '),d[3].map(function(b){return b[1]?b.filter(Boolean).join(' '):''}).join(' ')].join(' '));
     return o;
   }).sort(function(a,b){return a.e.f<b.e.f?1:a.e.f>b.e.f?-1:a.e.n<b.e.n?-1:a.e.n>b.e.n?1:a.p-b.p});
   MST=uni(T.map(function(d){return d.e.m})).sort();
@@ -400,16 +437,22 @@ function foto(n,t){
   var s=n.split(' ').map(function(x){return x[0]}).join('').slice(0,2);if(/^[\dM]-/.test(n))s=n;
   return'<span class="foto"'+st+'>'+(f&&/^https:\/\//.test(f[0])?'<img src="'+esc(f[0])+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-s="'+esc(s)+'">':'<span class="sinf">'+esc(s)+'</span>')+'</span>';
 }
-document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.dataset.s){var s=document.createElement('span');s.className='sinf';s.textContent=i.dataset.s;i.replaceWith(s)}},true);
-var buscaCombo={};
-function partes(c){
-  if(!buscaCombo[c])T.some(function(d){return d.b.some(function(b){if(b.combo===c){buscaCombo[c]=b;return true}})});
-  return buscaCombo[c];
+document.addEventListener('error',function(e){var i=e.target;if(i.tagName==='IMG'&&i.dataset.capa)return i.remove();if(i.tagName==='IMG'&&i.dataset.s){var s=document.createElement('span');s.className='sinf';s.textContent=i.dataset.s;i.replaceWith(s)}},true);
+var RP={}; // un bey de ejemplo de cada combo; en los CX, el del chip más usado
+function partes(c){return RP.hasOwnProperty(c)?RP[c].b:undefined}
+function fotoP(c,id,s,t){return'<span class="foto"'+(t?' style="--t:'+t+'px"':'')+'>'+(id?'<img src="'+FPZ+c+'-PRD-'+id+'.png" alt="" loading="lazy" referrerpolicy="no-referrer" data-s="'+esc(s)+'">':'<span class="sinf">'+esc(s)+'</span>')+'</span>'}
+function fotoA(k,t){return fotoP('AssistBlade/AB',ASI[k]&&ASI[k][1],k,t)}
+function bey(b,t){ // el blade como se ve armado: en los CX van el blade, el over y el chip, uno sobre otro
+  var c=b.cx,f=c&&F[b.blade],l;
+  if(!c||!f[0])return foto(b.blade,t);
+  l=CXE[b.blade]&&OVE[c.ko]?['MetalBlade/ME-PRD-'+CXE[b.blade][0],'OverBlade/OV-PRD-'+OVE[c.ko][1]]:['MainBlade/MB-PRD-'+(CXE[b.blade]||CX[b.blade])[0]];
+  if(CHI[c.chip])l.push('LockChip/LC-PRD-'+CHI[c.chip]);
+  return'<span class="foto cx"'+(t?' style="--t:'+t+'px"':'')+'>'+l.map(function(u){return'<img src="'+FPZ+u+'.png" alt="" loading="lazy" referrerpolicy="no-referrer" data-capa="1"'+(u.indexOf('Lock')===0?' class="ch"':'')+'>'}).join('')+'</span>';
 }
 function img(tipo,x,t){
   t=t||44;
-  if(tipo==='combo'){var b=partes(x);return b?'<span class="trio">'+foto(b.blade,t)+(b.ratchet?foto(b.ratchet,t*.62):'')+foto(b.bit,t*.62)+'</span>':foto(x,t)}
-  if(tipo==='deck')return'<span class="trio">'+x.split(' + ').map(function(c){var b=partes(c);return b?foto(b.blade,t*.82):''}).join('')+'</span>';
+  if(tipo==='combo'){var b=partes(x);return b?'<span class="trio">'+bey(b,t)+(b.cx&&b.cx.ka?fotoA(b.cx.ka,t*.62):'')+(b.ratchet?foto(b.ratchet,t*.62):'')+foto(b.bit,t*.62)+'</span>':foto(x,t)}
+  if(tipo==='deck')return'<span class="trio">'+x.split(' + ').map(function(c){var b=partes(c);return b?bey(b,t*.82):''}).join('')+'</span>';
   return foto(x,t);
 }
 function cambio(v,nuevo){
@@ -513,7 +556,7 @@ function vMeta(){
   h+='<section class="sec"><div class="tit"><div><h2>'+(gn?t[1]+' que más ganan':S.tipo==='blade'?'Lo que domina el meta':t[1]+' más usados')+'</h2><p>'+(gn?'Porcentaje de los decks campeones que lo llevaban, en '+p.n+'. Son '+pl(nA,'título','títulos')+'.':'Porcentaje de decks en podio que lo usan en '+p.n+'.')+'</p></div>'+seg('tipo',TIPOS,S.tipo,'Qué mirar')+'</div><div style="margin:0 0 16px">'+seg('ord',[['n','Los más usados'],['t','Los que más ganan']],S.ord,'Cómo ordenar')+'</div>';
   if(!r.length)return h+vacio('Nadie salió campeón con esos filtros.')+'</section>';
   if(r.length>2){
-    h+='<div class="podio">'+[1,0,2].map(function(i){var o=r[i];return'<button type="button" class="esc p'+(i+1)+'" style="--c:'+ORO[i]+'" '+abre(S.tipo,o.x)+'>'+(S.tipo==='combo'?foto(partes(o.x).blade):S.tipo==='deck'?foto(partes(o.x.split(' + ')[0]).blade):foto(o.x))+'<span class="lug">N.º '+(i+1)+'</span><span class="nom">'+esn(o.x)+'</span><span class="pct">'+ps(pc(o[k],nA))+'</span><span class="chico suave">'+(gn?pl(o.t,'título','títulos')+' en '+pl(o.n,'podio','podios'):pl(o.n,'podio','podios')+', '+pl(o.t,'título','títulos'))+'</span></button>'}).join('')+'</div>';
+    h+='<div class="podio">'+[1,0,2].map(function(i){var o=r[i];return'<button type="button" class="esc p'+(i+1)+'" style="--c:'+ORO[i]+'" '+abre(S.tipo,o.x)+'>'+(S.tipo==='combo'?bey(partes(o.x)):S.tipo==='deck'?bey(partes(o.x.split(' + ')[0])):foto(o.x))+'<span class="lug">N.º '+(i+1)+'</span><span class="nom">'+esn(o.x)+'</span><span class="pct">'+ps(pc(o[k],nA))+'</span><span class="chico suave">'+(gn?pl(o.t,'título','títulos')+' en '+pl(o.n,'podio','podios'):pl(o.n,'podio','podios')+', '+pl(o.t,'título','títulos'))+'</span></button>'}).join('')+'</div>';
   }
   if(A.length<20)h+=pocos(A.length);
   h+=reglas(A);
@@ -523,9 +566,23 @@ function vMeta(){
   var mx=Math.max.apply(null,r.map(function(o){return o[k]}));
   h+='<div class="panel">'+(nP?'<p class="suave chico" style="margin-bottom:8px">La flecha compara con '+p.pn+'</p>':'')+'<ol class="rank">'+r.slice(0,S.tope).map(function(o,i){
     var v=pc(o[k],nA),a=ant.get(o.x),nv=!yaVisto(S.tipo,o.x,p.a,B);
-    return'<li><button type="button" '+abre(S.tipo,o.x)+'><span class="pos">'+(i+1)+'</span>'+img(S.tipo,o.x)+'<span><span class="n1">'+esc(o.x)+'</span> <span class="chico suave">'+esc(tipoDe(o.x))+(tipoDe(o.x)?' · ':'')+(gn?pl(o.t,'título','títulos')+' · '+pl(o.n,'podio','podios')+' · campeón en el '+ps(pc(o.t,o.n)):pl(o.n,'podio','podios')+' · '+pl(o.t,'título','títulos'))+'</span><span class="pista" style="display:block"><i style="width:'+(100*o[k]/mx)+'%"></i></span></span><span class="por num">'+ps(v)+'</span>'+cambio(nP?Math.round(v)-Math.round(pc(a?a[k]:0,nP)):null,p.a>T[T.length-1].e.f&&nv)+'</button></li>'}).join('')+'</ol>'
-    +(r.length>S.tope?'<button type="button" class="mas" data-mas="tope">Ver más ('+(r.length-S.tope)+')</button>':'')+'</div>'+notaPeso(A)+'</section>';
+    return'<li><button type="button" '+abre(S.tipo,o.x)+'><span class="pos">'+(i+1)+'</span>'+img(S.tipo,o.x)+'<span><span class="n1">'+esc(o.x)+'</span>'+(S.tipo==='blade'?marcaCX(o.x):'')+' <span class="chico suave">'+esc(tipoDe(o.x))+(tipoDe(o.x)?' · ':'')+(gn?pl(o.t,'título','títulos')+' · '+pl(o.n,'podio','podios')+' · campeón en el '+ps(pc(o.t,o.n)):pl(o.n,'podio','podios')+' · '+pl(o.t,'título','títulos'))+'</span><span class="pista" style="display:block"><i style="width:'+(100*o[k]/mx)+'%"></i></span></span><span class="por num">'+ps(v)+'</span>'+cambio(nP?Math.round(v)-Math.round(pc(a?a[k]:0,nP)):null,p.a>T[T.length-1].e.f&&nv)+'</button></li>'}).join('')+'</ol>'
+    +(r.length>S.tope?'<button type="button" class="mas" data-mas="tope">Ver más ('+(r.length-S.tope)+')</button>':'')+'</div>'+(S.tipo==='blade'&&r.slice(0,S.tope).some(function(o){return esCX(o.x)})?'<p class="suave chico" style="margin-top:12px"><span class="mcx" style="margin-left:0">CX</span> Estos blades se arman con varias piezas. Los cuento por el blade, con cualquier chip: Emperor Blast y Pegasus Blast suman en Blast. Toca uno para ver sus chips y assists.</p>':'')+notaPeso(A)+'</section>';
   return h;
+}
+function marcaCX(x){return esCX(x)?' <span class="mcx">CX</span>':''}
+function panelCX(M,fn,x){ // de qué piezas se arma y cuáles le ponen; x: nombre del blade, o nada si es la ficha de un combo
+  var l=beysDe(M,fn),ex=CXE.hasOwnProperty(l[0].blade),h='',cuantos_=function(k){var m=new Map();l.forEach(function(b){var v=b.cx[k];if(v){var o=m.get(v)||{x:v,n:0,b:b};o.n++;m.set(v,o)}});return Array.from(m.values()).sort(function(a,b){return b.n-a.n||(a.x<b.x?-1:1)})};
+  var fila=function(im,n,s,v){return'<li><span class="fcx">'+im+'<span>'+esc(n)+(s?'<small>'+s+'</small>':'')+'</span><b class="num">'+v+'</b></span></li>'},bl=function(t,k,f,nota){
+    var q=cuantos_(k),s=l.length-q.reduce(function(a,o){return a+o.n},0);if(!q.length)return'';
+    return'<div>'+(x?'<h4>'+t+'</h4>':'')+'<ul class="lista">'+q.slice(0,6).map(function(o){return fila(f(o),o.x,nota?nota(o.x):'',o.n)}).join('')+'</ul>'+(q.length>6?'<p class="suave chico">Y '+(q.length-6)+' más: '+q.slice(6).map(function(o){return esc(o.x)+' ('+o.n+')'}).join(', ')+'.</p>':'')+(s?'<p class="suave chico">En '+pl(s,'bey','beys')+' no se publicó.</p>':'')+'</div>'};
+  h+=bl('Con qué chip','chip',function(o){return fotoP('LockChip/LC',CHI[o.x],o.x.slice(0,2),38)},function(n){return CHM[n]||''});
+  if(x){
+    if(ex)h+=bl('Con qué over','ov',function(o){return fotoP('OverBlade/OV',OVE[o.b.cx.ko]&&OVE[o.b.cx.ko][1],o.b.cx.ko,38)});
+    h+=bl('Con qué assist','as',function(o){return fotoA(o.b.cx.ka,38)});
+  }
+  if(!h)return'';
+  return'<div class="panel"><h3>'+(x?'Cómo se arma':'Con qué chip se usó')+'</h3><p class="suave chico" style="margin:4px 0 12px">'+(x?esc(x)+' es un blade CX'+(ex?' Expand: se arma con el chip al centro, el over, el blade de metal y el assist abajo.':': se arma con el chip al centro, el blade y el assist abajo.')+' Aquí sumo todos los '+esc(x)+', con cualquier chip.':'Sumo este combo con cualquier chip. El chip común es casi solo decoración; Emperor y Valkyrie son de metal y pesan más.')+'</p><div class="pcx">'+h+'</div></div>';
 }
 function notaPeso(A){ // solo si hay torneos de distinto peso
   if(uni(A.map(function(d){return d.e.w})).length<2)return'';
@@ -655,7 +712,7 @@ function vNuevos(){
 
 /* ---------- Vista: podios ---------- */
 function filaDeck(d,ev){
-  return'<div class="dk"><span class="med" style="--c:'+(ORO[d.p-1]||ORO[3])+'" title="Puesto '+d.p+'">'+d.p+'</span><span><button type="button" class="quien" '+abre('blader',d.w)+'>'+esc(d.w)+'</button>'+(ev?'<br><span class="chico suave">'+fch(d.e.f)+' · '+(d.e.u?'<a href="'+esc(d.e.u)+'" rel="noopener">'+esc(d.e.n)+'</a>':esc(d.e.n))+'</span>':'')+'</span><span class="bys">'+d.b.map(function(b){return'<button type="button" class="by" '+(b.ok?abre('combo',b.combo):abre('blade',b.blade))+'>'+foto(b.blade,34)+esc(b.combo)+'</button>'}).join('')+'</span></div>';
+  return'<div class="dk"><span class="med" style="--c:'+(ORO[d.p-1]||ORO[3])+'" title="Puesto '+d.p+'">'+d.p+'</span><span><button type="button" class="quien" '+abre('blader',d.w)+'>'+esc(d.w)+'</button>'+(ev?'<br><span class="chico suave">'+fch(d.e.f)+' · '+(d.e.u?'<a href="'+esc(d.e.u)+'" rel="noopener">'+esc(d.e.n)+'</a>':esc(d.e.n))+'</span>':'')+'</span><span class="bys">'+d.b.map(function(b){return'<button type="button" class="by" '+(b.ok?abre('combo',b.combo):abre('blade',b.blade))+'>'+bey(b,34)+esc(b.todo)+'</button>'}).join('')+'</span></div>';
 }
 function vPodios(){
   var p=periodo(),A=entre(base(true),p.a,p.b),q=sinT(S.txt).split(/\s+/).filter(Boolean);
@@ -681,6 +738,7 @@ function datosBl(x,M){
   // Insignia: el que usa más que el resto, no el que más usa. Si solo lleva a los de siempre, va el más usado.
   var l=Array.from(mio.values()).map(function(o){return{x:o.x,n:o.n,d:o.n/M.length-tot.get(o.x).n/D.length}}),s=l.filter(function(o){return SIEM.indexOf(o.x)<0});
   var ins=(s.length?s:l).sort(function(a,b){return b.d-a.d||b.n-a.n||(a.x<b.x?-1:1)})[0],z=cu(function(d){return d.e.z}),lo=misL(M);
+  if(esCX(ins.x)){var ch={};beysDe(M,function(q){return q.blade===ins.x&&q.cx.chip}).forEach(function(q){ch[q.cx.chip]=(ch[q.cx.chip]||0)+1});ins.c=Object.keys(ch).sort(function(p,q){return ch[q]-ch[p]||(p<q?-1:1)})[0]} // con el chip que más le pone
   return{x:x,n:M.length,t:campeones(M).length,c:uni(M.map(function(d){return d.e.c})).length,z:z.length>1?z.slice(0,-1).join(', ')+' y '+z[z.length-1]:z[0],ins:ins,lo:lo,sel:lo.map(function(q,i){return i}).slice(0,4),m:m,a:AN};
 }
 /* Logros de la tarjeta. Los de piezas miran solo 3G normal con los 3 beys publicados, donde todo está permitido.
@@ -701,7 +759,7 @@ var SALREV='2026-12-23',PRIB=null,SAL={'Clock Mirage':'2025-10-11','Hover Wyvern
   VIEJOS='Black Shell|Cobalt Drake|Knight Lance|Leon Claw|Shelter Drake|Sphinx Cowl|Weiss Tiger|Pearl Tiger|Wyvern Gale|Croco Crunch|Bat Gust|Tricera Spiky|Bear Scratch|Savage Bear|Samurai Steel|Goat Tackle|Ptera Swing|Mammoth Tusk|Yell Kong|Dranzer Spiral|Driger Slash|Draciel Shield|Lightning L-Drago|Rock Leone|Trypio|Victory Valkyrie|Xeno Xcalibur|Ghost Circle|Leon Crest|Shinobi Shadow|Stun Medusa|Iron Man|Thanos|Spider-Man|Venom|Luke Skywalker|Darth Vader|The Mandalorian|Moff Gideon|Optimus Primal|Starscream|Megatron|Captain America|Miles Morales|Green Goblin'.split('|');
 function salida(x){
   if(SAL[x]!=null)return SAL[x];
-  var q=x.split(' ');if(q.length===2&&SALCX[q[1]]!=null)return SALCX[q[1]];
+  if(esCX(x))return SALCX[x]||'';
   if(VIEJOS.indexOf(x)>=0)return'';
   if(!PRIB){PRIB=new Map();T.forEach(function(d){d.k.blade.forEach(function(b){if(!PRIB.has(b)||d.e.f<PRIB.get(b))PRIB.set(b,d.e.f)})})}
   var f=PRIB.get(x)||'';return f>SALREV?f:'';
@@ -802,9 +860,10 @@ function pintaSello(g,q,x,y,k,giro){ // sello dentado con estrella y una o dos l
   if(q.n>1){g.beginPath();g.arc(84,76,29,0,7);g.fill();g.fillStyle='#fff';f('×'+q.n,36);g.fillText('×'+q.n,83,88)} // cuántas veces lo logró
   g.restore();
 }
+function nomI(b){return(b.ins.c?b.ins.c+' ':'')+b.ins.x}
 function enIns(b){return b.n===1?'en su único podio':'en '+b.ins.n+' de sus '+b.n+' podios'}
 function vTarjeta(b){
-  return'<div class="panel tjs"><div id="tj"><div class="hueco">Armando la tarjeta…</div></div><div><h3>Tarjeta de '+esc(b.x)+'</h3><p class="chico"><button type="button" class="volver" style="padding:0;margin:0" '+abre('blade',b.ins.x)+'>'+esc(b.ins.x)+'</button> es su bey insignia: el que usa más que el resto de los bladers'+(SIEM.indexOf(b.ins.x)<0?', sin contar '+SIEM.join(' ni '):'')+'</p><ul><li><i style="--c:var(--n3)"></i><span>Cada raya del anillo es un podio de ese mes</span></li><li><i style="--c:#d9c400"></i><span>Si es amarilla, salió campeón</span></li></ul><div class="herr"><a class="btn" id="tjb" hidden>Descargar tarjeta</a><button type="button" class="btn dos-b" data-comparar="blader" data-x="'+esc(b.x)+'">Comparar con otro</button></div>'+(b.lo.length?'<details class="todos"><summary>Personalizar tarjeta</summary><div id="pz">'+persT(b)+'</div></details>':'')+'</div></div>'+vLogros(b)
+  return'<div class="panel tjs"><div id="tj"><div class="hueco">Armando la tarjeta…</div></div><div><h3>Tarjeta de '+esc(b.x)+'</h3><p class="chico"><button type="button" class="volver" style="padding:0;margin:0" '+abre('blade',b.ins.x)+'>'+esc(nomI(b))+'</button> es su bey insignia: el que usa más que el resto de los bladers'+(SIEM.indexOf(b.ins.x)<0?', sin contar '+SIEM.join(' ni '):'')+'</p><ul><li><i style="--c:var(--n3)"></i><span>Cada raya del anillo es un podio de ese mes</span></li><li><i style="--c:#d9c400"></i><span>Si es amarilla, salió campeón</span></li></ul><div class="herr"><a class="btn" id="tjb" hidden>Descargar tarjeta</a><button type="button" class="btn dos-b" data-comparar="blader" data-x="'+esc(b.x)+'">Comparar con otro</button></div>'+(b.lo.length?'<details class="todos"><summary>Personalizar tarjeta</summary><div id="pz">'+persT(b)+'</div></details>':'')+'</div></div>'+vLogros(b)
     +'<p class="panel chico"><b>No es un ranking.</b> Son los podios que las comunidades publicaron en Instagram, así que pueden faltar torneos. Dos personas con el mismo apodo se cuentan juntas. ¿Hay un error o quieres salir de la página? <a href="https://www.instagram.com/beybladela/" rel="noopener">Escríbenos a @beybladela</a></p>';
 }
 var TJB=null;
@@ -819,7 +878,9 @@ function cambiaSello(v){
   $('#pz').innerHTML=persT(b);var f=$('#pz [data-sello="'+v+'"]')||$('#pz [data-sello]');if(f)f.focus({preventScroll:true});pintaTarjeta(b);
 }
 function pintaTarjeta(b){
-  TJB=b;var V=b.sel.map(function(i){return b.lo[i]});if(!b.fo)b.fo=traeFoto(b.ins.x);
+  TJB=b;var V=b.sel.map(function(i){return b.lo[i]});if(!b.fo)b.fo=Promise.all([traeFoto(b.ins.x),b.ins.c&&CHI[b.ins.c]?traeFoto('',FPZ+'LockChip/LC-PRD-'+CHI[b.ins.c]+'.png'):null]).then(function(q){
+    if(!q[0]||!q[1])return q[0];
+    var c=document.createElement('canvas'),z=c.width=c.height=420,g=c.getContext('2d');q.forEach(function(i,n){var j=(n?.47:1)*z/Math.max(i.width,i.height);g.drawImage(i,z/2-i.width*j/2,z/2-i.height*j/2,i.width*j,i.height*j)});return c}); // en los CX, el chip va encima
   var yo=++turnoT,W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
   var CO='italic 800 #px "Barlow Condensed","Arial Narrow",sans-serif',BA='400 #px Barlow,"Segoe UI",sans-serif',NE='600 #px Barlow,"Segoe UI",sans-serif',fs=document.fonts;
   var le=fs?Promise.race([Promise.all(['italic 800 60px "Barlow Condensed"','400 30px Barlow','600 30px Barlow'].map(function(f){return fs.load(f)})).catch(function(){}),new Promise(function(r){setTimeout(r,4000)})]):Promise.resolve();
@@ -840,12 +901,12 @@ function pintaTarjeta(b){
       a=(a+f)/2;tx(cMes(b.a+'-'+('0'+(i+1)).slice(-2)),X+378*Math.cos(a),Y+10+366*Math.sin(a),BA,28,b.m[i].n?'#fff':'#a79cb3','center')}
     if(im){j=Math.min(380/im.width,380/im.height);g.drawImage(im,X-im.width*j/2,Y-im.height*j/2,im.width*j,im.height*j)}
     else tx(b.ins.x.split(' ').map(function(q){return q[0]}).join('').slice(0,2),X,Y+56,CO,170,'#fff','center');
-    tx(b.ins.x,X,1098,CO,64,LI,'center',960);tx('Su bey insignia, '+enIns(b),X,1140,BA,32,CL,'center',960);
+    tx(nomI(b),X,1098,CO,64,LI,'center',960);tx('Su bey insignia, '+enIns(b),X,1140,BA,32,CL,'center',960);
     g.fillStyle='rgba(255,255,255,.16)';g.fillRect(60,1168,960,2);
     [[b.n,b.n===1?'podio':'podios'],[b.t,b.t===1?'título':'títulos'],[b.c,b.c===1?'comunidad':'comunidades']].forEach(function(q,i){tx(String(q[0]),220+i*320,1236,NE,64,'#fff','center');tx(q[1],220+i*320,1274,BA,30,CL,'center')});
     tx('Podios publicados en Instagram en '+b.a+'. No es un ranking',X,1322,BA,26,'#a79cb3','center',960);
     var u;try{u=c.toDataURL('image/png')}catch(e){$('#tj').innerHTML='<div class="hueco">No se pudo crear la tarjeta</div>';return}
-    $('#tj').innerHTML='<img src="'+u+'" width="1080" height="1350" alt="'+esc('Tarjeta de '+b.x+', '+b.z+': '+pl(b.n,'podio','podios')+', '+pl(b.t,'título','títulos')+', '+pl(b.c,'comunidad','comunidades')+'. Bey insignia: '+b.ins.x+(V.length?'. Logros: '+V.map(function(q){return q.g.n}).join(', '):''))+'">';
+    $('#tj').innerHTML='<img src="'+u+'" width="1080" height="1350" alt="'+esc('Tarjeta de '+b.x+', '+b.z+': '+pl(b.n,'podio','podios')+', '+pl(b.t,'título','títulos')+', '+pl(b.c,'comunidad','comunidades')+'. Bey insignia: '+nomI(b)+(V.length?'. Logros: '+V.map(function(q){return q.g.n}).join(', '):''))+'">';
     var d=$('#tjb');d.href=u;d.download='blader-'+(sinT(b.x).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tarjeta')+'.png';d.hidden=false;
   });
 }
@@ -857,12 +918,14 @@ function detalle(tipo,x){ // si no aparece en el año elegido, muestra el últim
 function ficha(tipo,x,es){
   var bl=tipo==='blader',M=D.filter(es),dl=$('#det');
   var t=M.filter(function(d){return d.p===1}).length,h,partes_=function(f){var m=new Map();M.forEach(function(d){f(d).forEach(function(k){suma(m,k,d)})});return orden(m)};
-  var sub=bl?'Blader':may(nTipo(tipo)[2])+(tipoDe(x)?' de '+tipoDe(x).toLowerCase():'')+(ANS.length>1?', '+AN:'');
+  var sub=bl?'Blader':may(nTipo(tipo)[2])+(tipo==='blade'&&esCX(x)?' CX':'')+(tipoDe(x)?' de '+tipoDe(x).toLowerCase():'')+(ANS.length>1?', '+AN:'');
   h='<div class="det-cab">'+(bl?avatar(x):img(tipo,x,tipo==='deck'?96:120))+'<div><p style="color:#cfc6d8;font-weight:600">'+esc(sub)+'</p><h2>'+esn(x)+'</h2></div><button type="button" class="cerrar" aria-label="Cerrar">×</button></div><div class="det">';
   var tb=bl&&datosBl(x,M);
   if(bl)h+=vTarjeta(tb);
   else h+='<div class="cifras"><div><b class="num">'+M.length+'</b>'+(M.length===1?'podio':'podios')+'</div><div><b class="num">'+t+'</b>'+(t===1?'título':'títulos')+'</div><div><b class="num">'+ps(pc(M.length,D.length))+'</b>de los decks del año</div><div><b class="num">'+fch(M[M.length-1].e.f).slice(0,5)+'</b>primer podio del año</div></div>';
   if(!bl&&tipo!=='deck')h+='<div><button type="button" class="btn dos-b" data-comparar="'+tipo+'" data-x="'+esc(x)+'">Comparar con otro</button></div>';
+  if(tipo==='blade'&&esCX(x))h+=panelCX(M,function(b){return b.blade===x},x);
+  if(tipo==='combo'&&partes(x)&&partes(x).cx)h+=panelCX(M,function(b){return b.combo===x},'');
   if(!bl){
     if(tipo!=='bit'&&tipo!=='deck'){
       var eX=estilo(beysDe(M,function(b){return tipo==='combo'?b.combo===x:b[tipo]===x}));
@@ -905,14 +968,14 @@ function piezasDe(bs){ // piezas distintas de una lista de beys, y las que se re
 }
 function rejilla(){
   var tp=S.tP,q=sinT(S.qP.trim()),l=orden(contar(T,tp));
-  if(q)l=l.filter(function(o){return sinT(o.x).indexOf(q)>=0});
+  if(q)l=l.filter(function(o){return busT(tp,o.x).indexOf(q)>=0});
   var tot=l.length;
   if(!q&&!S.verP)l=l.filter(function(o,i){return i<24||tengo(tp,o.x)});
   return(l.length?'<div class="piezas">'+l.map(function(o){return'<button type="button" data-mi="'+tp+'" data-x="'+esc(o.x)+'" aria-pressed="'+tengo(tp,o.x)+'">'+foto(o.x,56)+'<span>'+esc(o.x)+'</span></button>'}).join('')+'</div>':'<p class="vacio">Ninguna pieza con ese nombre llegó a un podio.</p>')
     +(l.length<tot?'<button type="button" class="mas" data-verp>Ver las '+tot+'</button>':'');
 }
 function filaArma(tipo,x,bs,o,extra){
-  return'<li><button type="button" '+(tipo?abre(tipo,x):'disabled style="cursor:default"')+'><span class="trio">'+bs.map(function(b){return foto(b.blade,46)}).join('')+'</span><span>'+bs.map(function(b){return'<span class="by3">'+esn(b.combo)+'</span>'}).join('')+(extra||'')+'</span>'+(o?'<span class="val num">'+o.n+'<small>'+(o.n===1?'podio':'podios')+'</small><small>'+pl(o.t,'título','títulos')+'</small></span>':'<span></span>')+'</button></li>';
+  return'<li><button type="button" '+(tipo?abre(tipo,x):'disabled style="cursor:default"')+'><span class="trio">'+bs.map(function(b){return bey(b,46)}).join('')+'</span><span>'+bs.map(function(b){return'<span class="by3">'+esn(b.combo)+'</span>'}).join('')+(extra||'')+'</span>'+(o?'<span class="val num">'+o.n+'<small>'+(o.n===1?'podio':'podios')+'</small><small>'+pl(o.t,'título','títulos')+'</small></span>':'<span></span>')+'</button></li>';
 }
 function mejorTrio(cs){ // los 3 combos con más podios que no repiten piezas
   var L=cs.slice(0,60).map(function(o){var b=partes(o.x);return{b:b,n:o.n,k:['b'+b.blade,b.ratchet?'r'+b.ratchet:'','t'+b.bit].filter(Boolean)}}),best=null;
@@ -945,7 +1008,7 @@ function vArma(){
     if(tr)h+='<div class="panel"><h3>Idea con tus mejores combos</h3><p class="suave chico">Junta tus 3 combos con más podios sin repetir piezas. Es una idea: no significa que ese deck ya haya ganado.</p><ol class="arm">'+tr.l.map(function(c){return filaArma('combo',c.b.combo,[c.b],{n:c.n,t:cs.filter(function(o){return o.x===c.b.combo})[0].t})}).join('')+'</ol></div>';
     h+='<div class="panel"><h3>Tus combos con más podios</h3><ol class="arm">'+cs.slice(0,8).map(function(o){return filaArma('combo',o.x,[partes(o.x)],o)}).join('')+'</ol></div></div></section>';
   }
-  return h+'<p class="suave chico" style="margin-top:16px">Solo salen piezas que llegaron a un podio. En los blades CX la letra final, como la W de Drake Blast W, es el assist: revisa que también lo tengas.</p>';
+  return h+'<p class="suave chico" style="margin-top:16px">Solo salen piezas que llegaron a un podio. En los blades CX, como Blast Heavy, la segunda palabra es el assist: revisa que también lo tengas. El chip puede ser cualquiera.</p>';
 }
 
 /* ---------- Vista: comparar ---------- */
@@ -976,7 +1039,7 @@ function selP(B,lado,k,rot){
 }
 /* Lista con fotos y buscador. eli dice qué se elige: "cmpA" o "pA|b" (combo 1, blade) */
 var eli='';
-function nomE(k,v){return v===''||v==null?'Cualquiera':v==='-'?(k==='r'?'Integrado':'Sin assist'):v}
+function nomE(k,v){return v===''||v==null?'Cualquiera':v==='-'?(k==='r'?'Integrado':'No se publicó'):v}
 function opsE(){
   var q=eli.split('|'),k=q[1];
   if(!k)return rankT(base(),S.cmpT).map(function(o){return{v:o.x,x:o.x,n:o.n,t:o.t}});
@@ -984,7 +1047,7 @@ function opsE(){
 }
 function listaE(){
   var q=eli.split('|'),k=q[1],tp=k?{b:'blade',r:'ratchet',t:'bit'}[k]:S.cmpT,ac=k?S[q[0]][k]||'':S[eli],tx=sinT($('#eq').value).trim(),ws=tx.split(/\s+/).filter(Boolean);
-  var l=opsE().filter(function(o){var s=sinT(o.x);return ws.every(function(w){return s.indexOf(w)>=0})});
+  var l=opsE().filter(function(o){var s=busT(tp||'',o.x);return ws.every(function(w){return s.indexOf(w)>=0})});
   if(tx)l=l.filter(function(o){return sinT(o.x).indexOf(tx)===0}).concat(l.filter(function(o){return sinT(o.x).indexOf(tx)!==0})); // primero los que parten igual
   $('#el').innerHTML=l.length?l.slice(0,120).map(function(o){
     var im=!tp||o.v===''||o.v==='-'?'<span class="foto"><span class="sinf">'+(o.v===''?'?':'–')+'</span></span>':fotoC(tp,o.v,44),es_=tp&&tp!=='blader'?tipoDe(o.v):'';
@@ -1010,11 +1073,11 @@ function ponPz(pz,kz,v){
 function hallaP(lado,txt){ // combos que calzan con lo escrito o, si no hay texto, con las piezas elegidas
   var w=sinT(txt||'').split(/\s+/).filter(Boolean),p=S[lado],c=calza(p);
   if(!w.length&&enteroP(p))return'';
-  var l=orden(contar(base(),'combo')).filter(function(o){return w.length?w.every(function(q){return sinT(o.x).indexOf(q)>=0}):c(partes(o.x))});
+  var l=orden(contar(base(),'combo')).filter(function(o){return w.length?w.every(function(q){return busT('combo',o.x).indexOf(q)>=0}):c(partes(o.x))});
   return l.length?l.slice(0,6).map(function(o){return'<button type="button" data-pone="'+lado+'" data-x="'+esc(o.x)+'">'+esn(o.x)+' <small>('+o.n+')</small></button>'}).join('')+(l.length>6?'<span class="chico suave" style="align-self:center">y '+(l.length-6)+' más</span>':''):'<span class="chico suave">Ningún combo de podio calza.</span>';
 }
 function armaP(B,lado,n,c){
-  return'<div class="panel armc" style="--c:var('+c+')"><h3>Combo '+n+'</h3><div class="pzs">'+selP(B,lado,'b','Blade')+selP(B,lado,'a','Assist')+selP(B,lado,'r','Ratchet')+selP(B,lado,'t','Bit')+'</div><input class="txt" type="search" autocomplete="off" data-bus="'+lado+'" placeholder="O busca: shark 1-60 rush" aria-label="Buscar el combo '+n+'"><div class="res" id="r'+lado+'">'+hallaP(lado,'')+'</div></div>';
+  return'<div class="panel armc" style="--c:var('+c+')"><h3>Combo '+n+'</h3><div class="pzs">'+selP(B,lado,'b','Blade')+selP(B,lado,'a',CXE.hasOwnProperty(S[lado].b)?'Over y assist':'Assist')+selP(B,lado,'r','Ratchet')+selP(B,lado,'t','Bit')+'</div><input class="txt" type="search" autocomplete="off" data-bus="'+lado+'" placeholder="O busca: shark 1-60 rush" aria-label="Buscar el combo '+n+'"><div class="res" id="r'+lado+'">'+hallaP(lado,'')+'</div></div>';
 }
 function fotoC(tipo,x,t){return tipo==='blader'?avatar(x,t):img(tipo,x,t)}
 function vComp(){
@@ -1030,7 +1093,7 @@ function vComp(){
   if(co)h+='<div class="dos" style="margin-bottom:20px">'+armaP(B,'pA',1,'--s1')+armaP(B,'pB',2,'--s2')+'</div>';
   var lado=function(k,x,c){
     if(co){var p=S[k==='cmpA'?'pA':'pB'],fs=[p.b,p.r,p.t].filter(function(q){return q&&q!=='-'}),en=enteroP(p)&&partes(x);
-      var im='<span class="trio">'+(fs.length?fs.map(function(q,i){return foto(q,i?40:fs.length>1?68:84)}).join(''):foto('?',84))+'</span>';
+      var im=en&&en.cx?img('combo',x,68):'<span class="trio">'+(fs.length?fs.map(function(q,i){return foto(q,i?40:fs.length>1?68:84)}).join(''):foto('?',84))+'</span>';
       return'<div class="lado" style="--c:var('+c+')">'+(en||p.b?'<button type="button" style="border:0;background:transparent;padding:0" aria-label="Ver detalle" '+(en?abre('combo',x):abre('blade',p.b))+'>'+im+'</button>':im)+'<b>'+esn(x)+'</b></div>'}
     return'<div class="lado" style="--c:var('+c+')"><button type="button" class="lk2" style="border:0;background:transparent;padding:0" aria-label="Ver detalle de '+esc(x)+'" '+abre(tp,x)+'>'+fotoC(tp,x,96)+'</button><button type="button" class="elb" data-eli="'+k+'" aria-haspopup="dialog" aria-label="'+(k==='cmpA'?'Primero: ':'Segundo: ')+esc(x)+'. Cambiar"><span>'+esn(x)+'</span></button></div>'};
   var ti=function(M){return M.filter(function(d){return d.p===1}).length},f=function(t,u,v,nu,nv){return'<div><b class="num'+(nu>nv?' gana':'')+'">'+u+'</b><span>'+t+'</span><b class="num'+(nv>nu?' gana':'')+'">'+v+'</b></div>'};
@@ -1192,9 +1255,9 @@ function vImagen(){
   var yo=++turno,mes=S.mes;setTimeout(function(){dibuja(x,mes,yo)},0);
   return h;
 }
-function traeFoto(n){ // pide la foto por un servicio que permite dibujarla; si falla, van las iniciales
+function traeFoto(n,u){ // pide la foto por un servicio que permite dibujarla; si falla, van las iniciales
   return new Promise(function(ok){
-    var f=F[n];if(!f||!/^https:\/\//.test(f[0]))return ok(null);
+    var f=u?[u]:F[n];if(!f||!/^https:\/\//.test(f[0]))return ok(null);
     var i=new Image(),t=setTimeout(function(){ok(null)},9000);i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';
     i.onload=function(){clearTimeout(t);ok(i)};i.onerror=function(){clearTimeout(t);ok(null)};
     i.src='https://images.weserv.nl/?w=420&output=png&url='+encodeURIComponent(f[0]);
@@ -1530,7 +1593,9 @@ function enlace(){
   return ENLACE+'?'+p.join('&');
 }
 function aplica(p){ // deja la página como venía en el enlace; ignora lo que no conoce
-  var en=function(l,v){return l.indexOf(v)>=0};
+  var en=function(l,v){return l.indexOf(v)>=0},cp=function(x){var v=String(x||'').split('~'),b;if(v.length===4&&!esCX(v[0])){b=leeBey([v[0],v[1]==='-'?'':v[1],v[2],v[3]]);if(b.cx){v[0]=b.blade;v[1]=b.as||v[1]}}return v.join('~')};
+  if(p.ct==='combo'){p.uno=cp(p.uno);p.dos=cp(p.dos)}else if(p.ct==='blade'){p.uno=alDia('blade',p.uno);p.dos=alDia('blade',p.dos)}
+  if(p.sin)p.sin=p.sin.split('~').map(function(x){return alDia('blade',x)}).join('~');
   if(en(ANS,p.ano))ponAno(p.ano);
   if(VISTAS.some(function(v){return v[0]===p.ver}))S.v=p.ver;
   if(/^(30|90|todo)$/.test(p.per)||en(MS,p.per))S[perK()]=p.per;
@@ -1561,15 +1626,15 @@ function comparte(){
 var IDX=[],sel=-1,res=[];
 function indice(){
   IDX=[];
-  ['blade','ratchet','bit','combo'].forEach(function(t){contar(T,t).forEach(function(o){IDX.push({t:t,x:o.x,n:o.n,k:sinT(o.x)})})});
+  ['blade','ratchet','bit','combo'].forEach(function(t){contar(T,t).forEach(function(o){IDX.push({t:t,x:o.x,n:o.n,k:busT(t,o.x)})})});
   var w=new Map();T.forEach(function(d){w.set(d.w,(w.get(d.w)||0)+1)});w.forEach(function(n,x){IDX.push({t:'blader',x:x,n:n,k:sinT(x)})});
 }
 function sugiere(){
   var q=sinT($('#q').value.trim()),u=$('#sug');sel=-1;
   if(!q){u.hidden=true;$('#q').setAttribute('aria-expanded','false');return}
   var ws=q.split(/\s+/);
-  res=IDX.filter(function(o){return ws.every(function(w){return o.k.indexOf(w)>=0})}).map(function(o){return{o:o,s:(o.k===q?1e6:0)+(o.k.indexOf(q)===0?2e3:0)+(o.t==='combo'?0:900)+o.n}}).sort(function(a,b){return b.s-a.s}).slice(0,12).map(function(r){return r.o});
-  u.innerHTML=res.length?res.map(function(o,i){return'<li role="option" id="s'+i+'" data-i="'+i+'" aria-selected="false">'+fotoC(o.t,o.x,34)+'<span>'+esc(o.x)+'</span><small>'+may(o.t)+', '+pl(o.n,'podio','podios')+(ANS.length>1?' en total':'')+'</small></li>'}).join(''):'<li style="cursor:default" class="suave">Nada con ese nombre en los podios</li>';
+  res=IDX.filter(function(o){return ws.every(function(w){return o.k.indexOf(w)>=0})}).map(function(o){return{o:o,s:(sinT(o.x)===q?1e6:0)+(o.k.indexOf(q)===0?2e3:0)+(o.t==='combo'?0:900)+o.n}}).sort(function(a,b){return b.s-a.s}).slice(0,12).map(function(r){return r.o});
+  u.innerHTML=res.length?res.map(function(o,i){return'<li role="option" id="s'+i+'" data-i="'+i+'" aria-selected="false">'+fotoC(o.t,o.x,34)+'<span>'+esc(o.x)+(o.t==='blade'?marcaCX(o.x):'')+'</span><small>'+may(o.t)+', '+pl(o.n,'podio','podios')+(ANS.length>1?' en total':'')+'</small></li>'}).join(''):'<li style="cursor:default" class="suave">Nada con ese nombre en los podios</li>';
   u.hidden=false;$('#q').setAttribute('aria-expanded','true');
 }
 function elige(i){var o=res[i];if(!o)return;$('#sug').hidden=true;$('#q').setAttribute('aria-expanded','false');$('#q').blur();detalle(o.t,o.x)}
@@ -1738,7 +1803,7 @@ function tema(o){document.documentElement.dataset.tema=o?'oscuro':'claro';$('#te
 (function(){var g;try{g=localStorage.getItem('tema')}catch(e){}tema(g?g==='o':matchMedia('(prefers-color-scheme:dark)').matches)})();
 
 function listo(txt){
-  cargar(txt);indice();ponAno(ANS[0]);
+  cargar(txt);indice();ponAno(ANS[0]);S.mis.blade=uni(S.mis.blade.map(function(x){return alDia('blade',x)}));
   $('#pie').innerHTML='<p>Datos de podios publicados en Instagram por las comunidades. <button type="button" class="volver" style="padding:0;margin:0;color:inherit;text-decoration:underline" data-ir="fuentes">Ver todas las fuentes</button>. Muestran qué usan los que llegan arriba, no cuántas batallas gana cada combo. Una pieza con pocos podios puede cambiar mucho de un período a otro.</p><p style="margin-top:6px">Fotos de las piezas: <a href="https://beyblade.phstudy.org" rel="noopener">beyblade.phstudy.org</a>. Página de fans, sin relación con Takara Tomy ni Hasbro.</p>';
   filtros();pinta();
   var pq={};new URLSearchParams(location.search).forEach(function(v,k){pq[k]=v}); // enlace compartido
