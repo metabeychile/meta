@@ -411,10 +411,13 @@ function base(todos){ // filtros de zona, comunidad, tipo de torneo, liga y pues
   return (todos?T.filter(function(d){return d.e.f<=ULT}):D).filter(function(d){return(!S.zona||d.e.z===S.zona)&&(!S.cta||d.e.c===S.cta)&&pasaT(d.e)&&(!S.ser||d.e.s===S.ser)&&(!S.pto||d.p===1)});
 }
 function entre(ds,a,b){return ds.filter(function(d){return d.e.f>=a&&d.e.f<=b})}
-/* Peso de cada podio al ordenar. El 3G es el formato principal, también cuando obliga a llevar un combo o bit de ataque (la planilla lo marca como Estándar 3G); el resto vale un poco menos.
+/* Peso de cada podio al ordenar. El 3G es el formato principal, también cuando obliga a llevar un combo o bit de ataque; el resto vale un poco menos.
+   Esos dos tipos van por separado en el filtro, pero juntos en todo lo que mide el meta y los logros: usar es3() y no comparar el texto.
    Los porcentajes y las cantidades que se muestran son siempre los reales: el peso solo decide quién va primero. */
 var PESO={g:100,o:80};
-function pesoT(e){return e.t==='Estándar 3G'?PESO.g:PESO.o}
+var T3A='3G con ataque obligatorio';
+function es3(e){return e.t==='Estándar 3G'||e.t===T3A}
+function pesoT(e){return es3(e)?PESO.g:PESO.o}
 function suma(m,x,d){ // n podios, t títulos; v y vt lo mismo con peso; g y gt cuántos son en 3G
   var o=m.get(x);if(!o){o={x:x,n:0,t:0,v:0,vt:0,g:0,gt:0};m.set(x,o)}
   var g=d.e.w===PESO.g?1:0;o.n++;o.v+=d.e.w;o.g+=g;if(d.p===1){o.t++;o.vt+=d.e.w;o.gt+=g}
@@ -601,13 +604,13 @@ function panelCX(M,fn,x){ // de qué piezas se arma y cuáles le ponen; x: nombr
 }
 function notaPeso(A){ // solo si hay torneos de distinto peso
   if(uni(A.map(function(d){return d.e.w})).length<2)return'';
-  return'<div class="panel chico" style="margin-top:16px"><b>Cómo se ordena</b><ul style="margin:6px 0 0;padding-left:20px"><li>El 3G es el formato principal. Cada podio en 3G vale 1, también si obligaba a llevar un combo o bit de ataque.</li><li>Un podio con otras reglas, como baneos, 4G o solo ataque, vale '+dec(PESO.o)+'.</li><li>Si hay empate, va primero quien tiene más podios en 3G.</li><li>Esto solo cambia el orden. Los porcentajes y las cantidades son los reales.</li></ul></div>';
+  return'<div class="panel chico" style="margin-top:16px"><b>Cómo se ordena</b><ul style="margin:6px 0 0;padding-left:20px"><li>El 3G es el formato principal. Cada podio en 3G vale 1, también si obligaba a llevar un combo o bit de ataque. En el filtro Tipo de torneo se pueden ver por separado.</li><li>Un podio con otras reglas, como baneos, 4G o solo ataque, vale '+dec(PESO.o)+'.</li><li>Si hay empate, va primero quien tiene más podios en 3G.</li><li>Esto solo cambia el orden. Los porcentajes y las cantidades son los reales.</li></ul></div>';
 }
 function dec(v){return String(v/100).replace('.',',')}
-function tipoRegla(e){return e.rg&&sinT(e.rg)!==sinT(e.t)?e.t+': '+e.rg:e.t} // por ejemplo: Regla especial: Estándar 3G sin falda
+function tipoRegla(e){return regla(e)&&sinT(e.rg)!==sinT(e.t)?e.t+': '+e.rg:e.t} // por ejemplo: Regla especial: Estándar 3G sin falda
 function reglas(A){ // al filtrar por tipo, dice qué reglas hay detrás
   if(!S.tt.some(function(k){return k.indexOf('Estándar 3G')!==0}))return'';
-  var m=new Map();uni(A.map(function(d){return d.e})).forEach(function(e){var r=e.rg||e.t;m.set(r,(m.get(r)||0)+1)});
+  var m=new Map();uni(A.map(function(d){return d.e})).forEach(function(e){var r=e.t===T3A?reglaA(e):e.rg||e.t;m.set(r,(m.get(r)||0)+1)});
   return'<div class="panel chico" style="margin-bottom:16px"><b>Torneos sumados, según su regla</b><ul style="margin:6px 0 0;padding-left:20px">'+Array.from(m).sort(function(a,b){return b[1]-a[1]}).map(function(x){return'<li>'+esc(x[0])+' ('+pl(x[1],'torneo','torneos')+')</li>'}).join('')+'</ul></div>';
 }
 function pocos(n,as){return'<p class="panel chico" style="margin-bottom:16px"><b>Ojo:</b> aquí hay solo '+(as?pl(n,'bey CX','beys CX'):pl(n,'deck','decks'))+'. Con tan pocos, uno solo mueve mucho los porcentajes.</p>'}
@@ -799,7 +802,7 @@ function racha(M){ // si el mismo día ganó un torneo y otro no, el que no gan�
   var m=0,c=0;M.slice().sort(function(a,b){return a.e.f<b.e.f?-1:a.e.f>b.e.f?1:(a.p===1)-(b.p===1)}).forEach(function(d){c=d.p===1?c+1:0;m=Math.max(m,c)});
   return conN(m,NV.racha,'salió 1er lugar en '+m+' podios seguidos.','seguidos');
 }
-function todoT(M){var l=uni(campeones(M).map(function(d){return d.e.t}));return conN(l.length,NV.todo,'fue campeón en '+l.length+' formatos distintos: '+yy(l)+'.','formatos')}
+function todoT(M){var l=uni(campeones(M).map(function(d){return es3(d.e)?'Estándar 3G':d.e.t}));return conN(l.length,NV.todo,'fue campeón en '+l.length+' formatos distintos: '+yy(l)+'.','formatos')}
 var GAN={};
 function delAnio(){ // títulos de cada blader y decks de cada torneo, en el año elegido
   if(GAN[AN])return GAN[AN];
@@ -1517,13 +1520,13 @@ function vFuentes(){
 }
 
 /* ---------- Vistas: joyas ocultas y sin los de siempre ---------- */
-function base3(sinPto){ // solo Estándar 3G, salvo que se elija otra cosa
+function base3(sinPto){ // solo 3G, con o sin ataque obligatorio, salvo que se elija otra cosa
   var pt=S.pto,p=periodo();if(sinPto)S.pto=0;
   var A=entre(base(true),p.a,p.b);S.pto=pt;
-  return S.tt.length||S.f3!=='3g'?A:A.filter(function(d){return d.e.t==='Estándar 3G'});
+  return S.tt.length||S.f3!=='3g'?A:A.filter(function(d){return es3(d.e)});
 }
 function segF(){return S.tt.length?'':seg('f3',[['3g','Solo 3G'],['todo','Todos los formatos']],S.f3,'Formato')}
-function nota3(){return S.tt.length?'Con los tipos de torneo que elegiste en los filtros.':S.f3==='3g'?'Solo torneos Estándar 3G. Incluye los que obligan a llevar un combo o bit de ataque. Si una publicación no menciona reglas, se cuenta como 3G.':'Suma todos los formatos, también los que tienen baneos o solo permiten ataque.'}
+function nota3(){return S.tt.length?'Con los tipos de torneo que elegiste en los filtros.':S.f3==='3g'?'Solo torneos 3G, también los que obligan a llevar un combo o bit de ataque. Si una publicación no menciona reglas, se cuenta como 3G.':'Suma todos los formatos, también los que tienen baneos o solo permiten ataque.'}
 function joyas(A,tipo){ // poco usadas, probadas por varios y campeonas más que el promedio
   var N=A.length,bs=campeones(A).length/(N||1),lim=Math.max(5,Math.round(N*(tipo==='combo'?.02:.05))),w=new Map();
   A.forEach(function(d){d.k[tipo].forEach(function(x){var o=w.get(x)||{w:new Set(),u:''};o.w.add(d.w);if(d.e.f>o.u)o.u=d.e.f;w.set(x,o)})});
@@ -1593,7 +1596,7 @@ function vAnti(){
     if(L.length)h+='<details class="todos"'+(L.length<3?' open':'')+'><summary>Ver los mejores de todo Chile y cómo les va aquí</summary>'+chi+'</details>';
     else h+='<p class="panel" style="margin-bottom:16px"><b>'+(Q.n?'Todavía no hay uno que destaque aquí.':'Aquí todavía no hay duelos así.')+'</b> '+(Q.n?'Hubo '+pl_(Q.n)+', pero ningún '+S.aT+' se repite lo suficiente o supera lo normal. ':'')+'Estos son los mejores de todo Chile y cómo les va aquí.</p>'+chi;
   }
-  return h+'<p class="chico" style="margin:16px 0 0"><b>Son pistas, no pruebas:</b> quedar más arriba en el podio no significa que le ganó en la mesa.</p><details class="todos"><summary>Cómo se calcula</summary><div class="panel chico"><ul style="margin:0;padding-left:20px"><li>No sabemos quién le ganó a quién en cada batalla, solo cómo quedó el podio. Por eso contamos duelos: un deck con '+esc(r)+' y otro sin '+(uno?'él':'ninguno')+', en el mismo podio.</li><li>Si el deck sin '+(uno?esc(uno):'ellos')+' quedó más arriba, es un duelo a favor de sus combos.</li><li>La raya en cada barra es lo normal'+(lug?' en todo Chile':'')+': esos decks quedan arriba el '+ps(m)+' de las veces, en '+QN.n+' duelos.</li><li>Salen los que superan lo normal, con '+k.n+' duelos, '+k.e+' torneos y '+k.w+' bladers distintos o más.'+(k===AMINL?' En todo Chile se piden '+AMIN.n+', '+AMIN.e+' y '+AMIN.w+'; aquí menos, porque hay menos torneos.':'')+' El orden da menos peso a los que tienen pocos duelos.</li>'+(otro?'<li>Esos decks sí pueden llevar '+esc(otro)+'. Para dejar fuera a los dos, elige “Contra los dos”.</li>':'')+'<li>En el resultado también influyen los otros beys del deck y el jugador.</li><li>'+(S.tt.length?'Con los tipos de torneo que elegiste en los filtros.':'Solo torneos Estándar 3G, con los 3 beys publicados.')+'</li></ul></div></details></section>';
+  return h+'<p class="chico" style="margin:16px 0 0"><b>Son pistas, no pruebas:</b> quedar más arriba en el podio no significa que le ganó en la mesa.</p><details class="todos"><summary>Cómo se calcula</summary><div class="panel chico"><ul style="margin:0;padding-left:20px"><li>No sabemos quién le ganó a quién en cada batalla, solo cómo quedó el podio. Por eso contamos duelos: un deck con '+esc(r)+' y otro sin '+(uno?'él':'ninguno')+', en el mismo podio.</li><li>Si el deck sin '+(uno?esc(uno):'ellos')+' quedó más arriba, es un duelo a favor de sus combos.</li><li>La raya en cada barra es lo normal'+(lug?' en todo Chile':'')+': esos decks quedan arriba el '+ps(m)+' de las veces, en '+QN.n+' duelos.</li><li>Salen los que superan lo normal, con '+k.n+' duelos, '+k.e+' torneos y '+k.w+' bladers distintos o más.'+(k===AMINL?' En todo Chile se piden '+AMIN.n+', '+AMIN.e+' y '+AMIN.w+'; aquí menos, porque hay menos torneos.':'')+' El orden da menos peso a los que tienen pocos duelos.</li>'+(otro?'<li>Esos decks sí pueden llevar '+esc(otro)+'. Para dejar fuera a los dos, elige “Contra los dos”.</li>':'')+'<li>En el resultado también influyen los otros beys del deck y el jugador.</li><li>'+(S.tt.length?'Con los tipos de torneo que elegiste en los filtros.':'Solo torneos 3G, también los que obligan a llevar ataque, con los 3 beys publicados.')+'</li></ul></div></details></section>';
 }
 
 /* ---------- Compartir ---------- */
@@ -1698,10 +1701,13 @@ function opciones(ev,campo,val){ // opciones con la cantidad de torneos, de más
 }
 function regla(e){ // regla corta, para juntar las que se escribieron distinto
   var r=e.rg||'';
-  if(!r||sinT(r)===sinT(e.t))return'';
+  if(!r||e.t===T3A||sinT(r)===sinT(e.t))return'';
   if(/^3G con (baneos?|banlist)$/i.test(r))return'Baneos sin detallar';
   if(/^(prohibidos|3G.*banlist)/i.test(r)&&/wizard rod/i.test(r)&&/shark scale/i.test(r))return'Sin Wizard Rod ni Shark Scale';
-  return r;
+  var m=/^3G, banlist: ([^;]+)$/i.exec(r);return m?'Sin '+m[1].replace(/ y ([^,]+)$/,' ni $1'):r;
+}
+function reglaA(e){ // qué pedía exactamente cada 3G con ataque obligatorio
+  var r=e.rg||'';return(/flat/i.test(r)?'Un bit Flat obligatorio':/\(bit\)|1 bit/i.test(r)?'Un bit de ataque obligatorio, con cualquier blade':'Un combo de ataque obligatorio, blade y bit')+(/deducid/i.test(r)?' (no lo dice el afiche: se dedujo de las otras fechas)':'');
 }
 function claveT(e){return e.k||(e.k=e.t+'|'+regla(e))}
 function pasaT(e){return!S.tt.length||S.tt.indexOf(claveT(e))>=0}
@@ -1710,7 +1716,8 @@ function tiposT(){ // tipos y reglas que hizo la comunidad elegida; se pueden ma
   ev.forEach(function(e){var x=g.get(e.t)||{n:0,h:new Map()},k=claveT(e);x.n++;x.h.set(k,(x.h.get(k)||0)+1);g.set(e.t,x)});
   S.tt=S.tt.filter(function(k){return ev.some(function(e){return claveT(e)===k})});
   var pone=function(k){return S.tt.indexOf(k)>=0},nom=[],h='<p>Marca uno o varios. Los datos se suman.</p>';
-  Array.from(g).sort(function(a,b){return b[1].n-a[1].n}).forEach(function(x){
+  var pri=function(t){return t==='Estándar 3G'?0:t===T3A?1:2}; // los dos 3G van juntos y primero
+  Array.from(g).sort(function(a,b){return pri(a[0])-pri(b[0])||b[1].n-a[1].n}).forEach(function(x){
     var ks=Array.from(x[1].h).sort(function(a,b){return b[1]-a[1]}),si=ks.filter(function(k){return pone(k[0])}).length;
     var rot=function(k){return k.split('|').slice(1).join('|')||(x[0]==='Estándar 3G'?'Estándar 3G':'Regla general')};
     if(si===ks.length)nom.push(x[0]);else ks.forEach(function(k){if(pone(k[0]))nom.push(rot(k[0])==='Regla general'?x[0]+' general':rot(k[0]))});
