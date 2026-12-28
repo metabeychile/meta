@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Creador de podios Beyblade X</title>
+<meta name="description" content="Haz la lámina de podio de tu torneo: escribe los combos y salen las piezas. Descárgala o ábrela en Canva.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Narrow:wght@500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Bebas+Neue&family=Oswald:wght@600&family=Russo+One&family=Teko:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--f0:#111314;--f1:#191c1e;--f2:#23272a;--f3:#2f3438;--li:#363c41;--t1:#f1f3f2;--t2:#a9b1b3;--ac:#f0b429;--act:#1c1503;--ok:#5cc8a4;--mal:#ff8a70;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--f0);color:var(--t1);font:500 16px/1.4 "Archivo Narrow",system-ui,sans-serif;display:grid;grid-template:auto 1fr/400px 1fr;grid-template-areas:"top top" "pan lie"}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header{grid-area:top;display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--li);background:var(--f1)}
+h1{font-size:18px;font-weight:700;margin:0 auto 0 0;line-height:1.15}h1 small{display:block;font-size:13px;font-weight:500;color:var(--t2)}
+.b{border:1px solid var(--li);background:var(--f2);border-radius:8px;min-height:40px;padding:0 14px;font-weight:600;white-space:nowrap}
+.b:hover{background:var(--f3)}.b:disabled{opacity:.4;cursor:default}.b.p{background:var(--ac);border-color:var(--ac);color:var(--act)}.b.p:hover{background:#ffc845}.b.ch{min-height:34px;padding:0 10px;font-size:14px}.b.an{width:100%}
+#pan{grid-area:pan;border-right:1px solid var(--li);background:var(--f1);display:flex;flex-direction:column;min-height:0}
+nav{display:flex;border-bottom:1px solid var(--li)}nav button{flex:1;border:0;background:none;min-height:44px;color:var(--t2);font-weight:600;border-bottom:3px solid transparent;padding:0 4px}nav button[aria-selected=true]{color:var(--t1);border-color:var(--ac)}
+#cont{overflow:auto;padding:16px;flex:1;min-height:0;scrollbar-width:thin}
+#lie{grid-area:lie;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--f0)}
+#mesa{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;overflow:hidden}
+#cv{max-width:100%;max-height:100%;touch-action:none;box-shadow:0 0 0 1px var(--li)}
+#cv.tr{background:repeating-conic-gradient(#3a3f43 0 25%,#2a2e31 0 50%) 0 0/24px 24px}
+#pie{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--li);background:var(--f1);min-height:57px}
+#pie .txt{color:var(--t2);font-size:15px;flex:1 1 160px}
+#pie input[type=range]{width:130px}
+fieldset{border:0;margin:0 0 20px;padding:0;min-width:0}legend,.tit{font-weight:700;font-size:16px;margin-bottom:8px;padding:0}
+label.c{display:block;margin-bottom:12px;font-size:14px;color:var(--t2)}label.c>span{display:flex;justify-content:space-between}
+input[type=text],input[type=search],select,textarea{width:100%;border:1px solid var(--li);background:var(--f0);border-radius:8px;min-height:42px;padding:8px 12px;color:var(--t1);font-size:16px}
+textarea{resize:vertical;min-height:110px}input[type=range]{width:100%;accent-color:var(--ac);height:28px;margin:0}
+input[type=color]{width:44px;height:40px;border:1px solid var(--li);border-radius:8px;background:var(--f0);padding:3px;cursor:pointer}
+.fila{display:flex;gap:8px;align-items:center}.fila>*{min-width:0}.fila>.cr{flex:1}
+.ops{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.ops button{border:1px solid var(--li);background:var(--f2);border-radius:8px;min-height:38px;padding:0 12px;font-weight:600;font-size:15px}.ops button[aria-pressed=true]{background:var(--t1);color:var(--f0);border-color:var(--t1)}
+.nota{font-size:14px;color:var(--t2);margin:0 0 12px}
+.pu{border-top:1px solid var(--li);padding:14px 0}.pu:first-of-type{border-top:0;padding-top:0}
+.pu>.cab{display:flex;gap:8px;align-items:center;margin-bottom:10px}.num{font:800 26px/1 "Barlow Condensed";min-width:32px}
+.fo{width:48px;height:48px;flex:none;border-radius:8px;border:1px dashed var(--t2);background:var(--f0) center/cover;font-size:12px;color:var(--t2);padding:0;line-height:1.1}.fo.si{border-style:solid;border-color:var(--li);color:transparent}
+.by{margin-bottom:12px}.pz{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pz button{width:56px;border:1px solid var(--li);background:var(--f2);border-radius:8px;padding:3px 2px;font-size:12px;line-height:1.15;color:var(--t2);overflow:hidden}.pz button:hover{border-color:var(--t2)}
+.pz img,.sinf{display:block;width:40px;height:40px;object-fit:contain;margin:0 auto 2px}.sinf{border:1px dashed var(--li);border-radius:50%;display:grid;place-items:center;font-size:18px}.pz span.n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.falta{color:var(--mal);font-size:14px;margin-top:4px}
+dialog{border:1px solid var(--li);background:var(--f1);color:var(--t1);border-radius:14px;padding:0;width:min(720px,100vw - 24px);max-height:min(86dvh,800px)}dialog::backdrop{background:rgba(0,0,0,.65)}dialog[open]{display:flex;flex-direction:column}
+dialog .cab{display:flex;gap:8px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--li)}dialog h2{font-size:18px;margin:0 auto 0 0}dialog .cu{padding:16px;overflow:auto}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.gr button{border:1px solid var(--li);background:var(--f2);border-radius:10px;padding:8px 4px;font-size:14px;line-height:1.15}.gr button:hover{border-color:var(--t2)}.gr button[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.gr img{display:block;width:68px;height:68px;object-fit:contain;margin:0 auto 6px}.gr small{color:var(--t2);display:block;font-size:12px}
+.exp{display:grid;gap:10px}.exp button{text-align:left;border:1px solid var(--li);background:var(--f2);border-radius:10px;padding:12px 14px}.exp button:hover{background:var(--f3)}.exp b{display:block;font-size:17px}.exp span{color:var(--t2);font-size:15px}
+#av{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--t1);color:var(--f0);border-radius:10px;padding:10px 16px;font-weight:600;z-index:50;max-width:calc(100vw - 32px)}
+#carga{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--f2);border:1px solid var(--li);border-radius:8px;padding:4px 12px;font-size:14px}
+a{color:var(--ac)}
+@media(max-width:860px){body{grid-template:auto 46dvh 1fr/1fr;grid-template-areas:"top" "lie" "pan"}#pan{border-right:0;border-top:1px solid var(--li)}#mesa{padding:8px}header{padding:6px 10px}h1{font-size:16px}h1 small,.ancho{display:none}.b{padding:0 11px}#pie{padding:6px 10px;min-height:52px;flex-wrap:nowrap;overflow-x:auto}#pie .txt{flex:1 0 auto;max-width:46vw;font-size:14px;line-height:1.15}#pie input[type=range]{width:96px;flex:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Creador de podios<small>Beyblade X</small></h1>
+  <button class="b" id="des" aria-label="Deshacer" title="Deshacer (Ctrl+Z)">↶</button>
+  <button class="b" id="reh" aria-label="Rehacer" title="Rehacer (Ctrl+Y)">↷</button>
+  <button class="b" id="proy">Mi podio</button>
+  <button class="b p" id="exp">Descargar</button>
+</header>
+<section id="pan" aria-label="Opciones">
+  <nav role="tablist"><button role="tab" data-tab="combos">Combos</button><button role="tab" data-tab="orden">Orden</button><button role="tab" data-tab="estilo">Estilo</button><button role="tab" data-tab="fondo">Fondo</button></nav>
+  <div id="cont" role="tabpanel"></div>
+</section>
+<main id="lie">
+  <div id="mesa"><canvas id="cv" aria-label="Vista previa de la lámina. Arrastra las partes para moverlas."></canvas><div id="carga" hidden>Cargando fotos…</div></div>
+  <div id="pie"></div>
+</main>
+<dialog id="dlg"></dialog>
+<input type="file" id="arch" hidden>
+<div id="av" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
