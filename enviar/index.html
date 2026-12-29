@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Enviar un podio al meta chileno</title>
+<meta name="description" content="Envía el podio de tu torneo de Beyblade X para sumarlo al meta chileno.">
+<meta property="og:title" content="Enviar un podio al meta chileno">
+<meta property="og:description" content="Manda el podio de tu torneo de Beyblade X, con sus combos y sus pruebas.">
+<link rel="icon" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--plano:#f6f4f8;--sup:#fff;--sup2:#faf8fb;--tinta:#17131c;--tinta2:#625a6c;--linea:#d9d1df;--marca:#15131a;--acento:#b8107f;--acento-t:#fff;--ok:#0a7038;--ok-b:#e2f5e9;--mal:#b3261e;--ojo-b:#fff3cd;--ojo:#5c4400;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--plano:#0d0c10;--sup:#18161d;--sup2:#221f29;--tinta:#f6f3fa;--tinta2:#aaa3b5;--linea:#3a3445;--acento:#ff7fd1;--acento-t:#1d0a17;--ok:#52e08a;--ok-b:#12301f;--mal:#ff9d8f;--ojo-b:#352b0c;--ojo:#f6dd92;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--plano);color:var(--tinta);font:400 16px/1.45 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-style:italic;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:28px}h2{font-size:28px;margin-bottom:4px}h3{font-size:17px;font-weight:700;margin:0}
+p{margin:0}a{color:var(--acento)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.cab{background:linear-gradient(#35e07c 0 3px,#f7ea27 3px 6px,#ff4fc3 6px 9px) bottom/100% 9px no-repeat,#15131a;color:#fff;padding:16px 16px 25px}
+.cab>div,main{max-width:600px;margin:0 auto}.cab a{color:#cfc6d8;font-size:14px}
+main{padding:20px 16px 48px}.pasos{font-size:14px;color:var(--tinta2);margin-bottom:12px}.barra{height:6px;border-radius:3px;background:var(--linea);margin-top:6px;overflow:hidden}.barra i{display:block;height:100%;background:var(--acento)}
+.ay{color:var(--tinta2);font-size:14px}.caja{background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:16px;margin-top:16px}
+.caja ul{margin:8px 0 0;padding-left:20px}.caja li+li{margin-top:6px}.ojo{background:var(--ojo-b);color:var(--ojo);border:0}
+label,.et{display:block;font-weight:600;margin:20px 0 6px}label .ay,.et .ay{display:block;font-weight:400}
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-height:48px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);padding:10px 12px;font-size:16px}
+textarea{min-height:96px;resize:vertical}[aria-invalid=true]{border-color:var(--mal)!important;box-shadow:0 0 0 1px var(--mal)}
+.err{color:var(--mal);font-size:14px;font-weight:600;margin-top:6px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}.ops button{min-height:44px;padding:0 14px;border:1px solid var(--linea);border-radius:10px;background:var(--sup);font-weight:600}
+.ops button[aria-pressed=true]{background:var(--acento);border-color:var(--acento);color:var(--acento-t)}
+.bt{display:block;width:100%;min-height:52px;border:1px solid var(--linea);border-radius:12px;background:var(--sup);font-weight:700;margin-top:12px}.bt.p{background:var(--acento);border-color:var(--acento);color:var(--acento-t)}.bt:disabled{opacity:.5;cursor:default}
+.pie{display:flex;gap:12px;margin-top:28px}.pie .bt{margin:0}.pie .bt:first-child:not(:last-child){flex:0 0 112px}
+.bey h3{margin-bottom:10px}.pz{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;border:1px solid var(--linea);border-radius:10px;background:var(--sup2);padding:6px 12px 6px 6px;margin-top:8px}
+.pz img,.li img,.pz .nf,.li .nf{width:48px;height:48px;object-fit:contain;display:block}.pz small{display:block;color:var(--tinta2);font-size:13px}.pz b{font-weight:600}.pz .va{color:var(--tinta2);font-weight:400}.nom{margin-top:12px;font-weight:600}
+dialog{border:0;padding:0;margin:0 auto;width:min(600px,100%);max-width:none;height:100dvh;max-height:none;background:var(--plano);color:var(--tinta)}dialog::backdrop{background:rgba(0,0,0,.6)}
+.dl{display:flex;flex-direction:column;height:100%}.dc{padding:12px 16px;border-bottom:1px solid var(--linea);background:var(--sup)}.dc div{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.dc button{border:0;background:none;min-height:44px;font-weight:600;color:var(--acento)}
+.dg{overflow:auto;flex:1;padding:8px 16px 24px}.li{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linea);background:none;padding:6px 0;min-height:60px}.li:disabled{opacity:.45;cursor:default}.li small{display:block;color:var(--tinta2)}
+.fts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.fts div{position:relative;border:1px solid var(--linea);border-radius:10px;overflow:hidden;background:var(--sup2);font-size:13px}.fts img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.fts span{display:block;padding:12px;overflow-wrap:anywhere}.fts button{width:100%;min-height:44px;border:0;background:var(--sup);font-weight:600;color:var(--mal);font-size:14px}
+.sube{display:grid;place-items:center;min-height:52px;border:2px dashed var(--linea);border-radius:12px;font-weight:600;cursor:pointer;background:var(--sup);margin:8px 0 0}.sube input{position:absolute;opacity:0;width:1px;height:1px}.sube:focus-within{outline:3px solid var(--acento)}
+.ck{display:grid;grid-template-columns:24px 1fr;gap:12px;font-weight:500;margin-top:16px}.ck input{width:22px;height:22px;accent-color:var(--acento)}
+.res dt{font-size:14px;color:var(--tinta2);margin-top:12px}.res dd{margin:0;font-weight:500;overflow-wrap:anywhere}.cod{font:700 34px/1.2 Barlow,sans-serif;letter-spacing:.06em;margin:12px 0}
+</style>
+</head>
+<body>
+<header class="cab"><div><h1>Enviar un podio</h1><a href="../">Ir al meta chileno</a></div></header>
+<main id="m"><p>Cargando…</p></main>
+<dialog id="d" aria-labelledby="dt"><div class="dl"><div class="dc"><div><h3 id="dt"></h3><button type="button" id="dx">Cerrar</button></div><input id="dq" type="search" placeholder="Busca por nombre" aria-label="Busca una pieza" autocomplete="off"></div><div class="dg" id="dg"></div></div></dialog>
+<script src="enviar.js"></script>
+</body>
+</html>
