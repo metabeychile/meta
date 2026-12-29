@@ -20,8 +20,8 @@ const OVF={Blitz:'B',Fortress:'G',Rage:'F',Delta:'P',Whip:'O',Tread:'T',Force:'W
 const pieza=(k,n)=>({n,v:vars(k,n)[0]?.[0]||''});
 const letra=(k,n)=>C[k][n]?C[k][n][0]:n;
 function llevaR(b){return!(b.blade&&SINR.includes(b.blade.n))&&!(b.bit&&SINRB.includes(b.bit.n))}
-function nombreB(b){if(!b.blade)return'';return[b.chip?.n,b.blade.n,b.over&&letra('over',b.over.n),b.assist&&letra('assist',b.assist.n)].filter(Boolean).join(' ')}
-function nombreV(b){return b.blade?[b.chip?.n,b.blade.n,((b.over?.n||'')+(b.assist?.n||''))].filter(Boolean).join(' '):''}
+function nombreB(b){if(!b.blade)return'';return[b.chip?.n,b.over&&letra('over',b.over.n),b.blade.n,b.assist&&letra('assist',b.assist.n)].filter(Boolean).join(' ')}
+function nombreV(b){return!b.blade?'':S.let?[b.chip?.n,b.over?.n,b.blade.n,b.assist?.n].filter(Boolean).join(' '):nombreB(b)}
 function nombreC(b){return[nombreB(b),b.ratchet?.n,b.bit?.n].filter(Boolean).join(' ')}
 
 /* ---------- Leer un combo escrito ---------- */
@@ -32,7 +32,7 @@ function leeBlade(tk){ // devuelve {p:puntos, b:{blade,chip,over,assist}}
   let best={p:0,b:null};if(!tk.length)return best;
   Object.keys(C.blade).forEach((n,i)=>{const ws=sinT(n).split(' '),us=new Set();let p=0,m=0;tk.forEach(t=>{let z=0,q=-1;ws.forEach((w,j)=>{if(!us.has(j)){const s=pal(t,w);if(s>z){z=s;q=j}}});if(q>=0){us.add(q);p+=z}else m++});p-=m*2.5+(ws.length-us.size)*.4+i*.001;if(us.size&&p>best.p)best={p,b:{blade:pieza('blade',n)}}});
   [...Object.keys(C.main),...Object.keys(C.metal)].forEach(n=>{const j=tk.findIndex(t=>pal(t,sinT(n)));if(j<0)return;let p=pal(tk[j],sinT(n)),chip=null,ov=null,as=null;const an=tk.slice(0,j),de=[];
-    an.forEach(t=>{const c=Object.keys(C.chip).map(x=>[x,pal(t,sinT(x))]).sort((a,b)=>b[1]-a[1])[0];if(c[1]&&!chip){chip=c[0];p+=c[1]}else p-=2.5});
+    an.forEach((t,ia)=>{const ko=esExp(n)&&!ov&&ia>0&&(C.over[t.toUpperCase()]?t.toUpperCase():Object.keys(C.over).find(x=>t.length>2&&pal(t,sinT(C.over[x][0]))));if(ko&&ia===an.length-1){ov=ko;p+=1;return}const c=Object.keys(C.chip).map(x=>[x,pal(t,sinT(x))]).sort((a,b)=>b[1]-a[1])[0];if(c[1]&&!chip){chip=c[0];p+=c[1]}else p-=2.5});
     tk.slice(j+1).forEach(t=>{if(t.length===2&&esExp(n)&&C.over[t[0].toUpperCase()]&&C.assist[t[1].toUpperCase()])de.push(t[0],t[1]);else de.push(t)});
     de.forEach(t=>{const L=(k)=>C[k][t.toUpperCase()]?t.toUpperCase():Object.keys(C[k]).find(x=>t.length>2&&pal(t,sinT(C[k][x][0])));if(esExp(n)&&!ov&&!as&&de.length>1&&L('over')){ov=L('over');p+=1}else if(!as&&L('assist')){as=L('assist');p+=1.5}else if(!chip&&Object.keys(C.chip).some(x=>pal(t,sinT(x)))){chip=Object.keys(C.chip).find(x=>pal(t,sinT(x)));p+=2}else p-=2.5});
     if(esExp(n)&&!ov)ov=OVF[n];
@@ -51,7 +51,7 @@ const FMT={'4:5':[1080,1350,'Feed'],'1:1':[1080,1080,'Cuadrado'],'9:16':[1080,19
 const MED=['#f4c542','#cfd6dc','#d98c4e','#7fb8a4','#8fa3d9','#c58fd1','#9aa5a8','#9aa5a8'];
 const nuevoB=()=>({txt:''}),nuevoP=(n=3)=>({nom:'',foto:'',z:1,fx:0,fy:0,beys:Array.from({length:n},nuevoB)});
 function base(){return{v:2,fmt:'4:5',pag:0,nb:3,lb:'abajo',tf:.42,dir:'auto',fot:'completa',osf:.1,lc:'arriba',lcom:'arriba',ln:'beys',alt:'center',bor:1,tit:'',sub:'',com:'',fecha:'',
-  bey:'auto',ver:{blade:1,chip:1,assist:1,ratchet:1,bit:1},des:0,nomc:'todo',letra:'Barlow Condensed',may:1,ct:'#ffffff',cs:'#c9d1d3',tn:1,tc:1,
+  bey:'auto',ver:{blade:1,chip:1,assist:1,ratchet:1,bit:1},cxv:'dentro',let:1,nomc:'todo',letra:'Barlow Condensed',may:1,ct:'#ffffff',cs:'#c9d1d3',tn:1,tc:1,
   panel:'tarjeta',cp:'#0c0f10',op:.62,med:1,marco:'recta',num:1,sombra:1,fondo:{t:'liso',a:'#17323a',b:'#0b0f12',tr:'rayos',img:'',z:1,x:0,y:0,os:.25,bl:0},logo:'',lm:0,la:.2,pue:[nuevoP(),nuevoP(),nuevoP()],pos:{}}}
 let S=base(),IMG={},sel=null,tab='combos',juntos=true,todos=true,hist=[],hi=-1,EXPO=false;
 const guardaImg=d=>{const k='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);IMG[k]=d;return k};
@@ -68,7 +68,7 @@ let avT;function aviso(t){const a=$('#av');a.textContent=t;a.hidden=false;clearT
 /* ---------- Fotos ---------- */
 const CA=new Map();let pend=0;
 function foto(u){let o=CA.get(u);if(o)return o.ok?o.i:null;const i=new Image();o={i,ok:false};CA.set(u,o);if(!u.startsWith('data:'))i.crossOrigin='anonymous';pend++;$('#carga').hidden=false;
-  o.p=new Promise(r=>{const fin=ok=>{o.ok=ok;o.mal=!ok;pend--;if(!pend)$('#carga').hidden=true;r();pide()};i.onload=()=>fin(true);i.onerror=()=>{if(!o.re&&!u.startsWith('data:')){o.re=1;i.src=u.replace('images.weserv.nl','wsrv.nl')}else fin(false)}});i.src=u;return null}
+  o.p=new Promise(r=>{let tm,ya=0;const fin=ok=>{if(ya)return;ya=1;clearTimeout(tm);o.ok=ok;o.mal=!ok;pend--;if(!pend)$('#carga').hidden=true;r();pide()};const otra=()=>{clearTimeout(tm);if(!o.re&&u.startsWith('http')){o.re=1;tm=setTimeout(()=>fin(false),25000);i.src=u.replace('images.weserv.nl','wsrv.nl')}else fin(false)};i.onload=()=>fin(true);i.onerror=otra;tm=setTimeout(otra,12000)});i.src=u;return null} // si una foto se queda pegada, prueba por otra vía y no espera para siempre
 let ped=0;function pide(){if(!ped)ped=requestAnimationFrame(()=>{ped=0;pinta()})}
 
 /* ---------- Escena: lista de dibujos con su lugar ---------- */
@@ -80,9 +80,9 @@ const clave=k=>k;
 function aj(k,r){const p=S.pos[clave(k)];if(!p)return r;const[W,H]=dims(),s=p.s||1;return{x:r.x+r.w*(1-s)/2+(p.x||0)*W,y:r.y+r.h*(1-s)/2+(p.y||0)*H,w:r.w*s,h:r.h*s}}
 function T(ops,k,s,r,mx,o={}){s=M(s);if(!s)return;let z=Math.min(mx,r.h*.92);med.font=fnt(z);const w=med.measureText(s).width;if(w>r.w)z*=r.w/w;ops.push({t:'txt',k,s,...r,sz:z,al:o.al||'center',c:o.c||S.ct})}
 const paginas=()=>S.pue.map((_,i)=>i);
-let NM=2,AUTO=null;const extras=b=>['chip','assist','ratchet','bit'].filter(k=>b[k]&&S.ver[k]&&(k!=='chip'||S.des)).length;
+let NM=2,AUTO=null,OFM=0;const extras=b=>['chip','assist','ratchet','bit'].filter(k=>b[k]&&S.ver[k]&&(k!=="chip"||S.cxv==="aparte")&&(k!=="assist"||S.cxv!=="dentro")).length;
 /* Una lámina por blader: franjas de texto arriba y abajo, zona de los beys a un lado, y la foto en el resto o en toda la lámina */
-function escena(ip){AUTO=null;NM=Math.max(1,...S.pue.flatMap(p=>p.beys.map(extras)));const[W,H]=dims(),ops=[],mi=Math.min(W,H),mg=mi*.04,P=S.pue[ip],q='p'+ip,cm=S.med?MED[ip]:S.ct,lados=S.lb==='lados',ln=S.ln==='beys'&&lados?'abajo':S.ln,fr={arriba:[],abajo:[]};
+function escena(ip){AUTO=null;OFM=S.pue.some(p=>p.beys.some(atrasB))?COR:0;NM=Math.max(1,...S.pue.flatMap(p=>p.beys.map(extras)));const[W,H]=dims(),ops=[],mi=Math.min(W,H),mg=mi*.04,P=S.pue[ip],q='p'+ip,cm=S.med?MED[ip]:S.ct,lados=S.lb==='lados',ln=S.ln==='beys'&&lados?'abajo':S.ln,fr={arriba:[],abajo:[]};
   if(S.com)fr[S.lcom].push(['com',S.com,.052,S.cs]);
   const tt=[];if(S.tit)tt.push(['tit',S.tit,.08,S.ct]);const sb=[S.sub,S.fecha].filter(Boolean).join('  ·  ');if(sb)tt.push(['sub',sb,.042,S.cs]);
   if(S.lc==='arriba')fr.arriba.push(...tt);else fr.abajo.push(...tt);if(ln!=='beys')ln==='arriba'?fr.arriba.push(['nom',0,.085*S.tn]):fr.abajo.unshift(['nom',0,.085*S.tn]);if(S.lcom==='abajo'&&S.com){const i=fr.abajo.findIndex(f=>f[0]==='com');fr.abajo.push(...fr.abajo.splice(i,1))}
@@ -111,25 +111,27 @@ function zona(ops,ip,R,L,kz,conN,cm){const P=S.pue[ip],q='p'+ip,mi=Math.min(R.w,
   else if(dir==='columna')c=L.map((_,i)=>({x:b.x,y:b.y+i*b.h/n,w:b.w,h:b.h/n}));
   else{const f=n>4?2:1,m=Math.ceil(n/f);c=L.map((_,i)=>({x:b.x+(i%m)*b.w/m,y:b.y+Math.floor(i/m)*b.h/f,w:b.w/m,h:b.h/f}))}
   L.forEach((j,i)=>unBey(ops,P.beys[j],q+'.b'+j,aj(q+'.b'+j,c[i])))}
+const COR=.27; // cuánto se corre el assist a la derecha, detrás del blade
+const atrasB=b=>!!(S.cxv==='dentro'&&S.ver.assist&&S.ver.blade&&b.assist&&(b.assist.v||b.assist.img)&&b.blade&&!b.blade.img&&esCX(b.blade.n));
 function capas(b){ // el blade armado, de abajo hacia arriba
   if(!b.blade)return[];if(b.blade.img)return[[IMG[b.blade.img],1]];const n=b.blade.n;if(!b.blade.v)return[];if(!esCX(n))return[[url('blade',b.blade.v),1]];
-  const l=[[url(esExp(n)?'metal':'main',b.blade.v),1]];if(b.over)l.push([url('over',b.over.v),1]);if(b.chip&&(b.chip.v||b.chip.img)&&S.ver.chip&&!S.des)l.push([b.chip.img?IMG[b.chip.img]:url('chip',b.chip.v),.47]);return l}
+  const l=[];if(atrasB(b))l.push([b.assist.img?IMG[b.assist.img]:url('assist',b.assist.v),1,1]);l.push([url(esExp(n)?'metal':'main',b.blade.v),1]);if(b.over)l.push([url('over',b.over.v),1]);if(b.chip&&(b.chip.v||b.chip.img)&&S.ver.chip&&S.cxv!=='aparte')l.push([b.chip.img?IMG[b.chip.img]:url('chip',b.chip.v),.51]);return l}
 function unBey(ops,b,k,R){const g=Math.min(R.w,R.h)*.04;let r={x:R.x+g,y:R.y+g*.5,w:R.w-2*g,h:R.h-g};
   const vac=!b.blade&&!b.ratchet&&!b.bit;if(vac){ops.push({t:'hueco',k,...r});return}
   const v=S.ver,ch=[],u=(q,p)=>p.img?IMG[p.img]:url(q,p.v);
-  if(S.des&&b.chip&&v.chip)ch.push(['chip',u('chip',b.chip)]);if(b.assist&&v.assist)ch.push(['assist',u('assist',b.assist)]);if(b.ratchet&&v.ratchet)ch.push(['ratchet',u('ratchet',b.ratchet)]);if(b.bit&&v.bit)ch.push(['bit',u('bit',b.bit)]);
+  if(S.cxv==='aparte'&&b.chip&&v.chip)ch.push(['chip',u('chip',b.chip)]);if(b.assist&&v.assist&&(S.cxv!=='dentro'||!esCX(b.blade?.n)))ch.push(['assist',u('assist',b.assist)]);if(b.ratchet&&v.ratchet)ch.push(['ratchet',u('ratchet',b.ratchet)]);if(b.bit&&v.bit)ch.push(['bit',u('bit',b.bit)]);
   const bl=v.blade&&b.blade?capas(b):null,rb=[b.ratchet?.n,b.bit?.n].filter(Boolean).join(' ');
   const cor=[b.ratchet?.n,b.bit&&C.bit[b.bit.n]?.[0]].filter(Boolean).join('');
   let li=S.nomc==='todo'?[nombreV(b),rb]:S.nomc==='corto'?[[nombreV(b),cor].join(' ')]:S.nomc==='blade'?[nombreV(b)]:S.nomc==='piezas'?[rb]:[];li=li.filter(Boolean);
   const est=S.bey;
   // con una celda muy ancha el texto va al costado; si no, abajo
   let tx=null;if(li.length){if(r.w>r.h*2.5&&est!=='debajo'){const w=r.w*.42;tx={x:r.x+r.w-w,y:r.y+r.h*.12,w,h:r.h*.76,al:'left'};r={...r,w:r.w-w-g*2}}else{const h=Math.min(r.h*.45,Math.min(r.h*.145,r.w*.15)*li.length*S.tc);tx={x:r.x,y:r.y+r.h-h,w:r.w,h,al:'center'};r={...r,h:r.h-h-g*.5}}}
-  const P=(c,x,y,d,nm)=>ops.push({t:'pz',k,capas:c,x:x-d/2,y:y-d/2,w:d,h:d,nm});const cx=r.x+r.w/2,cy=r.y+r.h/2,n=ch.length;const f2=Math.min(.52,1.2/NM),lado=est==='lado'||(est==='auto'&&(AUTO??=Math.min(r.h,r.w/(1+.62*NM))>Math.min(r.h/(1+f2*.92),r.w,r.w/(f2*NM))));
+  const of=atrasB(b)?COR:0,P=(c,x,y,d,nm)=>{const w=d*(nm==='blade'?1+of:1);ops.push({t:'pz',k,capas:c,x:x-w/2,y:y-d/2,w,h:d,nm})};const cx=r.x+r.w/2,cy=r.y+r.h/2,n=ch.length;const f2=Math.min(.52,1.2/NM),lado=est==='lado'||(est==='auto'&&(AUTO??=Math.min(r.h,r.w/(1+OFM+.62*NM))>Math.min(r.h/(1+f2*.92),r.w/(1+OFM),r.w/(f2*NM))));
   if(!bl){const d=Math.min(r.h,r.w/Math.max(1,n));ch.forEach((c,i)=>P([[c[1],1]],cx+(i-(n-1)/2)*d,cy,d*.94,c[0]))}
-  else if(!n)P(bl,cx,cy,Math.min(r.w,r.h),'blade');
-  else if(est==='encima'){const d=Math.min(r.h*.98,r.w*.86),x=cx-(r.w-d)/2*.5;P(bl,x,cy-r.h*.01,d,'blade');const e=d*.42;ch.forEach((c,i)=>P([[c[1],1]],Math.min(r.x+r.w-e/2,x+d*.42),cy+d*.5-e*.5-(n-1-i)*e*.86,e,c[0]))}
-  else if(lado){const f=.62,d=Math.min(r.h,r.w/(1+f*NM));let x=cx-d*(1+f*n)/2;P(bl,x+d/2,cy,d*.98,'blade');x+=d;ch.forEach(c=>{P([[c[1],1]],x+d*f/2,cy+d*.1,d*f*.94,c[0]);x+=d*f})}
-  else{const f=f2,d=Math.min(r.h/(1+f*.92),r.w,r.w/(f*NM)),h=d*(1+f*.92),y=cy-h/2;P(bl,cx,y+d/2,d*.98,'blade');ch.forEach((c,i)=>P([[c[1],1]],cx+(i-(n-1)/2)*d*f,y+d+d*f*.42,d*f*.94,c[0]))}
+  else if(!n)P(bl,cx,cy,Math.min(r.w/(1+OFM),r.h),'blade');
+  else if(est==='encima'){const d=Math.min(r.h*.98,r.w*.86/(1+OFM)),x=cx-(r.w-d)/2*.5;P(bl,x,cy-r.h*.01,d,'blade');const e=d*.42;ch.forEach((c,i)=>P([[c[1],1]],of?Math.max(r.x+e/2,x-d*(1+of)/2+e*.35):Math.min(r.x+r.w-e/2,x+d*.42),cy+d*.5-e*.5-(n-1-i)*e*.86,e,c[0]))}
+  else if(lado){const f=.62,d=Math.min(r.h,r.w/(1+OFM+f*NM));let x=cx-d*(1+of+f*n)/2;P(bl,x+d*(1+of)/2,cy,d*.98,'blade');x+=d*(1+of);ch.forEach(c=>{P([[c[1],1]],x+d*f/2,cy+d*.1,d*f*.94,c[0]);x+=d*f})}
+  else{const f=f2,d=Math.min(r.h/(1+f*.92),r.w/(1+OFM),r.w/(f*NM)),h=d*(1+f*.92),y=cy-h/2;P(bl,cx,y+d/2,d*.98,'blade');ch.forEach((c,i)=>P([[c[1],1]],cx+(i-(n-1)/2)*d*f,y+d+d*f*.42,d*f*.94,c[0]))}
   if(tx){const h=tx.h/li.length;li.forEach((s,i)=>T(ops,k,s,{x:tx.x,y:tx.y+i*h,w:tx.w,h},h*(i?.86:.98),{al:tx.al,c:i?S.cs:S.ct}))}}
 
 /* ---------- Pintar ---------- */
@@ -145,8 +147,8 @@ function pFondo(g,W,H){const f=S.fondo;if(f.t==='nada')return;const q=g.createLi
 function forma(g,o){if(o.full)rr(g,{...o,r:0});else if(S.marco==='circulo'){const d=Math.min(o.w,o.h);g.beginPath();g.arc(o.x+o.w/2,o.y+o.h/2,d/2,0,7)}else rr(g,{...o,r:S.marco==='recta'?Math.min(o.w,o.h)*.05:0})}
 function pOp(g,o){if(o.t==='caja'){if(o.c){g.save();g.globalAlpha=o.op??1;g.fillStyle=o.c;rr(g,o);g.fill();g.restore()}if(o.bo){g.strokeStyle=o.bo;g.lineWidth=o.bw;rr(g,{...o,x:o.x+o.bw/2,y:o.y+o.bw/2,w:o.w-o.bw,h:o.h-o.bw});g.stroke()}}
   else if(o.t==='txt'){g.save();g.font=fnt(o.sz);g.textBaseline='middle';g.textAlign=o.al;g.fillStyle=o.c;if(S.sombra&&!o.ns){g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=o.sz*.14;g.shadowOffsetY=o.sz*.05*(g.getTransform().d||1)}g.fillText(o.s,o.al==='left'?o.x:o.x+o.w/2,o.y+o.h/2+o.sz*.05);g.restore()}
-  else if(o.t==='pz'&&!o.capas.some(c=>c[0])){if(!EXPO){g.save();g.setLineDash([8,8]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;g.beginPath();g.arc(o.x+o.w/2,o.y+o.h/2,o.w*.46,0,7);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='600 '+o.w*.17+'px "Archivo Narrow"';g.fillText('Sin foto',o.x+o.w/2,o.y+o.h/2);g.restore()}}
-  else if(o.t==='pz'){g.save();if(S.sombra){g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=o.w*.05;g.shadowOffsetY=o.w*.025}for(const[u,s]of o.capas){const i=u&&foto(u);if(i){const e=Math.min(o.w/i.width,o.h/i.height)*s;g.drawImage(i,o.x+o.w/2-i.width*e/2,o.y+o.h/2-i.height*e/2,i.width*e,i.height*e)}else if(u&&CA.get(u)?.mal&&!EXPO){g.strokeStyle='#ff8a70';g.setLineDash([8,8]);g.strokeRect(o.x+4,o.y+4,o.w-8,o.h-8);g.setLineDash([])}}g.restore()}
+  else if(o.t==='pz'&&!o.capas.some(c=>c[0])){if(!EXPO){g.save();g.setLineDash([8,8]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;g.beginPath();g.arc(o.x+o.w/2,o.y+o.h/2,o.h*.46,0,7);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='600 '+o.w*.17+'px "Archivo Narrow"';g.fillText('Sin foto',o.x+o.w/2,o.y+o.h/2);g.restore()}}
+  else if(o.t==='pz'){g.save();if(S.sombra){g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=o.w*.05;g.shadowOffsetY=o.w*.025}for(const[u,s,der]of o.capas){const i=u&&foto(u);if(i){const e=Math.min(o.h/i.width,o.h/i.height)*s,mx=der?o.x+o.w-o.h/2:o.x+o.h/2;g.drawImage(i,mx-i.width*e/2,o.y+o.h/2-i.height*e/2,i.width*e,i.height*e)}else if(u&&CA.get(u)?.mal&&!EXPO){g.strokeStyle='#ff8a70';g.setLineDash([8,8]);g.strokeRect(o.x+4,o.y+4,o.w-8,o.h-8);g.setLineDash([])}}g.restore()}
   else if(o.t==='im'){const i=foto(o.u);if(i){g.save();g.globalAlpha=o.al??1;const e=Math.min(o.w/i.width,o.h/i.height);g.drawImage(i,o.x+(o.w-i.width*e)/2,o.y+(o.h-i.height*e)/2,i.width*e,i.height*e);g.restore()}}
   else if(o.t==='foto'){const i=o.u&&foto(o.u);if(i){g.save();if(S.fot==='recorte'){const e=Math.min(o.w/i.width,o.h/i.height)*o.z,w=i.width*e,h=i.height*e;g.drawImage(i,o.x+(o.w-w)/2+o.fx*o.w/2,o.y+o.h-h+o.fy*o.h/2,w,h)}
       else{forma(g,o);g.save();g.clip();const e=Math.max(o.w/i.width,o.h/i.height)*o.z,w=i.width*e,h=i.height*e;g.drawImage(i,o.x+(o.w-w)/2+o.fx*(w-o.w)/2,o.y+(o.h-h)/2+o.fy*(h-o.h)/2,w,h);g.restore();if(o.full){if(S.osf){g.fillStyle='rgba(0,0,0,'+S.osf+')';g.fillRect(o.x,o.y,o.w,o.h)}}else{forma(g,o);g.strokeStyle=o.bo;g.lineWidth=Math.max(3,Math.min(o.w,o.h)*.018);g.stroke()}}g.restore()}
@@ -183,7 +185,7 @@ const ops=(c,l,v)=>`<div class="ops" role="group">${l.map(([x,n])=>`<button data
 const rango=(c,n,a,z,p,v)=>`<label class="c"><span>${n}</span><input type="range" data-in="${c}" min="${a}" max="${z}" step="${p}" value="${v}"></label>`;
 const lee=c=>c.split('.').reduce((o,k)=>o[k],S),pon=(c,v)=>{const k=c.split('.'),u=k.pop();k.reduce((o,x)=>o[x],S)[u]=v};
 function mini(k,p,b,ip,ib){const s=!p,n=s?'':k==='assist'||k==='over'?letra(k,p.n):p.n;let im='<span class="sinf">+</span>';if(p)im=p.img?`<img alt="" src="${IMG[p.img]}">`:p.v?`<img alt="" loading="lazy" src="${url(k==='blade'&&esCX(p.n)?(esExp(p.n)?'metal':'main'):k,p.v,96)}">`:'<span class="sinf">?</span>';return`<button data-pz="${k}" data-ip="${ip}" data-ib="${ib}" title="${NOMT[k]}${n?': '+esc(n):''}">${im}<span class="n">${esc(n||NOMT[k])}</span></button>`}
-function piezasH(b,ip,ib){const cx=b.blade&&!b.blade.img&&esCX(b.blade.n);return['blade',...(cx?['chip',...(esExp(b.blade.n)?['over']:[]),'assist']:[]),...(llevaR(b)||b.ratchet?['ratchet']:[]),'bit'].map(k=>mini(k,b[k],b,ip,ib)).join('')}
+function piezasH(b,ip,ib){const cx=b.blade&&!b.blade.img&&esCX(b.blade.n);return[...(cx?['chip',...(esExp(b.blade.n)?['over']:[]),'blade','assist']:['blade']),...(llevaR(b)||b.ratchet?['ratchet']:[]),'bit'].map(k=>mini(k,b[k],b,ip,ib)).join('')}
 function panel(){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));const c=$('#cont');let h='';
   if(tab==='combos'){h=`<div class="fila" style="margin-bottom:12px"><button class="b cr" data-ac="pegar">Pegar un podio entero</button><button class="b cr" data-ac="torneo">Traer un torneo</button></div>
     <label class="c">Título<input type="text" data-in="tit" value="${esc(S.tit)}" maxlength="60"></label><div class="fila"><label class="c cr">Torneo<input type="text" data-in="sub" value="${esc(S.sub)}" placeholder="GX Regional"></label><label class="c cr">Fecha<input type="text" data-in="fecha" value="${esc(S.fecha)}" placeholder="27/12/2026"></label></div><label class="c">Comunidad<input type="text" data-in="com" value="${esc(S.com)}" placeholder="@beybladela"></label>
@@ -196,7 +198,7 @@ function panel(){document.querySelectorAll('nav button').forEach(b=>b.setAttribu
     <fieldset><legend>Textos</legend>${ops('alt',[['left','A la izquierda'],['center','Al centro'],['right','A la derecha']],S.alt)}</fieldset>
     <fieldset><legend>Foto de la persona</legend>${ops('fot',[['completa','Toda la lámina'],['marco','Con marco'],['recorte','Recortada (PNG)'],['no','Sin foto']],S.fot)}${S.fot==='completa'?rango('osf','Oscurecer la foto',0,.8,.01,S.osf):S.fot==='marco'?ops('marco',[['recta','Redondeada'],['cuadro','Recta'],['circulo','Círculo']],S.marco):''}</fieldset>
     <fieldset><legend>Tamaño</legend>${ops('fmt',Object.keys(FMT).map(k=>[k,FMT[k][2]+' '+k]),S.fmt)}</fieldset><p class="nota">Este orden se repite en todas las láminas. Para algo más fino, arrastra cualquier parte.</p>`;
-  else if(tab==='estilo')h=`<fieldset><legend>Piezas que se ven</legend><div class="ops">${Object.keys(S.ver).map(k=>`<button data-ver="${k}" aria-pressed="${!!S.ver[k]}">${NOMT[k]}</button>`).join('')}</div></fieldset><fieldset><legend>Cómo se arma cada combo</legend>${ops('bey',[['auto','Automático'],['lado','Al lado'],['debajo','Debajo'],['encima','Encima']],S.bey)}<div class="tit">Blades CX</div>${ops('des',[[0,'Chip puesto'],[1,'Chip aparte']],S.des)}</fieldset>
+  else if(tab==='estilo')h=`<fieldset><legend>Piezas que se ven</legend><div class="ops">${Object.keys(S.ver).map(k=>`<button data-ver="${k}" aria-pressed="${!!S.ver[k]}">${NOMT[k]}</button>`).join('')}</div></fieldset><fieldset><legend>Cómo se arma cada combo</legend>${ops('bey',[['auto','Automático'],['lado','Al lado'],['debajo','Debajo'],['encima','Encima']],S.bey)}<div class="tit">Blades CX</div>${ops('cxv',[['dentro','Armado (chip adentro y assist atrás)'],['assist','Assist aparte'],['aparte','Chip y assist aparte']],S.cxv)}<div class="tit">Over y assist en el nombre</div>${ops('let',[[1,'Con letra (H)'],[0,'Completo (Heavy)']],S.let)}</fieldset>
     <fieldset><legend>Texto del combo</legend>${ops('nomc',[['todo','Completo'],['corto','Corto (1-60LR)'],['blade','Solo blade'],['piezas','Solo ratchet y bit'],['no','Sin texto']],S.nomc)}${rango('tc','Tamaño del texto',.5,2,.05,S.tc)}${rango('tn','Tamaño del nombre',.5,2,.05,S.tn)}</fieldset>
     <fieldset><legend>Letra</legend>${ops('letra',Object.keys(FU).map(f=>[f,`<span style="font-family:'${f}'">${f}</span>`]),S.letra)}${ops('may',[[1,'MAYÚSCULAS'],[0,'Normal']],S.may)}<div class="fila"><input type="color" data-in="ct" value="${S.ct}" aria-label="Color principal"><span>Principal</span><input type="color" data-in="cs" value="${S.cs}" aria-label="Color secundario"><span>Secundario</span></div></fieldset>
     <fieldset><legend>Recuadro de los beys</legend>${ops('panel',[['tarjeta','Con fondo'],['linea','Solo borde'],['nada','Sin recuadro']],S.panel)}${S.panel==='tarjeta'?ops('bor',[[1,'Con borde'],[0,'Sin borde']],S.bor):''}${S.panel==='tarjeta'?`<div class="fila"><input type="color" data-in="cp" value="${S.cp}" aria-label="Color del recuadro"><div class="cr">${rango('op','Opacidad',0,1,.01,S.op)}</div></div>`:''}${ops('med',[[1,'Colores oro, plata, bronce'],[0,'Un solo color']],S.med)}${ops('num',[[1,'Con número'],[0,'Sin número']],S.num)}${ops('sombra',[[1,'Con sombra'],[0,'Sin sombra']],S.sombra)}</fieldset>`;
@@ -206,7 +208,7 @@ function panel(){document.querySelectorAll('nav button').forEach(b=>b.setAttribu
     <fieldset><legend>Logo de la comunidad</legend><div class="fila"><button class="b cr" data-ac="logo">${S.logo?'Cambiar logo':'Subir logo'}</button>${S.logo?'<button class="b" data-ac="qlogo">Quitar</button>':''}</div>${S.logo?`<div style="height:12px"></div>`+ops('lm',[[0,'Arriba'],[1,'De fondo, como marca de agua']],S.lm)+(S.lm?rango('la','Cuánto se nota',.05,.7,.01,S.la):''):''}</fieldset>`}
   c.innerHTML=h}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;$('#cont').scrollTop=0;panel()}});
-const NUM=['des','may','med','num','sombra','nb','lm','bor'];
+const NUM=['let','may','med','num','sombra','nb','lm','bor'];
 $('#cont').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,st=$('#cont').scrollTop;
   if(d.set){let v=NUM.includes(d.set)?+d.v:d.v;pon(d.set,v);if(d.set==='nb')S.pue.forEach(p=>{while(p.beys.length<v)p.beys.push(nuevoB());p.beys.length=v});if(['fmt','lb','fot','ln','lc','lcom'].includes(d.set)&&Object.keys(S.pos).length){S.pos={};aviso('Ordené todo con el nuevo diseño. Puedes deshacer.')}if(d.set==='lb')S.tf=/abajo|arriba/.test(v)?.42:.42;if(d.set==='fondo.t'&&v==='foto'&&!S.fondo.img)subeFondo();sel=null}
   else if(d.ver)S.ver[d.ver]=S.ver[d.ver]?0:1;else if(d.co){[S.fondo.a,S.fondo.b]=d.co.split(',')}
@@ -261,7 +263,7 @@ function texto(){return[S.tit,[S.sub,S.fecha,S.com].filter(Boolean).join(' | '),
 /* ---------- Descargar ---------- */
 const nomA=()=>(sinT([S.tit,S.sub,S.fecha.replace(/\//g,'-')].filter(Boolean).join(' ')).replace(/ /g,'-')||'podio').slice(0,60);
 function baja(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
-async function espera(){await document.fonts.load(fnt(40),'ÁÑ°');for(let v=0;v<4;v++){for(let i=0;i<paginas().length;i++)escena(i).forEach(o=>{if(o.capas)o.capas.forEach(c=>c[0]&&foto(c[0]));else if(o.u)foto(o.u)});if(S.fondo.t==='foto'&&S.fondo.img)foto(IMG[S.fondo.img]);await Promise.all([...CA.values()].map(o=>o.p));if(!pend)break}
+async function espera(){for(const[u,o]of CA)if(o.mal)CA.delete(u);await document.fonts.load(fnt(40),'ÁÑ°');for(let v=0;v<4;v++){for(let i=0;i<paginas().length;i++)escena(i).forEach(o=>{if(o.capas)o.capas.forEach(c=>c[0]&&foto(c[0]));else if(o.u)foto(o.u)});if(S.fondo.t==='foto'&&S.fondo.img)foto(IMG[S.fondo.img]);await Promise.all([...CA.values()].map(o=>o.p));if(!pend)break}
   const malas=new Set();for(let i=0;i<paginas().length;i++)escena(i).forEach(o=>o.capas?.forEach(c=>{if(CA.get(c[0])?.mal)malas.add(o.nm)}));if(malas.size)aviso('Faltó cargar la foto de: '+[...malas].join(', '))}
 const lien=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c},blob=(c,t='image/png')=>new Promise(r=>c.toBlob(r,t,.93));
 function lamina(i,e,sinF){const[W,H]=dims(),c=lien(W*e,H*e),g=c.getContext('2d');g.scale(e,e);if(!sinF)pFondo(g,W,H);escena(i).forEach(o=>pOp(g,o));return c}
@@ -281,7 +283,7 @@ function zip(l){const p=[],ce=[],te=new TextEncoder();let o=0;const d=new Date()
 const bytes=async(c,t)=>new Uint8Array(await(await blob(c,t)).arrayBuffer());
 async function partes(){const l=[],[W,H]=dims();for(let i=0;i<paginas().length;i++){const p=paginas().length>1?'lamina-'+(i+1)+'/':'',os=escena(i);l.push([p+'completa.png',await bytes(lamina(i,1.5))]);if(S.fondo.t!=='nada'&&!i){const c=lien(W*1.5,H*1.5),g=c.getContext('2d');g.scale(1.5,1.5);pFondo(g,W,H);l.push(['fondo.png',await bytes(c)])}
     const ks=[...new Set(os.map(o=>o.k))];for(const k of ks){const q=os.filter(o=>o.k===k&&!(o.t==='foto'&&!o.u)&&(o.t!=='caja'||o.c||o.bo));if(!q.length)continue;const x=Math.min(...q.map(o=>o.x))-14,y=Math.min(...q.map(o=>o.y))-14,w=Math.max(...q.map(o=>o.x+o.w))+14-x,h=Math.max(...q.map(o=>o.y+o.h))+14-y,c=lien(w*2,h*2),g=c.getContext('2d');g.scale(2,2);g.translate(-x,-y);q.forEach(o=>pOp(g,o));const m=k.match(/^p(\d+)(?:\.(foto|nom|b)(\d*))?$/),n=m?(+m[1]+1)+'-'+(m[2]?{foto:'foto',nom:'nombre',b:'combo-'+(+m[3]+1)}[m[2]]:'recuadro'):{tit:'titulo',sub:'bajada',logo:'logo'}[k];l.push([p+n+'.png',await bytes(c)]);
-      const mb=m&&m[2]==='b'&&S.pue[m[1]].beys[m[3]];if(mb)for(const o of q.filter(o=>o.t==='pz')){const s=suelto({...o,x:0,y:0,w:600,h:600},1);l.push([p+'piezas/'+n+'-'+o.nm+'.png',await bytes(s.c)])}}}
+      const mb=m&&m[2]==='b'&&S.pue[m[1]].beys[m[3]];if(mb)for(const o of q.filter(o=>o.t==='pz')){const s=suelto({...o,x:0,y:0,w:600*o.w/o.h,h:600},1);l.push([p+'piezas/'+n+'-'+o.nm+'.png',await bytes(s.c)])}}}
   l.push(['resultados.txt',texto()]);return zip(l)}
 async function pptx(){const[W,H]=dims(),E=v=>Math.round(v*9525),med_=[],X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',RP='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',hx=c=>c.slice(1).toUpperCase(),mapa=new Map();
   const mete=async c=>{const b=await bytes(c);const n='image'+(med_.length+1)+'.png';med_.push(['ppt/media/'+n,b]);return n};
