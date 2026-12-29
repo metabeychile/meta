@@ -5,7 +5,9 @@ const DATOS='https://metabeychile.github.io/meta/datos.json';
 let C=null,META=null; // catálogo de piezas y podios publicados
 const DIR={blade:['Blade','BL'],main:['MainBlade','MB'],metal:['MetalBlade','ME'],over:['OverBlade','OV'],assist:['AssistBlade','AB'],chip:['LockChip','LC'],ratchet:['Ratchet','RC'],bit:['Bit','BT']};
 const NOMT={blade:'Blade',chip:'Chip',over:'Over',assist:'Assist',ratchet:'Ratchet',bit:'Bit'};
-const url=(k,id,w=600)=>!id?'':id[0]==='@'?'piezas/'+id.slice(1)+'.webp':'https://images.weserv.nl/?w='+w+'&output=webp&url='+encodeURIComponent('https://beyblade.phstudy.org/images/site/'+DIR[k][0]+'/'+DIR[k][1]+'-'+id+'.png');
+// Fotos propias: f = grande (480 px), m = miniatura (120 px). Si falta una, se pide a la base de piezas.
+const url=(k,id,w=600)=>!id?'':'fotos/'+(w<200?'m':'f')+'/'+(id[0]==='@'?id.slice(1):DIR[k][1]+'-'+id)+'.webp';
+const afuera=u=>{const m=u.match(/([A-Z]{2})-([A-Z]+-[^/]+)\.webp$/),d=m&&Object.values(DIR).find(x=>x[1]===m[1]);return d?'https://images.weserv.nl/?w=600&output=webp&url='+encodeURIComponent('https://beyblade.phstudy.org/images/site/'+d[0]+'/'+m[1]+'-'+m[2]+'.png'):''};
 const sinT=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 \-]/g,' ').replace(/\s+/g,' ').trim();
 
 /* ---------- Piezas ---------- */
@@ -68,7 +70,7 @@ let avT;function aviso(t){const a=$('#av');a.textContent=t;a.hidden=false;clearT
 /* ---------- Fotos ---------- */
 const CA=new Map();let pend=0;
 function foto(u){let o=CA.get(u);if(o)return o.ok?o.i:null;const i=new Image();o={i,ok:false};CA.set(u,o);if(!u.startsWith('data:'))i.crossOrigin='anonymous';pend++;$('#carga').hidden=false;
-  o.p=new Promise(r=>{let tm,ya=0;const fin=ok=>{if(ya)return;ya=1;clearTimeout(tm);o.ok=ok;o.mal=!ok;pend--;if(!pend)$('#carga').hidden=true;r();pide()};const otra=()=>{clearTimeout(tm);if(!o.re&&u.startsWith('http')){o.re=1;tm=setTimeout(()=>fin(false),25000);i.src=u.replace('images.weserv.nl','wsrv.nl')}else fin(false)};i.onload=()=>fin(true);i.onerror=otra;tm=setTimeout(otra,12000)});i.src=u;return null} // si una foto se queda pegada, prueba por otra vía y no espera para siempre
+  o.p=new Promise(r=>{let tm,ya=0;const fin=ok=>{if(ya)return;ya=1;clearTimeout(tm);o.ok=ok;o.mal=!ok;pend--;if(!pend)$('#carga').hidden=true;r();pide()};const otra=()=>{clearTimeout(tm);const f=!o.re&&u.startsWith('fotos/')&&afuera(u);if(f){o.re=1;tm=setTimeout(()=>fin(false),25000);i.src=f}else fin(false)};i.onload=()=>fin(true);i.onerror=otra;tm=setTimeout(otra,12000)});i.src=u;return null} // si una foto se queda pegada, prueba por otra vía y no espera para siempre
 let ped=0;function pide(){if(!ped)ped=requestAnimationFrame(()=>{ped=0;pinta()})}
 
 /* ---------- Escena: lista de dibujos con su lugar ---------- */
